@@ -1,0 +1,37 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+html,
+body {
+  background: #f2efe9;
+  color: #121212;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-6 py-3.5 font-semibold text-white transition hover:bg-brand-600 active:scale-[0.99];
+  }
+  .btn-dark {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-ink px-6 py-3.5 font-semibold text-white transition hover:bg-ink-700 active:scale-[0.99];
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-cream-200 bg-white px-6 py-3.5 font-semibold text-ink transition hover:bg-cream;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full bg-brand-soft px-3 py-1 text-xs font-bold uppercase tracking-wide text-brand;
+  }
+  .card {
+    @apply rounded-2xl bg-cream-card shadow-card;
+  }
+  .field {
+    @apply w-full rounded-xl border border-cream-200 bg-cream px-4 py-3.5 text-ink outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20;
+  }
+}

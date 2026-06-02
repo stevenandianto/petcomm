@@ -1,0 +1,109 @@
+package models
+
+import (
+	"time"
+
+	"github.com/google/uuid"
+	"gorm.io/gorm"
+)
+
+// Schema mirrors the PRD ERD: users 1—* pets, products, orders 1—* order_items.
+
+type User struct {
+	ID           uuid.UUID `gorm:"type:uuid;primaryKey" json:"id"`
+	Email        string    `gorm:"uniqueIndex;not null" json:"email"`
+	Name         string    `gorm:"not null" json:"name"`
+	PasswordHash string    `gorm:"not null" json:"-"`
+	Pets         []Pet     `json:"pets,omitempty"`
+	CreatedAt    time.Time `json:"createdAt"`
+}
+
+func (u *User) BeforeCreate(*gorm.DB) error {
+	if u.ID == uuid.Nil {
+		u.ID = uuid.New()
+	}
+	return nil
+}
+
+type Pet struct {
+	ID       uuid.UUID `gorm:"type:uuid;primaryKey" json:"id"`
+	UserID   uuid.UUID `gorm:"type:uuid;index;not null" json:"userId"`
+	Name     string    `gorm:"not null" json:"name"`
+	PetType  string    `gorm:"not null" json:"petType"` // cat|dog|rabbit|bird|fish|other
+	Breed    string    `json:"breed"`
+	AgeYears int       `json:"ageYears"`
+	PhotoURL string    `json:"photoUrl"`
+}
+
+func (p *Pet) BeforeCreate(*gorm.DB) error {
+	if p.ID == uuid.Nil {
+		p.ID = uuid.New()
+	}
+	return nil
+}
+
+type Product struct {
+	ID          uuid.UUID `gorm:"type:uuid;primaryKey" json:"id"`
+	Brand       string    `json:"brand"`
+	Name        string    `gorm:"not null" json:"name"`
+	Description string    `json:"description"`
+	Price       int64     `gorm:"not null" json:"price"` // IDR, integer
+	Stock       int       `gorm:"not null" json:"stock"`
+	WeightGrams int       `gorm:"not null" json:"weightGrams"`
+	Category    string    `gorm:"index" json:"category"`    // food|treats|toys|health|accessories|grooming
+	PetCategory string    `gorm:"index" json:"petCategory"` // cat|dog|...
+	Rating      float64   `json:"rating"`
+	ReviewCount int       `json:"reviewCount"`
+	// Version enables optimistic locking for stock safety (PRD §4A).
+	Version int `gorm:"default:0" json:"-"`
+}
+
+func (p *Product) BeforeCreate(*gorm.DB) error {
+	if p.ID == uuid.Nil {
+		p.ID = uuid.New()
+	}
+	return nil
+}
+
+type OrderStatus string
+
+const (
+	StatusWaitingForPayment OrderStatus = "waiting_for_payment"
+	StatusPaid              OrderStatus = "paid"
+	StatusShipped           OrderStatus = "shipped"
+	StatusCompleted         OrderStatus = "completed"
+)
+
+type Order struct {
+	ID             uuid.UUID   `gorm:"type:uuid;primaryKey" json:"id"`
+	UserID         uuid.UUID   `gorm:"type:uuid;index;not null" json:"userId"`
+	TotalAmount    int64       `gorm:"not null" json:"totalAmount"`
+	ShippingCost   int64       `json:"shippingCost"`
+	Courier        string      `json:"courier"`
+	TrackingNumber string      `json:"trackingNumber"`
+	Status         OrderStatus `gorm:"not null;default:'waiting_for_payment'" json:"status"`
+	Items          []OrderItem `json:"items,omitempty"`
+	CreatedAt      time.Time   `json:"createdAt"`
+}
+
+func (o *Order) BeforeCreate(*gorm.DB) error {
+	if o.ID == uuid.Nil {
+		o.ID = uuid.New()
+	}
+	return nil
+}
+
+type OrderItem struct {
+	ID              uuid.UUID `gorm:"type:uuid;primaryKey" json:"id"`
+	OrderID         uuid.UUID `gorm:"type:uuid;index;not null" json:"orderId"`
+	ProductID       uuid.UUID `gorm:"type:uuid;not null" json:"productId"`
+	Quantity        int       `gorm:"not null" json:"quantity"`
+	PriceAtPurchase int64     `gorm:"not null" json:"priceAtPurchase"`
+}
+
+func (oi *OrderItem) BeforeCreate(*gorm.DB) error {
+	if oi.ID == uuid.Nil {
+		oi.ID = uuid.New()
+	}
+	return nil
+}

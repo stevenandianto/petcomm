@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: petcommerce
+      POSTGRES_PASSWORD: petcommerce
+      POSTGRES_DB: petcommerce
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U petcommerce"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  api:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      DATABASE_URL: postgres://petcommerce:petcommerce@db:5432/petcommerce?sslmode=disable
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: change-me
+      ALLOWED_ORIGINS: http://localhost:3000
+      APP_ENV: development
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:

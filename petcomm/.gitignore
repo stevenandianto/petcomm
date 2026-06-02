@@ -1,0 +1,10 @@
+.DS_Store
+*.log
+.env
+node_modules/
+.next/
+/backend/petcomm-api
+.idea/
+.vscode/
+*.xcuserstate
+build/
