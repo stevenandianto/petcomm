@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ProductCard } from "@/components/ProductCard";
-import { PRODUCTS } from "@/lib/mock-data";
-import { ProductCategory, PetType } from "@/lib/types";
+import { api } from "@/lib/api";
+import { enrichProduct } from "@/lib/product-helpers";
+import { Product, ProductCategory, PetType } from "@/lib/types";
 
 const PETS: { key: PetType | "all"; label: string }[] = [
   { key: "all", label: "All pets" },
@@ -26,12 +27,22 @@ const CATS: (ProductCategory | "all")[] = [
 export default function ProductsPage() {
   const [pet, setPet] = useState<PetType | "all">("cat");
   const [cat, setCat] = useState<ProductCategory | "all">("all");
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const filtered = PRODUCTS.filter(
-    (p) =>
-      (pet === "all" || p.petCategory === pet) &&
-      (cat === "all" || p.category === cat)
-  );
+  useEffect(() => {
+    setLoading(true);
+    setError(null);
+    const params: Record<string, string> = {};
+    if (pet !== "all") params.petCategory = pet;
+    if (cat !== "all") params.category = cat;
+
+    api.listProducts(params)
+      .then((data) => setProducts(data.products.map(enrichProduct)))
+      .catch((e) => setError(e.message))
+      .finally(() => setLoading(false));
+  }, [pet, cat]);
 
   return (
     <div className="min-h-screen">
@@ -72,7 +83,7 @@ export default function ProductsPage() {
 
         <div className="mt-5 flex items-center justify-between">
           <p className="text-sm text-ink-500">
-            <strong className="text-ink">{filtered.length} items</strong> for{" "}
+            <strong className="text-ink">{products.length} items</strong> for{" "}
             {pet === "all" ? "all pets" : `${pet}s`}
           </p>
           <button className="flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-sm font-medium shadow-card">
@@ -83,13 +94,29 @@ export default function ProductsPage() {
           </button>
         </div>
 
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {filtered.map((p) => (
-            <ProductCard key={p.id} product={p} />
-          ))}
-        </div>
+        {error && (
+          <div className="mt-5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+            Could not load products. Please try again.
+          </div>
+        )}
 
-        {filtered.length === 0 && (
+        {loading && (
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="h-64 animate-pulse rounded-2xl bg-cream" />
+            ))}
+          </div>
+        )}
+
+        {!loading && !error && (
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {products.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        )}
+
+        {!loading && !error && products.length === 0 && (
           <p className="py-20 text-center text-ink-400">
             No products match those filters yet.
           </p>

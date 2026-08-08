@@ -2,16 +2,11 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ProductVisual } from "@/components/ProductVisual";
-import { PRODUCTS, getProduct } from "@/lib/mock-data";
+import { api } from "@/lib/api";
+import { enrichProduct } from "@/lib/product-helpers";
 import { formatIDR } from "@/lib/types";
 
-// PRD frontend spec: /products/[id] uses SSR/ISR so social shares get a proper
-// preview. generateStaticParams pre-renders the known catalog at build time.
-export function generateStaticParams() {
-  return PRODUCTS.map((p) => ({ id: p.id }));
-}
-
-export const revalidate = 300; // ISR: re-generate every 5 min
+export const revalidate = 300;
 
 const SIZES = [
   { label: "0.75kg", price: 42900 },
@@ -27,9 +22,14 @@ const RATING_BARS = [
   { star: 1, pct: 1 },
 ];
 
-export default function ProductDetail({ params }: { params: { id: string } }) {
-  const product = getProduct(params.id);
-  if (!product) notFound();
+export default async function ProductDetail({ params }: { params: { id: string } }) {
+  let product;
+  try {
+    const data = await api.getProduct(params.id);
+    product = enrichProduct(data.product);
+  } catch {
+    notFound();
+  }
 
   return (
     <div className="min-h-screen">
@@ -83,7 +83,7 @@ export default function ProductDetail({ params }: { params: { id: string } }) {
               <span className="text-accent-gold">★★★★★</span>
               <strong>{product.rating}</strong>
               <span className="text-ink-400">
-                · {(product.soldCount / 1000).toFixed(1)}k sold · {product.reviewCount} reviews
+                · {product.reviewCount} reviews
               </span>
             </div>
 

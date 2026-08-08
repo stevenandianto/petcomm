@@ -3,11 +3,11 @@ import { clsx } from "clsx";
 // The slides use a gradient tile with a simple white "bowl" line illustration as
 // the product image placeholder. This reproduces that motif.
 export function ProductVisual({
-  gradient,
+  gradient = "from-gray-200 to-gray-400",
   className,
   label,
 }: {
-  gradient: string;
+  gradient?: string;
   className?: string;
   label?: string;
 }) {

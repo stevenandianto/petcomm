@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ProductCard } from "@/components/ProductCard";
-import { PRODUCTS } from "@/lib/mock-data";
+import { api } from "@/lib/api";
+import { enrichProduct } from "@/lib/product-helpers";
+import { Product } from "@/lib/types";
 
 const CATEGORIES = [
   { name: "Food", icon: "🥣" },
@@ -12,8 +14,16 @@ const CATEGORIES = [
   { name: "Grooming", icon: "🪮" },
 ];
 
-export default function HomePage() {
-  const catProducts = PRODUCTS.filter((p) => p.petCategory === "cat");
+export const revalidate = 60;
+
+export default async function HomePage() {
+  let catProducts: Product[] = [];
+  try {
+    const data = await api.listProducts({ petCategory: "cat" });
+    catProducts = data.products.map(enrichProduct);
+  } catch {
+    catProducts = [];
+  }
 
   return (
     <div className="min-h-screen">

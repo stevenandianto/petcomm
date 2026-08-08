@@ -1,5 +1,4 @@
-// Thin client over the Golang backend. Endpoints mirror the PRD's RESTful spec.
-// Falls back gracefully so the UI is demoable before the backend is wired up.
+import { Product } from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1";
 
@@ -31,9 +30,9 @@ export const api = {
     const qs = new URLSearchParams(
       Object.entries(params || {}).filter(([, v]) => v) as [string, string][]
     );
-    return request(`/products?${qs.toString()}`);
+    return request<{ products: Product[] }>(`/products?${qs.toString()}`);
   },
-  getProduct: (id: string) => request(`/products/${id}`),
+  getProduct: (id: string) => request<{ product: Product }>(`/products/${id}`),
 
   // FR-1.2 Pet profile
   createPet: (body: unknown) =>
