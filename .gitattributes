@@ -1,0 +1,22 @@
+# Normalise line endings. Without this the repo carried CRLF in tracked files, which
+# made `gofmt -l` flag every Go file and would fail any CI formatting gate.
+* text=auto eol=lf
+
+# Binary assets — never touch.
+*.png  binary
+*.jpg  binary
+*.jpeg -text
+*.gif  binary
+*.ico  binary
+*.pdf  binary
+*.pptx binary
+*.woff  binary
+*.woff2 binary
+
+# Generated / vendored — keep out of diffs and language stats.
+package-lock.json -diff linguist-generated
+go.sum            -diff linguist-generated
+
+# Windows-only scripts genuinely need CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
