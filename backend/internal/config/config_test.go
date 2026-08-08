@@ -118,6 +118,32 @@ func TestValidateAdminBootstrapNeedsBothHalves(t *testing.T) {
 	})
 }
 
+// MIDTRANS_SNAP_URL exists so a developer can point payments at a stub. Honouring it
+// in production would let an env var redirect real payments to an arbitrary host, so
+// Load must drop it there.
+func TestSnapURLOverrideIsIgnoredInProduction(t *testing.T) {
+	const stub = "http://localhost:9999/snap"
+	t.Setenv("MIDTRANS_SNAP_URL", stub)
+	// Load's other production requirements are checked by Validate, not Load, so
+	// these are only here to make the intent obvious.
+	t.Setenv("JWT_SECRET", strings.Repeat("x", minJWTSecretLen))
+	t.Setenv("MIDTRANS_SERVER_KEY", "SB-Mid-server-example")
+
+	t.Run("development honours it", func(t *testing.T) {
+		t.Setenv("APP_ENV", "development")
+		if got := Load().MidtransSnapURL; got != stub {
+			t.Errorf("want %q in development, got %q", stub, got)
+		}
+	})
+
+	t.Run("production ignores it", func(t *testing.T) {
+		t.Setenv("APP_ENV", "production")
+		if got := Load().MidtransSnapURL; got != "" {
+			t.Errorf("production must ignore the override, got %q", got)
+		}
+	})
+}
+
 // The previous inline strings.Split did not trim, so a perfectly reasonable
 // "http://a, http://b" silently failed to match the second origin.
 func TestOriginListTrimsWhitespace(t *testing.T) {

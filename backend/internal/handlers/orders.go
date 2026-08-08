@@ -16,6 +16,9 @@ import (
 type OrderHandler struct {
 	DB       *gorm.DB
 	Shipping *services.ShippingService
+	// Payments may be nil when no gateway key is configured; Pay answers 503 rather
+	// than the whole service refusing to start.
+	Payments *services.PaymentService
 }
 
 type checkoutItem struct {
@@ -162,6 +165,151 @@ func (h *OrderHandler) List(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"orders": orders})
+}
+
+// Pay creates (or returns) the gateway payment session for an order (FR-4.1).
+//
+// Deliberately a separate endpoint from Checkout rather than part of it. Checkout is
+// a verified transaction that decrements stock; folding a network call to a third
+// party into it would mean a gateway timeout could leave an order created with stock
+// held and no way to pay, or force a rollback of work that succeeded. Here a failure
+// costs nothing but a retry.
+func (h *OrderHandler) Pay(c *gin.Context) {
+	userID := c.MustGet("userID").(uuid.UUID)
+
+	if h.Payments == nil || !h.Payments.Configured() {
+		c.JSON(http.StatusServiceUnavailable, gin.H{
+			"error": "payments are not configured on this deployment",
+		})
+		return
+	}
+
+	orderID, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid order id"})
+		return
+	}
+
+	var order models.Order
+	if err := h.DB.Preload("Items").
+		Where("id = ? AND user_id = ?", orderID, userID).
+		First(&order).Error; err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "order not found"})
+		return
+	}
+
+	if order.Status != models.StatusWaitingForPayment {
+		c.JSON(http.StatusConflict, gin.H{
+			"error":  "this order is not awaiting payment",
+			"status": order.Status,
+		})
+		return
+	}
+
+	// Idempotent: an order already has a session, so return it rather than asking the
+	// gateway for a second one.
+	if order.PaymentRedirectURL != "" {
+		c.JSON(http.StatusOK, gin.H{
+			"redirectUrl": order.PaymentRedirectURL,
+			"token":       order.PaymentToken,
+			"reused":      true,
+		})
+		return
+	}
+
+	items, err := h.paymentItems(order)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not build payment items"})
+		return
+	}
+
+	var user models.User
+	_ = h.DB.Select("name", "email", "phone").First(&user, "id = ?", userID).Error
+
+	session, err := h.Payments.CreateSession(c.Request.Context(), services.PaymentRequest{
+		OrderID:       order.ID.String(),
+		GrossAmount:   order.TotalAmount,
+		Items:         items,
+		CustomerName:  firstNonEmpty(order.RecipientName, user.Name),
+		CustomerEmail: user.Email,
+		CustomerPhone: firstNonEmpty(order.Phone, user.Phone),
+	})
+	if err != nil {
+		if errors.Is(err, services.ErrPaymentRejected) {
+			c.JSON(http.StatusBadGateway, gin.H{"error": "the payment gateway refused this order"})
+			return
+		}
+		c.JSON(http.StatusBadGateway, gin.H{"error": "could not reach the payment gateway"})
+		return
+	}
+
+	if err := h.DB.Model(&order).Updates(map[string]any{
+		"payment_token":        session.Token,
+		"payment_redirect_url": session.RedirectURL,
+	}).Error; err != nil {
+		// The session exists at the gateway but we failed to record it. Returning it
+		// anyway is better than losing it; the next request will create another.
+		c.JSON(http.StatusOK, gin.H{
+			"redirectUrl": session.RedirectURL,
+			"token":       session.Token,
+			"warning":     "session could not be saved",
+		})
+		return
+	}
+
+	c.JSON(http.StatusCreated, gin.H{
+		"redirectUrl": session.RedirectURL,
+		"token":       session.Token,
+	})
+}
+
+// paymentItems turns an order into the lines Midtrans shows, including shipping.
+// Their total must equal the order total or the gateway rejects the request, so
+// shipping cannot be omitted.
+func (h *OrderHandler) paymentItems(order models.Order) ([]services.PaymentItem, error) {
+	items := make([]services.PaymentItem, 0, len(order.Items)+1)
+
+	for _, item := range order.Items {
+		name := "Item"
+		var product models.Product
+		if err := h.DB.Select("name").First(&product, "id = ?", item.ProductID).Error; err == nil {
+			name = product.Name
+		}
+		items = append(items, services.PaymentItem{
+			ID:       item.ProductID.String(),
+			Name:     truncate(name, 50), // Midtrans caps item names at 50 characters
+			Price:    item.PriceAtPurchase,
+			Quantity: item.Quantity,
+		})
+	}
+
+	if order.ShippingCost > 0 {
+		items = append(items, services.PaymentItem{
+			ID:       "shipping",
+			Name:     truncate("Shipping · "+order.Courier, 50),
+			Price:    order.ShippingCost,
+			Quantity: 1,
+		})
+	}
+
+	return items, nil
+}
+
+func truncate(s string, max int) string {
+	r := []rune(s)
+	if len(r) <= max {
+		return s
+	}
+	return string(r[:max])
+}
+
+func firstNonEmpty(values ...string) string {
+	for _, v := range values {
+		if v != "" {
+			return v
+		}
+	}
+	return ""
 }
 
 // Get returns one of the caller's own orders (FR-4.2). Someone else's order and a

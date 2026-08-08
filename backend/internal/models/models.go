@@ -163,15 +163,21 @@ type Order struct {
 	// Shipping destination, captured at checkout (FR-3.2). Denormalised onto the
 	// order on purpose: the address a parcel shipped to must not change when the
 	// user later edits their address book.
-	RecipientName  string      `gorm:"not null" json:"recipientName"`
-	Phone          string      `gorm:"not null" json:"phone"`
-	AddressLine    string      `gorm:"not null" json:"addressLine"`
-	City           string      `gorm:"not null" json:"city"`
-	PostalCode     string      `json:"postalCode"`
-	TrackingNumber string      `json:"trackingNumber"`
-	Status         OrderStatus `gorm:"not null;default:'waiting_for_payment'" json:"status"`
-	Items          []OrderItem `json:"items,omitempty"`
-	CreatedAt      time.Time   `json:"createdAt"`
+	RecipientName string `gorm:"not null" json:"recipientName"`
+	Phone         string `gorm:"not null" json:"phone"`
+	AddressLine   string `gorm:"not null" json:"addressLine"`
+	City          string `gorm:"not null" json:"city"`
+	PostalCode    string `json:"postalCode"`
+	// Payment session from the gateway, stored so requesting payment twice returns
+	// the same page instead of asking Midtrans to create a second transaction for an
+	// order_id it already holds — which it rejects. Keeping order_id equal to this
+	// order's UUID is what lets the webhook resolve notifications back to it.
+	PaymentToken       string      `json:"-"`
+	PaymentRedirectURL string      `json:"paymentRedirectUrl,omitempty"`
+	TrackingNumber     string      `json:"trackingNumber"`
+	Status             OrderStatus `gorm:"not null;default:'waiting_for_payment'" json:"status"`
+	Items              []OrderItem `json:"items,omitempty"`
+	CreatedAt          time.Time   `json:"createdAt"`
 }
 
 func (o *Order) BeforeCreate(*gorm.DB) error {

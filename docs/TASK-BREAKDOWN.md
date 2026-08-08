@@ -321,17 +321,43 @@ personalisasi `/home` **hardcoded** `petCategory: "cat"` + nama "Mochi" literal.
 - [ ] Ringkasan: total produk + ongkir = total bayar (FR-3.2)
 - [ ] Wire `api.checkout` (nol call site sekarang)
 
-### 5.5 Payment (FR-4.1) — `L`
+### 5.5 ⚠️ Payment (FR-4.1) — **KODE SELESAI, BELUM DIUJI KE GATEWAY ASLI** (sprint S6)
 
-🔴 **Tidak ada mekanisme apa pun untuk menerima uang.** Backend nol outbound HTTP —
-tidak ada `http.Client`/`http.Post`/`http.NewRequest` di seluruh backend, dan tidak ada SDK
-Midtrans/Xendit di `go.mod`. Checkout mengembalikan **string literal** sebagai ganti payment
-session: [orders.go:121-124](../backend/internal/handlers/orders.go#L121-L124) →
-`"paymentHint": "create Midtrans/Xendit charge with order.id as external_id"`.
+Sebelum S6: backend **nol outbound HTTP** dan checkout mengembalikan string literal
+`"paymentHint": "create Midtrans/Xendit charge with order.id as external_id"` sebagai
+ganti payment session.
 
-- [ ] Pilih gateway, daftar akun sandbox
-- [ ] **Backend: implement charge/snap-token creation** — separuh outbound dari checkout `L`
-- [ ] Screen pilih metode pembayaran (acuan slide 37) + halaman instruksi bayar
+- [x] Pilih gateway — **Midtrans**, bukan preferensi: webhook yang sudah diamankan di S1
+      memang sudah mengimplementasikan formula signature Midtrans dan mem-parse payload
+      berbentuk Midtrans. Pindah ke Xendit berarti membongkar bagian yang sudah terverifikasi
+- [ ] 🔴 **Akun sandbox belum ada.** Semua di bawah diuji terhadap gateway tiruan. Itu
+      membuktikan request yang dibangun dan response yang ditangani benar, **bukan** bahwa
+      Midtrans menerimanya. Perlu `MIDTRANS_SERVER_KEY` asli untuk memastikan
+- [x] **Backend: Snap session creation** `L` — satu-satunya outbound HTTP di codebase.
+      Snap, bukan Core API: Midtrans yang meng-host halaman bayar, jadi data kartu **tidak
+      pernah menyentuh service ini** dan tidak ada permukaan PCI yang bertambah
+- [x] **Endpoint terpisah, bukan bagian dari checkout.** `POST /orders/:id/payment`.
+      Menyisipkan panggilan jaringan ke pihak ketiga ke dalam transaksi checkout berarti
+      timeout gateway bisa meninggalkan order dengan stok tertahan dan tanpa cara membayar.
+      Di endpoint terpisah, kegagalan cuma perlu diulang
+- [x] **Idempoten.** Session disimpan di order ([migration 0006](../backend/migrations/0006_order_payment_session.sql)),
+      karena Midtrans **menolak** transaksi kedua untuk `order_id` yang sudah dipegangnya.
+      Mengakalinya dengan suffix akan merusak webhook, yang me-resolve notifikasi dengan
+      mem-parse `order_id` sebagai UUID order
+- [x] Screen pilih metode pembayaran — **tidak dibuat, sengaja.** Slide 37 menampilkan
+      picker milik kita sendiri (QRIS/GoPay/OVO/ShopeePay/VA). Dengan Snap, halaman itu milik
+      Midtrans. Membuat sendiri berarti Core API per-metode plus menangani data kartu. Ini
+      **deviasi desain yang disengaja** demi tidak menambah permukaan PCI
+- [x] **Penanganan kembali dari gateway.** Konfirmasi datang lewat webhook secara async, jadi
+      status bisa masih `waiting_for_payment` beberapa detik setelah user selesai bayar.
+      Menampilkannya begitu saja akan terlihat seperti pembayaran gagal — halaman order
+      mendeteksi parameter return Midtrans dan polling singkat sambil bilang "sedang
+      mengonfirmasi"
+- [x] **Timeout pada HTTP client.** Client default Go **tidak punya timeout sama sekali**;
+      gateway yang menerima koneksi lalu diam akan menahan request selamanya
+- [x] **`MIDTRANS_SNAP_URL`** untuk mengarahkan ke gateway tiruan saat development —
+      **diabaikan kalau `APP_ENV=production`**, karena env var yang bisa mengalihkan
+      pembayaran sungguhan ke host sembarang jangan sampai bisa dijangkau di prod
 - [x] ✅ **Restock kalau pembayaran gagal/expire** (selesai S1). `deny`/`expire`/`cancel`/`failure`
       → transaksi dengan row lock: stok dikembalikan per item, order jadi `cancelled`. Hanya
       berlaku kalau order masih `waiting_for_payment`, jadi retry gateway tidak dobel-restock.

@@ -80,7 +80,26 @@ func main() {
 	authH := &handlers.AuthHandler{DB: db, Auth: auth, Secure: cfg.Env == "production"}
 	productH := &handlers.ProductHandler{DB: db}
 	petH := &handlers.PetHandler{DB: db, Uploads: photos}
-	orderH := &handlers.OrderHandler{DB: db, Shipping: shipping}
+	payments := services.NewPaymentService(
+		cfg.MidtransServerKey,
+		cfg.MidtransProduction,
+		cfg.PaymentFinishURL,
+		cfg.PaymentExpiryHours,
+	)
+	if cfg.MidtransSnapURL != "" {
+		payments.BaseURL = cfg.MidtransSnapURL
+		sugar.Warnw("payments pointed at an overridden endpoint (non-production only)",
+			"url", cfg.MidtransSnapURL)
+	}
+	if !payments.Configured() {
+		sugar.Warn("MIDTRANS_SERVER_KEY is unset: payment sessions and webhook verification are both unavailable")
+	} else if cfg.MidtransProduction {
+		sugar.Warn("payments are pointed at the LIVE Midtrans endpoint")
+	} else {
+		sugar.Info("payments using the Midtrans sandbox endpoint")
+	}
+
+	orderH := &handlers.OrderHandler{DB: db, Shipping: shipping, Payments: payments}
 	paymentH := &handlers.PaymentHandler{DB: db, ServerKey: cfg.MidtransServerKey}
 	adminH := &handlers.AdminHandler{DB: db}
 	addressH := &handlers.AddressHandler{DB: db}
@@ -163,6 +182,9 @@ func main() {
 			secured.POST("/orders/checkout", orderH.Checkout)
 			secured.GET("/orders", orderH.List)
 			secured.GET("/orders/:id", orderH.Get)
+			// Creates or returns the gateway payment session (FR-4.1). Separate from
+			// checkout so a gateway failure cannot disturb the stock transaction.
+			secured.POST("/orders/:id/payment", orderH.Pay)
 		}
 
 		// Admin (PRD §4) — authenticated AND role-gated. RequireAdmin re-checks the

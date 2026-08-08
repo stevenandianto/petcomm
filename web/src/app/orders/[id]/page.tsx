@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { SiteHeader } from "@/components/SiteHeader";
 import { api, ApiError } from "@/lib/api";
 import { formatIDR, type Order, type OrderStatus } from "@/lib/types";
@@ -17,7 +18,7 @@ const STATUS: Record<OrderStatus, { label: string; tone: string; blurb: string }
     label: "Waiting for payment",
     tone: "bg-accent-gold/30 text-ink",
     blurb:
-      "Your items are reserved. Payment isn't available in the app yet — the team will be in touch to arrange it.",
+      "Your items are reserved until this is paid. Unpaid orders expire and the stock is released.",
   },
   paid: {
     label: "Paid",
@@ -41,11 +42,28 @@ const STATUS: Record<OrderStatus, { label: string; tone: string; blurb: string }
   },
 };
 
-export default function OrderDetailPage({ params }: { params: { id: string } }) {
+function OrderDetail({ params }: { params: { id: string } }) {
+  const searchParams = useSearchParams();
   const [order, setOrder] = useState<Order | null>(null);
   const [names, setNames] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [paying, setPaying] = useState(false);
+  const [payError, setPayError] = useState<string | null>(null);
+
+  // Midtrans appends transaction params when it returns the customer here. Their
+  // presence means "they just came back from paying" — but confirmation arrives by
+  // webhook, asynchronously, so the status may still read waiting_for_payment for a
+  // few seconds. Showing that flatly would look like the payment failed.
+  const returnedFromGateway = searchParams.has("transaction_status");
+  const [confirming, setConfirming] = useState(returnedFromGateway);
+  const pollsLeft = useRef(10);
+
+  const load = useCallback(async () => {
+    const { order } = await api.getOrder(params.id);
+    setOrder(order);
+    return order;
+  }, [params.id]);
 
   useEffect(() => {
     let cancelled = false;
@@ -88,8 +106,51 @@ export default function OrderDetailPage({ params }: { params: { id: string } }) 
     };
   }, [params.id]);
 
+  // Poll briefly while the webhook catches up, then stop and let the user refresh
+  // rather than hammering the API forever.
+  useEffect(() => {
+    if (!confirming) return;
+    if (!order) return;
+    if (order.status !== "waiting_for_payment") {
+      setConfirming(false);
+      return;
+    }
+    if (pollsLeft.current <= 0) {
+      setConfirming(false);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      pollsLeft.current -= 1;
+      void load().catch(() => setConfirming(false));
+    }, 2000);
+    return () => window.clearTimeout(timer);
+  }, [confirming, order, load]);
+
+  async function handlePay() {
+    setPayError(null);
+    setPaying(true);
+    try {
+      const { redirectUrl } = await api.payOrder(params.id);
+      // Snap hosts the payment page, so the method picker (design slide 37) is
+      // Midtrans's, not ours — card details never reach this app.
+      window.location.href = redirectUrl;
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 503) {
+        setPayError(
+          "Payments aren't configured on this deployment yet. No gateway key is set."
+        );
+      } else if (err instanceof ApiError && err.status === 502) {
+        setPayError("The payment gateway didn't respond. Please try again.");
+      } else {
+        setPayError(err instanceof Error ? err.message : "Could not start payment.");
+      }
+      setPaying(false);
+    }
+  }
+
   const status = order ? STATUS[order.status] : null;
   const itemsTotal = order ? order.totalAmount - order.shippingCost : 0;
+  const payable = order?.status === "waiting_for_payment";
 
   return (
     <div className="min-h-screen">
@@ -124,7 +185,41 @@ export default function OrderDetailPage({ params }: { params: { id: string } }) 
                   {status.label}
                 </span>
               </div>
-              <p className="mt-3 text-ink-500">{status.blurb}</p>
+              <p className="mt-3 text-ink-500">
+                {confirming
+                  ? "Confirming your payment with the gateway… this usually takes a few seconds."
+                  : status.blurb}
+              </p>
+
+              {payable && (
+                <div className="mt-5">
+                  <button
+                    onClick={handlePay}
+                    disabled={paying || confirming}
+                    className="btn-primary w-full disabled:opacity-60 sm:w-auto"
+                  >
+                    {paying
+                      ? "Opening payment…"
+                      : confirming
+                        ? "Checking…"
+                        : order.paymentRedirectUrl
+                          ? "Continue payment →"
+                          : `Pay ${formatIDR(order.totalAmount)} →`}
+                  </button>
+                  <p className="mt-2 text-xs text-ink-400">
+                    You&apos;ll be taken to Midtrans to choose how to pay. Card details
+                    never reach PetCommerce.
+                  </p>
+                  {payError && (
+                    <p
+                      role="alert"
+                      className="mt-3 rounded-xl bg-accent-coral/15 px-4 py-3 text-sm font-medium text-accent-coral"
+                    >
+                      {payError}
+                    </p>
+                  )}
+                </div>
+              )}
 
               {order.trackingNumber && (
                 <div className="mt-4 rounded-2xl bg-accent-mint/60 px-4 py-3 text-sm">
@@ -199,5 +294,24 @@ export default function OrderDetailPage({ params }: { params: { id: string } }) 
         )}
       </main>
     </div>
+  );
+}
+
+export default function OrderDetailPage({ params }: { params: { id: string } }) {
+  // useSearchParams (reading the gateway's return params) needs a Suspense boundary
+  // or this route cannot be prerendered.
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen">
+          <SiteHeader />
+          <main className="mx-auto max-w-3xl px-4 py-8">
+            <div className="h-72 animate-pulse rounded-3xl bg-cream" />
+          </main>
+        </div>
+      }
+    >
+      <OrderDetail params={params} />
+    </Suspense>
   );
 }

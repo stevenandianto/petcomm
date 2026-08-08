@@ -41,13 +41,27 @@ type Config struct {
 	// a container rebuild.
 	UploadDir      string
 	MaxUploadBytes int64
+	// Payments (FR-4.1). MidtransProduction switches the Snap endpoint from sandbox
+	// to live — getting this wrong means either test money in production or real
+	// charges in staging.
+	MidtransProduction bool
+	// PaymentFinishURL is where the gateway returns the customer; the order id is
+	// appended.
+	PaymentFinishURL string
+	// PaymentExpiryHours bounds how long an unpaid order holds stock. The gateway's
+	// expiry notification is what triggers the restock, so this replaces a cron job.
+	PaymentExpiryHours int
+	// MidtransSnapURL overrides the Snap endpoint for local testing against a stub
+	// gateway. Ignored when APP_ENV=production — an env var that can redirect real
+	// payments to an arbitrary host is not something to leave reachable in prod.
+	MidtransSnapURL string
 }
 
 func Load() *Config {
 	// .env is optional; real values come from the environment in production.
 	_ = godotenv.Load()
 
-	return &Config{
+	cfg := &Config{
 		Port:              get("PORT", "8080"),
 		DatabaseURL:       get("DATABASE_URL", "postgres://petcommerce:petcommerce@localhost:5432/petcommerce?sslmode=disable"),
 		RedisURL:          get("REDIS_URL", "redis://localhost:6379/0"),
@@ -61,7 +75,16 @@ func Load() *Config {
 		TrustedProxies:    get("TRUSTED_PROXIES", ""),
 		UploadDir:         get("UPLOAD_DIR", "./data/uploads"),
 		MaxUploadBytes:    getInt64("MAX_UPLOAD_BYTES", 5<<20), // 5 MiB
+
+		MidtransProduction: get("MIDTRANS_IS_PRODUCTION", "false") == "true",
+		PaymentFinishURL:   get("PAYMENT_FINISH_URL", "http://localhost:3000/orders"),
+		PaymentExpiryHours: int(getInt64("PAYMENT_EXPIRY_HOURS", 24)),
 	}
+
+	if cfg.Env != "production" {
+		cfg.MidtransSnapURL = get("MIDTRANS_SNAP_URL", "")
+	}
+	return cfg
 }
 
 func getInt64(key string, fallback int64) int64 {

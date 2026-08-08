@@ -208,4 +208,15 @@ export const api = {
     }),
   listOrders: () => request<{ orders: Order[] }>("/orders"),
   getOrder: (id: string) => request<{ order: Order }>(`/orders/${id}`),
+
+  /**
+   * FR-4.1. Creates the gateway payment session, or returns the existing one — the
+   * endpoint is idempotent, because Midtrans refuses a second transaction for an
+   * order_id it already holds.
+   */
+  payOrder: (id: string) =>
+    request<{ redirectUrl: string; token: string; reused?: boolean }>(
+      `/orders/${id}/payment`,
+      { method: "POST" }
+    ),
 };

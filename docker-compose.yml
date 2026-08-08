@@ -41,6 +41,13 @@ services:
       # real integrations instead of being locked to the local estimator.
       MIDTRANS_SERVER_KEY: ${MIDTRANS_SERVER_KEY:-}
       RAJAONGKIR_KEY: ${RAJAONGKIR_KEY:-}
+      # Payments (FR-4.1). Leave MIDTRANS_IS_PRODUCTION false for the sandbox.
+      MIDTRANS_IS_PRODUCTION: ${MIDTRANS_IS_PRODUCTION:-false}
+      PAYMENT_FINISH_URL: ${PAYMENT_FINISH_URL:-http://localhost:3000/orders}
+      PAYMENT_EXPIRY_HOURS: ${PAYMENT_EXPIRY_HOURS:-24}
+      # Local testing only, and ignored when APP_ENV=production. Use
+      # host.docker.internal to reach a stub running on the host.
+      MIDTRANS_SNAP_URL: ${MIDTRANS_SNAP_URL:-}
       # Set both to get an admin account on first boot (PRD §4).
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}

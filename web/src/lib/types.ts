@@ -90,6 +90,8 @@ export interface Order {
   addressLine: string;
   city: string;
   postalCode?: string;
+  /** Present once a gateway payment session has been created for this order. */
+  paymentRedirectUrl?: string;
   trackingNumber?: string;
   status: OrderStatus;
   items?: OrderItem[];
