@@ -164,6 +164,27 @@ func (h *OrderHandler) List(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"orders": orders})
 }
 
+// Get returns one of the caller's own orders (FR-4.2). Someone else's order and a
+// nonexistent one both answer 404 so order ids cannot be probed.
+func (h *OrderHandler) Get(c *gin.Context) {
+	userID := c.MustGet("userID").(uuid.UUID)
+
+	orderID, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid order id"})
+		return
+	}
+
+	var order models.Order
+	if err := h.DB.Preload("Items").
+		Where("id = ? AND user_id = ?", orderID, userID).
+		First(&order).Error; err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "order not found"})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"order": order})
+}
+
 var (
 	errProductNotFound     = errors.New("product not found")
 	errShippingUnavailable = errors.New("shipping cost unavailable")

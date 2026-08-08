@@ -1,4 +1,12 @@
-import { Pet, PetType, Product, User } from "./types";
+import {
+  Address,
+  Order,
+  Pet,
+  PetType,
+  Product,
+  ShippingQuote,
+  User,
+} from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1";
 
@@ -77,6 +85,33 @@ export interface PetInput {
   ageYears?: number;
 }
 
+export interface AddressInput {
+  label: string;
+  recipientName: string;
+  phone: string;
+  addressLine: string;
+  city: string;
+  postalCode?: string;
+  isDefault?: boolean;
+}
+
+/**
+ * Note the absence of a shippingCost or totalAmount field. Both are computed
+ * server-side from the destination and the products' own prices and weights; a client
+ * that could name its own shipping cost could name zero.
+ */
+export interface CheckoutInput {
+  items: { productId: string; quantity: number }[];
+  courier: string;
+  address: {
+    recipientName: string;
+    phone: string;
+    addressLine: string;
+    city: string;
+    postalCode?: string;
+  };
+}
+
 export const api = {
   // FR-1.1 Authentication
   register: (body: {
@@ -143,7 +178,34 @@ export const api = {
     return (await res.json()) as { pet: Pet };
   },
 
+  // FR-3.2 Saved addresses
+  listAddresses: () => request<{ addresses: Address[] }>("/addresses"),
+  createAddress: (body: AddressInput) =>
+    request<{ address: Address }>("/addresses", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  updateAddress: (id: string, body: AddressInput) =>
+    request<{ address: Address }>(`/addresses/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(body),
+    }),
+  deleteAddress: (id: string) =>
+    request<{ ok: boolean }>(`/addresses/${id}`, { method: "DELETE" }),
+
+  // FR-3.2 Shipping
+  shippingQuotes: (city: string, weightGrams: number) =>
+    request<{ quotes: ShippingQuote[]; error?: string; cities?: string[] }>(
+      `/shipping/quotes?city=${encodeURIComponent(city)}&weightGrams=${weightGrams}`
+    ),
+  shippingCities: () => request<{ cities: string[] }>("/shipping/cities"),
+
   // FR-3 / FR-4 Checkout & orders
-  checkout: (body: unknown) =>
-    request("/orders/checkout", { method: "POST", body: JSON.stringify(body) }),
+  checkout: (body: CheckoutInput) =>
+    request<{ order: Order; paymentHint?: string }>("/orders/checkout", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  listOrders: () => request<{ orders: Order[] }>("/orders"),
+  getOrder: (id: string) => request<{ order: Order }>(`/orders/${id}`),
 };

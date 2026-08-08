@@ -283,10 +283,34 @@ personalisasi `/home` **hardcoded** `petCategory: "cat"` + nama "Mochi" literal.
       tambahan yang menampilkan placeholder yang sama, dan literal `S` yang nyangkut setelah
       nama kategori
 
-### 5.4 Checkout (FR-3.2) — `L`
+### 5.4 ✅ Checkout (FR-3.2) — **SELESAI** (sprint S5)
 
-- [ ] Desain screen checkout web (acuan slide 36 = mobile)
-- [ ] Address selection + **screen tambah alamat** (tidak ada di desain mana pun)
+- [x] Desain screen checkout web — ikut slide 36 (stepper Cart→Shipping→Payment, address
+      picker, opsi kurir dengan ETA + harga, ringkasan)
+- [x] Address selection + form tambah alamat inline — **address book** (`addresses`,
+      migration [0005](../backend/migrations/0005_addresses.sql)) karena FR-3.2 bilang
+      "**memilih** alamat pengiriman" dan slide 36 memang menampilkan alamat tersimpan.
+      Invariant "maksimal satu default per user" ditegakkan di transaksi handler **dan**
+      lewat partial unique index. Hapus alamat default akan mempromosikan yang lain,
+      supaya checkout tidak pernah tanpa pilihan
+- [x] **Endpoint quote ongkir baru.** `CalculateCost` tadinya cuma bisa dipanggil dari
+      dalam checkout, jadi UI tidak punya cara menampilkan harga yang akan ditagih.
+      `GET /shipping/quotes?city=&weightGrams=` mengembalikan tiap kurir dengan biaya +
+      ETA. Kota yang tidak dilayani dijawab 200 dengan penjelasan dan daftar kota yang
+      dilayani — bukan error, karena user mengetik kota yang tidak dilayani itu normal
+- [x] **Kota di form jadi `<select>`, bukan free text** — hanya kota yang bisa dihargai
+      yang ditawarkan, supaya alamat tersimpan tidak ditolak checkout belakangan
+- [x] Prefill dari `users.phone`/`users.city` yang sudah dikumpulkan sejak S2
+- [x] **`GET /orders/:id`** — supaya checkout punya tempat mendarat, bukan 404. Order
+      orang lain dan order tak ada dua-duanya 404
+- [x] Wire `api.checkout` (nol call site sejak awal). Cart dikosongkan **setelah** order
+      berhasil dibuat — mengosongkan lebih dulu akan menghilangkan cart kalau request gagal
+- [x] **Bonus — tipe `Order` di `types.ts` tidak cocok dengan API.** Ada `productName` per
+      item dan array `timeline` yang **tidak pernah dikirim backend**, jadi kode apa pun
+      yang memakainya akan membaca `undefined`. Sudah disamakan dengan model Go
+- [x] **Bonus — konflik stok punya pesan sendiri.** 409 dari backend (stok habis diambil
+      orang lain saat checkout) dan 502 (ongkir tak bisa dihitung) tidak lagi jadi pesan
+      error generik
 - [x] ✅ **Backend: order menyimpan alamat** (selesai S1). `Order` dapat `RecipientName`, `Phone`,
       `AddressLine`, `City`, `PostalCode` — semua wajib di `checkoutReq.Address`, migration
       [0003_order_address.sql](../backend/migrations/0003_order_address.sql). Didenormalisasi ke order

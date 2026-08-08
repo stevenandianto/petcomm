@@ -121,6 +121,86 @@ func TestSupportedCouriersExcludesInstantOutsideItsArea(t *testing.T) {
 	}
 }
 
+func TestQuotesPricesEveryServiceableCourier(t *testing.T) {
+	s := NewShippingService("")
+
+	quotes, err := s.Quotes("Jakarta", 1500)
+	if err != nil {
+		t.Fatalf("Quotes: %v", err)
+	}
+	if len(quotes) != 4 {
+		t.Fatalf("want 4 options in Jakarta, got %d: %+v", len(quotes), quotes)
+	}
+
+	for _, q := range quotes {
+		if q.Cost <= 0 {
+			t.Errorf("%s: cost must be positive, got %d", q.Courier, q.Cost)
+		}
+		// The ETA is what the checkout shows beside the price; an empty one would
+		// render as a blank line.
+		if q.ETA == "" {
+			t.Errorf("%s: missing ETA", q.Courier)
+		}
+		// A quote must agree with what checkout will actually charge, or the user is
+		// shown one number and billed another.
+		want, err := s.CalculateCost(q.Courier, "Jakarta", 1500)
+		if err != nil {
+			t.Errorf("%s: quoted but not priceable: %v", q.Courier, err)
+			continue
+		}
+		if q.Cost != want {
+			t.Errorf("%s: quoted %d but CalculateCost says %d", q.Courier, q.Cost, want)
+		}
+	}
+}
+
+func TestQuotesOmitsInstantOutsideItsArea(t *testing.T) {
+	s := NewShippingService("")
+
+	quotes, err := s.Quotes("Jayapura", 1500)
+	if err != nil {
+		t.Fatalf("Quotes: %v", err)
+	}
+	if len(quotes) == 0 {
+		t.Fatal("Jayapura should still have options")
+	}
+	for _, q := range quotes {
+		if q.Courier == "GoSend" {
+			t.Error("GoSend is same-city instant and must not be quoted for Jayapura")
+		}
+	}
+}
+
+func TestQuotesRejectsUnserviceableCity(t *testing.T) {
+	s := NewShippingService("")
+
+	// An empty list would look like a bug to the caller; the error lets the handler
+	// explain itself and offer the cities it does serve.
+	if _, err := s.Quotes("Atlantis", 1500); !errors.Is(err, ErrUnknownCity) {
+		t.Fatalf("want ErrUnknownCity, got %v", err)
+	}
+}
+
+func TestCitiesAreSortedAndPriceable(t *testing.T) {
+	s := NewShippingService("")
+
+	cities := s.Cities()
+	if len(cities) == 0 {
+		t.Fatal("no cities returned")
+	}
+	for i := 1; i < len(cities); i++ {
+		if cities[i-1] > cities[i] {
+			t.Errorf("cities are not sorted: %q before %q", cities[i-1], cities[i])
+		}
+	}
+	// Offering a city the address form cannot then use would be a trap.
+	for _, city := range cities {
+		if _, err := s.CalculateCost("JNE REG", city, 1000); err != nil {
+			t.Errorf("offered city %q cannot be priced: %v", city, err)
+		}
+	}
+}
+
 func contains(haystack []string, needle string) bool {
 	for _, s := range haystack {
 		if s == needle {

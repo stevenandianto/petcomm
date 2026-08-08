@@ -83,6 +83,8 @@ func main() {
 	orderH := &handlers.OrderHandler{DB: db, Shipping: shipping}
 	paymentH := &handlers.PaymentHandler{DB: db, ServerKey: cfg.MidtransServerKey}
 	adminH := &handlers.AdminHandler{DB: db}
+	addressH := &handlers.AddressHandler{DB: db}
+	shippingH := &handlers.ShippingHandler{Shipping: shipping}
 
 	if cfg.Env == "production" {
 		gin.SetMode(gin.ReleaseMode)
@@ -148,8 +150,19 @@ func main() {
 			secured.PUT("/pets/:id", petH.Update)
 			secured.DELETE("/pets/:id", petH.Delete)
 			secured.POST("/pets/:id/photo", petH.UploadPhoto)
+			// Saved shipping addresses (FR-3.2, slide 36).
+			secured.GET("/addresses", addressH.List)
+			secured.POST("/addresses", addressH.Create)
+			secured.PUT("/addresses/:id", addressH.Update)
+			secured.DELETE("/addresses/:id", addressH.Delete)
+
+			// Shipping quotes, so checkout can show prices before an order exists.
+			secured.GET("/shipping/quotes", shippingH.Quotes)
+			secured.GET("/shipping/cities", shippingH.Cities)
+
 			secured.POST("/orders/checkout", orderH.Checkout)
 			secured.GET("/orders", orderH.List)
+			secured.GET("/orders/:id", orderH.Get)
 		}
 
 		// Admin (PRD §4) — authenticated AND role-gated. RequireAdmin re-checks the

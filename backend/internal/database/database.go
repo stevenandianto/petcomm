@@ -38,6 +38,7 @@ func AutoMigrate(db *gorm.DB) error {
 	return db.AutoMigrate(
 		&models.User{},
 		&models.Pet{},
+		&models.Address{},
 		&models.Product{},
 		&models.Order{},
 		&models.OrderItem{},

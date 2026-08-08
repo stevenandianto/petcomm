@@ -91,6 +91,34 @@ func (p *Pet) BeforeCreate(*gorm.DB) error {
 	return nil
 }
 
+// Address is a saved shipping destination (FR-3.2: "memilih alamat pengiriman").
+//
+// Separate from the address copied onto an Order: this one is editable, the order's
+// is a frozen record of where a parcel actually went.
+type Address struct {
+	ID     uuid.UUID `gorm:"type:uuid;primaryKey" json:"id"`
+	UserID uuid.UUID `gorm:"type:uuid;index;not null" json:"userId"`
+	// Label is the user's own name for it — "Home", "Office" (design slide 36).
+	Label         string `gorm:"not null" json:"label"`
+	RecipientName string `gorm:"not null" json:"recipientName"`
+	Phone         string `gorm:"not null" json:"phone"`
+	AddressLine   string `gorm:"not null" json:"addressLine"`
+	City          string `gorm:"not null" json:"city"`
+	PostalCode    string `json:"postalCode"`
+	// IsDefault: at most one per user. Enforced in the handler's transaction, not by
+	// a constraint, because "at most one true per user" needs a partial unique index
+	// that GORM's AutoMigrate will not create.
+	IsDefault bool      `gorm:"not null;default:false" json:"isDefault"`
+	CreatedAt time.Time `json:"createdAt"`
+}
+
+func (a *Address) BeforeCreate(*gorm.DB) error {
+	if a.ID == uuid.Nil {
+		a.ID = uuid.New()
+	}
+	return nil
+}
+
 type Product struct {
 	ID          uuid.UUID `gorm:"type:uuid;primaryKey" json:"id"`
 	Brand       string    `json:"brand"`

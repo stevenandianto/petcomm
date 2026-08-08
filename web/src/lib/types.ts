@@ -65,21 +65,56 @@ export type OrderStatus =
   /** Set when the gateway reports deny/expire/cancel; reserved stock is returned. */
   | "cancelled";
 
-export interface OrderTimelineStep {
-  label: string;
-  detail: string;
-  done: boolean;
+/**
+ * Mirrors the Go model exactly. The previous shape invented a `productName` on each
+ * item and a `timeline` array; the API returns neither, so any code relying on them
+ * would have read undefined.
+ */
+export interface OrderItem {
+  id: string;
+  orderId: string;
+  productId: string;
+  quantity: number;
+  priceAtPurchase: number;
 }
 
 export interface Order {
   id: string;
   userId: string;
   totalAmount: number;
-  status: OrderStatus;
+  shippingCost: number;
+  courier: string;
+  /** Frozen copy of the destination — not a reference to a saved address. */
+  recipientName: string;
+  phone: string;
+  addressLine: string;
+  city: string;
+  postalCode?: string;
   trackingNumber?: string;
-  courier?: string;
-  items: { productName: string; quantity: number; priceAtPurchase: number }[];
-  timeline: OrderTimelineStep[];
+  status: OrderStatus;
+  items?: OrderItem[];
+  createdAt: string;
+}
+
+/** A saved shipping address (FR-3.2). */
+export interface Address {
+  id: string;
+  userId: string;
+  label: string;
+  recipientName: string;
+  phone: string;
+  addressLine: string;
+  city: string;
+  postalCode?: string;
+  isDefault: boolean;
+  createdAt?: string;
+}
+
+/** One priced courier option for a destination and weight. */
+export interface ShippingQuote {
+  courier: string;
+  cost: number;
+  eta: string;
 }
 
 export const formatIDR = (n: number) =>
