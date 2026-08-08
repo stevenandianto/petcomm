@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Logo } from "./Logo";
 import { useAuth } from "./AuthProvider";
+import { useCart } from "./CartProvider";
 
 /** Each nav label maps to the filter it actually applies, so they stop all
  *  pointing at the same unfiltered /products. */
@@ -18,6 +19,7 @@ const NAV: { label: string; href: string }[] = [
 export function SiteHeader() {
   const router = useRouter();
   const { user, status, signOut } = useAuth();
+  const { count, ready: cartReady } = useCart();
   const [query, setQuery] = useState("");
 
   function handleSearch(e: React.FormEvent) {
@@ -126,9 +128,14 @@ export function SiteHeader() {
                 <circle cx="18" cy="20" r="1" />
                 <path d="M2 3h3l2.4 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L22 7H6" />
               </svg>
-              {/* No count: there is no cart state yet (S4). A hardcoded "3" was
-                  worse than showing nothing. */}
               Cart
+              {/* Rendered only once localStorage has been read, so the server and
+                  client markup agree. */}
+              {cartReady && count > 0 && (
+                <span className="grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-xs font-bold">
+                  {count}
+                </span>
+              )}
             </Link>
           </div>
         </div>

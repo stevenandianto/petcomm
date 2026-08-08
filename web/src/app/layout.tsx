@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { AuthProvider } from "@/components/AuthProvider";
+import { CartProvider } from "@/components/CartProvider";
 
 export const metadata: Metadata = {
   title: "PetCommerce — The pet aisle, made just for them",
@@ -25,7 +26,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="font-body">
-        <AuthProvider>{children}</AuthProvider>
+        {/* CartProvider sits inside AuthProvider: it watches the signed-in user so
+            the next person on this browser does not inherit the previous cart. */}
+        <AuthProvider>
+          <CartProvider>{children}</CartProvider>
+        </AuthProvider>
       </body>
     </html>
   );

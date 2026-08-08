@@ -249,19 +249,39 @@ personalisasi `/home` **hardcoded** `petCategory: "cat"` + nama "Mochi" literal.
       backing lebih buruk daripada header yang lebih pendek. Aturan bisnisnya harus datang dari
       tim, bukan saya karang
 
-### 5.3 Cart (FR-3.1) — `M`
+### 5.3 ✅ Cart (FR-3.1) — **SELESAI** (sprint S4)
 
-**Tidak ada apa pun.** Nol cart state, context, reducer, atau localStorage di `web/src`.
-`/cart` dilink dari [SiteHeader.tsx:53](../web/src/components/SiteHeader.tsx#L53) dan
-[[id]/page.tsx:137](../web/src/app/products/[id]/page.tsx#L137) — **dua-duanya 404**.
-"Cart · 3" di [SiteHeader.tsx:61](../web/src/components/SiteHeader.tsx#L61) angka hardcoded.
-
-- [ ] Desain screen cart untuk web (acuan slide 35 = mobile)
-- [ ] Cart state (client-side + persistensi; backend belum punya endpoint cart)
-- [ ] Halaman `/cart`: line item, qty stepper, hapus item, subtotal
-- [ ] **Validasi qty > stok** (FR-3.1 eksplisit minta ini)
-- [ ] Badge cart di header pakai count asli
-- [ ] Wire tombol "Add to cart" di PDP — sekarang tidak melakukan apa pun
+- [x] Desain screen cart untuk web — ikut slide 35 dengan tone Direction B. Promo code
+      dari slide itu **tidak** dibuat (di luar PRD, per D4), dan free-shipping tracker juga
+      tidak: aturan ongkir gratisnya tidak ada
+- [x] Cart state — `CartProvider` + localStorage. **Keputusan: client-side, bukan tabel DB.**
+      Skema PRD §3 tidak punya tabel cart dan §5A menetapkan `/cart` sebagai CSR.
+      Konsekuensinya: **cart tidak ikut antar device.** Kalau itu perlu, butuh tabel
+      `cart_items` + 4 endpoint
+- [x] **Yang disimpan hanya id + qty, bukan harga.** Harga di localStorage akan basi dan user
+      melihat total yang berbeda dari yang ditagih server (backend menghitung tiap baris dari
+      row produk saat checkout). Halaman cart selalu membaca harga dari API
+- [x] Halaman `/cart`: line item, qty stepper, hapus item, subtotal
+- [x] **Validasi qty > stok** — dilakukan di tiga titik: PDP (headroom memperhitungkan yang
+      sudah di cart, jadi dua kali add tidak bisa melewati stok), kartu produk, dan
+      rekonsiliasi saat halaman cart dibuka (stok bisa turun setelah item dimasukkan).
+      Produk yang stoknya habis atau ditarik dari katalog dihapus dengan pemberitahuan
+- [x] Badge cart di header pakai count asli — dirender hanya setelah localStorage dibaca,
+      supaya markup server dan client tidak berbeda
+- [x] Wire tombol "Add to cart" di PDP — sebagai client island kecil, supaya halamannya tetap
+      server component dengan ISR (PRD §5A ingin katalog server-rendered untuk share preview)
+- [x] **Bonus — tombol wishlist di kartu produk itu rusak.** Tidak ada handler, tidak ada
+      endpoint, dan karena bersarang **di dalam** `<Link>` kartu, mengkliknya justru
+      menavigasi ke halaman produk. Diganti inline add-to-cart (slide 33)
+- [x] **Bonus — konten palsu di PDP dibersihkan.** Yang dihapus, semuanya markup tetap yang
+      menyerupai data: size grid 0.75/1.5/3 kg dengan harga sendiri (identik untuk **semua**
+      produk — varian ditunda per D3, jadi memilih ukuran tidak akan berpengaruh ke cart),
+      histogram bintang 78/14/5/2/1 (API cuma mengembalikan rata-rata dan jumlah, jadi ini
+      mustahil nyata), `★★★★★` literal yang mengabaikan `product.rating`, "−12% bundle",
+      "3× instalments", ETA "Arrives Wed, May 27 … 4h 12m … Jakarta Selatan 12410" lengkap
+      dengan tanggal dan kode pos hardcoded, "Subscribe & save 10%", tiga thumbnail galeri
+      tambahan yang menampilkan placeholder yang sama, dan literal `S` yang nyangkut setelah
+      nama kategori
 
 ### 5.4 Checkout (FR-3.2) — `L`
 
