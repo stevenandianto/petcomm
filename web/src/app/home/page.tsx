@@ -1,95 +1,240 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ProductCard } from "@/components/ProductCard";
-import { api } from "@/lib/api";
+import { useAuth } from "@/components/AuthProvider";
+import { api, assetUrl } from "@/lib/api";
 import { enrichProduct } from "@/lib/product-helpers";
-import { Product } from "@/lib/types";
+import type { Pet, PetType, Product, ProductCategory } from "@/lib/types";
 
-const CATEGORIES = [
-  { name: "Food", icon: "🥣" },
-  { name: "Treats", icon: "🦴" },
-  { name: "Toys", icon: "🧶" },
-  { name: "Health", icon: "➕" },
-  { name: "Accessories", icon: "🎀" },
-  { name: "Grooming", icon: "🪮" },
+const CATEGORIES: { name: string; key: ProductCategory; icon: string }[] = [
+  { name: "Food", key: "food", icon: "🥣" },
+  { name: "Treats", key: "treats", icon: "🦴" },
+  { name: "Toys", key: "toys", icon: "🧶" },
+  { name: "Health", key: "health", icon: "➕" },
+  { name: "Accessories", key: "accessories", icon: "🎀" },
+  { name: "Grooming", key: "grooming", icon: "🪮" },
 ];
 
-export const revalidate = 60;
+const SPECIES_ICON: Record<PetType, string> = {
+  cat: "🐈",
+  dog: "🐕",
+  rabbit: "🐇",
+  bird: "🦜",
+  fish: "🐠",
+  other: "🐾",
+};
 
-export default async function HomePage() {
-  let catProducts: Product[] = [];
-  try {
-    const data = await api.listProducts({ petCategory: "cat" });
-    catProducts = data.products.map(enrichProduct);
-  } catch {
-    catProducts = [];
-  }
+/** Plural noun for a species, for headings like "What cats reach for first". */
+const SPECIES_PLURAL: Record<PetType, string> = {
+  cat: "cats",
+  dog: "dogs",
+  rabbit: "rabbits",
+  bird: "birds",
+  fish: "fish",
+  other: "pets",
+};
+
+export default function HomePage() {
+  const { user, status } = useAuth();
+
+  const pets: Pet[] = useMemo(() => user?.pets ?? [], [user]);
+  const [activePetId, setActivePetId] = useState<string | null>(null);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Default to the first pet once the session arrives. FR-1.3: this is the value the
+  // whole page personalises on — previously it was the literal string "cat".
+  useEffect(() => {
+    if (!activePetId && pets.length > 0) setActivePetId(pets[0].id);
+  }, [pets, activePetId]);
+
+  const activePet = pets.find((p) => p.id === activePetId) ?? pets[0] ?? null;
+
+  useEffect(() => {
+    if (status === "loading") return;
+    let cancelled = false;
+    setLoading(true);
+
+    // With no pet on file there is nothing to personalise to, so show the whole
+    // catalog rather than an empty grid.
+    const params = activePet ? { petCategory: activePet.petType } : undefined;
+
+    api
+      .listProducts(params)
+      .then(({ products }) => {
+        if (!cancelled) setProducts(products.map(enrichProduct));
+      })
+      .catch(() => {
+        if (!cancelled) setProducts([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activePet, status]);
+
+  const firstName = user?.name?.split(" ")[0];
+  const shopHref = activePet ? `/products?pet=${activePet.petType}` : "/products";
 
   return (
     <div className="min-h-screen">
       <SiteHeader />
       <main className="mx-auto max-w-6xl px-4 py-6">
-        {/* hero grid */}
         <section className="grid gap-4 lg:grid-cols-3">
-          {/* main personalised banner */}
+          {/* personalised banner */}
           <div className="relative overflow-hidden rounded-3xl bg-brand p-7 text-white lg:col-span-2">
             <div className="absolute right-6 top-1/2 h-48 w-48 -translate-y-1/2 rounded-full bg-white/10" />
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wide">
-              ★ Personalised for <span className="rounded-full bg-white px-2 py-0.5 text-brand">Mochi</span>
-            </span>
-            <h1 className="mt-4 max-w-xs font-display text-4xl font-extrabold leading-tight">
-              Cat essentials, restocked weekly.
-            </h1>
-            <p className="mt-3 max-w-sm text-sm text-white/80">
-              Vet-curated food, treats, and toys. Indonesian brands, fast courier —
-              JNE, SiCepat, GoSend instant.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/products" className="rounded-xl bg-white px-5 py-3 text-sm font-semibold text-ink">
-                Shop the cat edit
-              </Link>
-              <Link href="/products" className="rounded-xl bg-white/15 px-5 py-3 text-sm font-semibold backdrop-blur">
-                Build a meal plan
-              </Link>
-            </div>
-            <span className="absolute bottom-4 right-10 text-7xl">🐈</span>
+
+            {activePet ? (
+              <>
+                <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wide">
+                  ★ Personalised for
+                  <span className="rounded-full bg-white px-2 py-0.5 text-brand">
+                    {activePet.name}
+                  </span>
+                </span>
+                <h1 className="mt-4 max-w-sm font-display text-4xl font-extrabold capitalize leading-tight">
+                  {activePet.petType === "other"
+                    ? "Picked for your pet."
+                    : `${activePet.petType} essentials, in one place.`}
+                </h1>
+                <p className="mt-3 max-w-sm text-sm text-white/80">
+                  {activePet.breed ? `${activePet.breed} · ` : ""}
+                  {activePet.ageYears ? `${activePet.ageYears} yr · ` : ""}
+                  Vet-curated food, treats, and toys from Indonesian brands.
+                </p>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <Link
+                    href={shopHref}
+                    className="rounded-xl bg-white px-5 py-3 text-sm font-semibold text-ink"
+                  >
+                    Shop the {activePet.petType} edit
+                  </Link>
+                  <Link
+                    href="/pet-profile"
+                    className="rounded-xl bg-white/15 px-5 py-3 text-sm font-semibold backdrop-blur"
+                  >
+                    Edit {activePet.name}&apos;s profile
+                  </Link>
+                </div>
+                <span className="absolute bottom-4 right-10 text-7xl">
+                  {SPECIES_ICON[activePet.petType]}
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wide">
+                  ★ One step left
+                </span>
+                <h1 className="mt-4 max-w-md font-display text-4xl font-extrabold leading-tight">
+                  {firstName ? `${firstName}, tell us about your pet.` : "Tell us about your pet."}
+                </h1>
+                <p className="mt-3 max-w-sm text-sm text-white/80">
+                  Add one profile and this page rebuilds itself around them — food,
+                  treats, and toys for their species, not just any animal.
+                </p>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <Link
+                    href="/pet-profile"
+                    className="rounded-xl bg-white px-5 py-3 text-sm font-semibold text-ink"
+                  >
+                    Add your pet
+                  </Link>
+                  <Link
+                    href="/products"
+                    className="rounded-xl bg-white/15 px-5 py-3 text-sm font-semibold backdrop-blur"
+                  >
+                    Browse everything
+                  </Link>
+                </div>
+                <span className="absolute bottom-4 right-10 text-7xl">🐾</span>
+              </>
+            )}
           </div>
 
-          {/* side promos */}
+          {/* pets side panel */}
           <div className="flex flex-col gap-4">
-            <div className="relative overflow-hidden rounded-3xl bg-accent-peach p-6">
-              <p className="font-mono text-xs font-bold uppercase tracking-wide text-accent-coral">
-                Subscribe &amp; save
+            <div className="rounded-3xl bg-white p-6 shadow-card">
+              <p className="font-mono text-xs font-bold uppercase tracking-wide text-brand">
+                Your pets
               </p>
-              <p className="mt-2 font-display text-2xl font-extrabold leading-tight">
-                10% off your <em className="text-accent-coral">monthly kibble</em>.
-              </p>
-              <p className="mt-3 text-sm text-ink-500">Cancel anytime · No commitment</p>
-              <Link href="#" className="mt-4 inline-block rounded-xl bg-ink px-4 py-2 text-sm font-semibold text-white">
-                Learn more
-              </Link>
-            </div>
-            <div className="relative overflow-hidden rounded-3xl bg-accent-gold p-6">
-              <span className="inline-block rounded-full bg-white/40 px-2 py-0.5 text-xs font-bold uppercase tracking-wide">
-                Vet-on-call
-              </span>
-              <p className="mt-3 font-display text-xl font-extrabold leading-tight text-white">
-                Free chat with a vet, weekdays 9-6.
-              </p>
-              <Link href="#" className="mt-4 inline-block text-sm font-semibold">
-                Book a slot →
-              </Link>
-              <span className="absolute bottom-3 right-4 text-4xl">🩺</span>
+              {pets.length > 0 ? (
+                <>
+                  <ul className="mt-4 space-y-2">
+                    {pets.map((pet) => (
+                      <li key={pet.id}>
+                        <button
+                          onClick={() => setActivePetId(pet.id)}
+                          aria-pressed={pet.id === activePet?.id}
+                          className={`flex w-full items-center gap-3 rounded-2xl p-2 text-left transition ${
+                            pet.id === activePet?.id
+                              ? "bg-brand-soft"
+                              : "hover:bg-cream"
+                          }`}
+                        >
+                          <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full bg-cream text-lg">
+                            {pet.photoUrl ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={assetUrl(pet.photoUrl)}
+                                alt=""
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              SPECIES_ICON[pet.petType]
+                            )}
+                          </span>
+                          <span className="text-sm">
+                            <strong className="block">{pet.name}</strong>
+                            <span className="text-ink-400">
+                              {pet.breed || pet.petType}
+                            </span>
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link
+                    href="/pet-profile"
+                    className="mt-4 inline-block text-sm font-semibold text-brand"
+                  >
+                    + Add another pet
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <p className="mt-3 text-sm text-ink-500">
+                    No pet profiles yet. Adding one is what turns this page into
+                    theirs.
+                  </p>
+                  <Link
+                    href="/pet-profile"
+                    className="mt-4 inline-block rounded-xl bg-ink px-4 py-2 text-sm font-semibold text-white"
+                  >
+                    Add a pet
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </section>
 
-        {/* category rail */}
+        {/* category rail — each tile now actually filters */}
         <section className="mt-4 grid grid-cols-3 gap-4 md:grid-cols-6">
           {CATEGORIES.map((c) => (
             <Link
-              key={c.name}
-              href="/products"
+              key={c.key}
+              href={
+                activePet
+                  ? `/products?pet=${activePet.petType}&category=${c.key}`
+                  : `/products?category=${c.key}`
+              }
               className="flex flex-col items-center gap-3 rounded-2xl bg-white p-5 shadow-card transition hover:shadow-lift"
             >
               <span className="grid h-12 w-12 place-items-center rounded-xl bg-brand-soft text-xl">
@@ -102,28 +247,45 @@ export default async function HomePage() {
 
         {/* picked for pet */}
         <section className="mt-10">
-          <div className="flex items-end justify-between">
+          <div className="flex items-end justify-between gap-4">
             <div>
               <p className="font-mono text-xs font-bold uppercase tracking-widest text-brand">
-                ★ Picked for Mochi
+                {activePet ? `★ Picked for ${activePet.name}` : "★ From the catalog"}
               </p>
               <h2 className="mt-1 font-display text-3xl font-extrabold">
-                What cats reach for first
+                {activePet
+                  ? `What ${SPECIES_PLURAL[activePet.petType]} reach for first`
+                  : "Everything in the aisle"}
               </h2>
             </div>
-            <div className="hidden gap-2 sm:flex">
-              <span className="rounded-full bg-cream px-3 py-1.5 text-sm">All food</span>
-              <span className="rounded-full bg-cream px-3 py-1.5 text-sm">All toys</span>
-              <Link href="/products" className="rounded-full bg-ink px-3 py-1.5 text-sm font-semibold text-white">
-                View all 124 →
-              </Link>
+            <Link
+              href={shopHref}
+              className="hidden shrink-0 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white sm:block"
+            >
+              {/* Was a hardcoded "View all 124". */}
+              View all{products.length ? ` ${products.length}` : ""} →
+            </Link>
+          </div>
+
+          {loading ? (
+            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="h-64 animate-pulse rounded-2xl bg-cream" />
+              ))}
             </div>
-          </div>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {catProducts.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
+          ) : products.length > 0 ? (
+            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {products.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          ) : (
+            <p className="py-16 text-center text-ink-400">
+              {activePet
+                ? `Nothing stocked for ${SPECIES_PLURAL[activePet.petType]} yet — check back soon.`
+                : "The catalog is empty right now."}
+            </p>
+          )}
         </section>
       </main>
     </div>

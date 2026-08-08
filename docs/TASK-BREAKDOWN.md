@@ -214,20 +214,40 @@ session di seluruh `web/src`. Tidak ada `middleware.ts` → **nol route protecti
 - [ ] ⚠️ **Token revocation masih belum.** Logout menghapus cookie, tapi JWT-nya tetap sah sampai expire (7 hari) — tidak ada denylist. Redis sekarang sudah tersedia untuk ini
 - [ ] ⚠️ **CSRF masih belum.** Cookie auth + `AllowCredentials: true`, mitigasi cuma `SameSite=Lax`
 
-### 5.2 Pet profile (FR-1.2, FR-1.3) — `M`
+### 5.2 ✅ Pet profile (FR-1.2, FR-1.3) — **SELESAI** (sprint S3)
 
-UVP produk ini, dan **belum ada di web sama sekali**. [signup/page.tsx:199](../web/src/app/signup/page.tsx#L199)
-melink ke `/pet-profile` yang **404**. `api.createPet` nol call site. Personalisasi di `/home`
-sekarang **hardcoded** `petCategory: "cat"` di [home/page.tsx:22](../web/src/app/home/page.tsx#L22)
-dan nama "Mochi" literal — jadi FR-1.3 belum benar-benar jalan.
+UVP produk ini. Sebelum S3: `/pet-profile` **404**, `api.createPet` nol call site, dan
+personalisasi `/home` **hardcoded** `petCategory: "cat"` + nama "Mochi" literal.
 
-- [ ] Screen `/pet-profile` (butuh desain dulu — acuan terdekat slide 31, itu mobile)
-- [ ] Wire ke `POST /pets`
-- [ ] `/home` ambil pet user asli, drive banner + rekomendasi dari `petType`-nya
-- [ ] **Backend:** endpoint upload foto pet — PRD FR-1.2 minta Foto, `PhotoURL` sekarang string
-      dari client tanpa upload path `M`
-- [ ] **Backend:** `PUT`/`DELETE /pets/:id` (belum ada) `S`
-- [ ] **Web:** `api.listPets()` (endpoint `GET /pets` ada, client function tidak) `S`
+- [x] Screen `/pet-profile` — ikut struktur slide 31 (species picker 6 tile, nama, ras, umur,
+      foto) dengan tone Direction B. Bisa create, edit, hapus, dan ganti foto. Chip
+      "personality" dari slide 31 **tidak** dibuat: itu di luar PRD FR-1.2 (per D4), dan belum
+      ada rec engine yang memakainya
+- [x] Wire ke `POST /pets` — plus `PUT`, `DELETE`, dan upload foto
+- [x] `/home` ambil pet user asli, drive banner + rekomendasi dari `petType`-nya. Termasuk
+      **pet switcher** kalau punya lebih dari satu, dan **empty state** yang mengarahkan ke
+      `/pet-profile` untuk user yang menekan "I'll do it later"
+- [x] **Backend:** endpoint upload foto pet `M` — `POST /pets/:id/photo`, multipart, maks 5 MB.
+      Nama file dan `Content-Type` dari client **tidak dipercaya**: nama dibuang total dan
+      diganti UUID, tipe di-sniff dari byte awal file. SVG sengaja tidak masuk allowlist —
+      SVG bisa memuat script, jadi menyajikannya dari origin API adalah stored-XSS
+- [x] **Backend:** `PUT`/`DELETE /pets/:id` `S` — dengan cek ownership. Pet orang lain dan pet
+      yang tidak ada dua-duanya balas **404**, bukan 403, supaya pet id tidak bisa dienumerasi
+- [x] **Web:** `api.listPets()` + `updatePet` + `deletePet` + `uploadPetPhoto` `S`
+- [x] **Bonus — `petType` sama sekali tidak divalidasi.** String apa pun diterima, padahal
+      nilainya harus persis sama dengan `pet_category` produk. Typo berarti personalisasi ke
+      **nol produk**, tanpa error. Sekarang dibatasi enum, umur dibatasi 0–40
+- [x] **Bonus — file foto tidak jadi sampah.** Ganti foto menghapus yang lama, hapus pet
+      menghapus fotonya, dan upload yang ditolak tidak meninggalkan file
+- [x] **Bonus — `/home` jadi CSR.** Tadinya static ISR 60s, artinya halaman "personal" itu
+      di-bake saat build. PRD §5A sendiri bilang data privat per user pakai CSR
+- [x] **Bonus — `/home` masuk route terproteksi.** Ini home untuk yang sudah login (slide 25);
+      visitor anonim tempatnya di landing `/`
+- [x] **Bonus — copy yang menjanjikan fitur tak ada, dihapus.** Promo bar mengklaim "Free
+      shipping over Rp250.000" padahal `CalculateCost` **selalu** menagih ongkir, dan kartu
+      "Subscribe & save 10%" + "Vet-on-call" tidak punya mekanisme apa pun. Janji harga tanpa
+      backing lebih buruk daripada header yang lebih pendek. Aturan bisnisnya harus datang dari
+      tim, bukan saya karang
 
 ### 5.3 Cart (FR-3.1) — `M`
 

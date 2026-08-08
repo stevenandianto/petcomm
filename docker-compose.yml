@@ -44,8 +44,14 @@ services:
       # Set both to get an admin account on first boot (PRD §4).
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      UPLOAD_DIR: /data/uploads
     ports:
       - "8080:8080"
+    volumes:
+      # Pet photos live on disk. Without this volume every rebuild silently loses
+      # them while the database keeps pointing at files that no longer exist.
+      - uploads:/data/uploads
 
 volumes:
   pgdata:
+  uploads:

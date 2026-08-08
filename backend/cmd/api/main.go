@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strings"
 	"time"
 
 	"github.com/gin-contrib/cors"
@@ -68,9 +69,17 @@ func main() {
 	limiter.Warn = func(msg string) { sugar.Warn(msg) }
 	shipping := services.NewShippingService(cfg.RajaOngkirKey)
 
+	// Pet photo storage (FR-1.2). Non-fatal: the rest of the API works without it,
+	// and photo uploads return 503 rather than the whole service refusing to boot.
+	photos, err := services.NewPhotoStore(cfg.UploadDir, cfg.MaxUploadBytes)
+	if err != nil {
+		sugar.Warnw("photo uploads disabled", "dir", cfg.UploadDir, "err", err)
+		photos = nil
+	}
+
 	authH := &handlers.AuthHandler{DB: db, Auth: auth, Secure: cfg.Env == "production"}
 	productH := &handlers.ProductHandler{DB: db}
-	petH := &handlers.PetHandler{DB: db}
+	petH := &handlers.PetHandler{DB: db, Uploads: photos}
 	orderH := &handlers.OrderHandler{DB: db, Shipping: shipping}
 	paymentH := &handlers.PaymentHandler{DB: db, ServerKey: cfg.MidtransServerKey}
 	adminH := &handlers.AdminHandler{DB: db}
@@ -97,6 +106,21 @@ func main() {
 
 	r.GET("/health", func(c *gin.Context) { c.JSON(200, gin.H{"status": "ok"}) })
 
+	// Serve uploaded pet photos. nosniff matters here: these bytes came from users,
+	// and without it a browser may second-guess the Content-Type and execute
+	// something. Only raster images get past PhotoStore's validation, so this is a
+	// second line rather than the only one.
+	if photos != nil {
+		r.Use(func(c *gin.Context) {
+			if strings.HasPrefix(c.Request.URL.Path, services.URLPrefix) {
+				c.Header("X-Content-Type-Options", "nosniff")
+				c.Header("Content-Security-Policy", "default-src 'none'; img-src 'self'")
+			}
+			c.Next()
+		})
+		r.Static(services.URLPrefix, cfg.UploadDir)
+	}
+
 	v1 := r.Group("/api/v1")
 	{
 		// Public. The auth endpoints are rate limited per IP: login to bound
@@ -121,6 +145,9 @@ func main() {
 			secured.POST("/auth/logout", authH.Logout)
 			secured.POST("/pets", petH.Create)
 			secured.GET("/pets", petH.List)
+			secured.PUT("/pets/:id", petH.Update)
+			secured.DELETE("/pets/:id", petH.Delete)
+			secured.POST("/pets/:id/photo", petH.UploadPhoto)
 			secured.POST("/orders/checkout", orderH.Checkout)
 			secured.GET("/orders", orderH.List)
 		}

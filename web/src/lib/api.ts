@@ -1,6 +1,17 @@
-import { Product, User } from "./types";
+import { Pet, PetType, Product, User } from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1";
+
+/**
+ * Uploaded files are served from the API's own origin, not the web app's, so a
+ * stored path like "/uploads/abc.jpg" has to be resolved against it. Strips the
+ * "/api/v1" suffix to get back to the origin.
+ */
+export function assetUrl(path?: string | null): string | undefined {
+  if (!path) return undefined;
+  if (/^https?:\/\//i.test(path)) return path;
+  return API_URL.replace(/\/api\/v1\/?$/, "") + path;
+}
 
 /**
  * ApiError carries the pieces a form actually needs to render a useful message.
@@ -58,6 +69,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T;
 }
 
+/** The five fields FR-1.2 asks for, minus the photo (uploaded separately). */
+export interface PetInput {
+  name: string;
+  petType: PetType;
+  breed?: string;
+  ageYears?: number;
+}
+
 export const api = {
   // FR-1.1 Authentication
   register: (body: {
@@ -91,8 +110,38 @@ export const api = {
   getProduct: (id: string) => request<{ product: Product }>(`/products/${id}`),
 
   // FR-1.2 Pet profile
-  createPet: (body: unknown) =>
-    request("/pets", { method: "POST", body: JSON.stringify(body) }),
+  listPets: () => request<{ pets: Pet[] }>("/pets"),
+  createPet: (body: PetInput) =>
+    request<{ pet: Pet }>("/pets", { method: "POST", body: JSON.stringify(body) }),
+  updatePet: (id: string, body: PetInput) =>
+    request<{ pet: Pet }>(`/pets/${id}`, { method: "PUT", body: JSON.stringify(body) }),
+  deletePet: (id: string) =>
+    request<{ ok: boolean }>(`/pets/${id}`, { method: "DELETE" }),
+  /**
+   * Multipart, so it cannot go through `request`: setting Content-Type by hand
+   * would omit the boundary the browser generates and the server would fail to
+   * parse the body.
+   */
+  uploadPetPhoto: async (id: string, file: File) => {
+    const form = new FormData();
+    form.append("photo", file);
+
+    let res: Response;
+    try {
+      res = await fetch(`${API_URL}/pets/${id}/photo`, {
+        method: "POST",
+        body: form,
+        credentials: "include",
+      });
+    } catch {
+      throw new ApiError(0, "Cannot reach the server. Check your connection.");
+    }
+    if (!res.ok) {
+      const body = await res.json().catch(() => null);
+      throw new ApiError(res.status, body?.error || "Could not upload that photo");
+    }
+    return (await res.json()) as { pet: Pet };
+  },
 
   // FR-3 / FR-4 Checkout & orders
   checkout: (body: unknown) =>

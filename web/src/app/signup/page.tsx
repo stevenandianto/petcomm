@@ -57,9 +57,9 @@ export default function SignUpPage() {
         city,
         marketingOptIn: news,
       });
-      // TODO(S3): route to /pet-profile once that screen exists (design slide 31) so
-      // the "step 2 of 3" promise in the stepper is real.
-      router.replace("/home");
+      // Step 2 of the stepper: the pet profile is the UVP, so the flow goes there
+      // rather than dropping people on the catalog.
+      router.replace("/pet-profile");
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
         setError("That email is already registered. Try signing in instead.");
@@ -312,7 +312,7 @@ export default function SignUpPage() {
               disabled={!canSubmit || submitting}
               className="btn-primary mt-6 w-full disabled:opacity-60"
             >
-              {submitting ? "Creating your account…" : "Create account"}
+              {submitting ? "Creating your account…" : "Continue · Meet your pet →"}
             </button>
             {!agree && (
               <p className="mt-2 text-center text-xs text-ink-400">

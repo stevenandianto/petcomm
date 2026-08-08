@@ -48,11 +48,37 @@ func (u *User) BeforeCreate(*gorm.DB) error {
 	return nil
 }
 
+// PetType drives homepage personalisation (FR-1.3), so it has to match the
+// products' pet_category exactly — an unconstrained value silently personalises to
+// nothing, because no product will ever match it.
+type PetType string
+
+const (
+	PetCat    PetType = "cat"
+	PetDog    PetType = "dog"
+	PetRabbit PetType = "rabbit"
+	PetBird   PetType = "bird"
+	PetFish   PetType = "fish"
+	PetOther  PetType = "other"
+)
+
+// PetTypes is the canonical list, in the order the UI should offer them.
+var PetTypes = []PetType{PetCat, PetDog, PetRabbit, PetBird, PetFish, PetOther}
+
+func (p PetType) Valid() bool {
+	for _, t := range PetTypes {
+		if p == t {
+			return true
+		}
+	}
+	return false
+}
+
 type Pet struct {
 	ID       uuid.UUID `gorm:"type:uuid;primaryKey" json:"id"`
 	UserID   uuid.UUID `gorm:"type:uuid;index;not null" json:"userId"`
 	Name     string    `gorm:"not null" json:"name"`
-	PetType  string    `gorm:"not null" json:"petType"` // cat|dog|rabbit|bird|fish|other
+	PetType  PetType   `gorm:"not null" json:"petType"`
 	Breed    string    `json:"breed"`
 	AgeYears int       `json:"ageYears"`
 	PhotoURL string    `json:"photoUrl"`

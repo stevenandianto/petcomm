@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
 
 	"github.com/joho/godotenv"
@@ -36,6 +37,10 @@ type Config struct {
 	// API. Getting this wrong lets a client pick its own IP and walk straight past
 	// the per-IP rate limiter.
 	TrustedProxies string
+	// Pet photo uploads (FR-1.2). Local disk for the MVP; needs a volume to survive
+	// a container rebuild.
+	UploadDir      string
+	MaxUploadBytes int64
 }
 
 func Load() *Config {
@@ -54,7 +59,18 @@ func Load() *Config {
 		AdminEmail:        get("ADMIN_EMAIL", ""),
 		AdminPassword:     get("ADMIN_PASSWORD", ""),
 		TrustedProxies:    get("TRUSTED_PROXIES", ""),
+		UploadDir:         get("UPLOAD_DIR", "./data/uploads"),
+		MaxUploadBytes:    getInt64("MAX_UPLOAD_BYTES", 5<<20), // 5 MiB
 	}
+}
+
+func getInt64(key string, fallback int64) int64 {
+	if v := os.Getenv(key); v != "" {
+		if n, err := strconv.ParseInt(v, 10, 64); err == nil && n > 0 {
+			return n
+		}
+	}
+	return fallback
 }
 
 // TrustedProxyList splits TrustedProxies into the form gin expects. A nil result

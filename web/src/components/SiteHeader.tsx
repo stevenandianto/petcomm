@@ -29,12 +29,15 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40">
-      {/* promo bar (slides 25/26) */}
+      {/* Promo bar (slides 25/26). The design's "Free shipping over Rp250.000" and
+          "10% off first order" are removed until those rules exist: shipping is
+          always charged today, and there is no discount engine. An unbacked price
+          promise in the header is worse than a shorter header. */}
       <div className="bg-ink text-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-6 gap-y-1 px-4 py-2 text-xs">
-          <span>🚚 Free shipping over Rp250.000</span>
+          <span>🚚 JNE, SiCepat &amp; GoSend instant</span>
           <span className="opacity-40">·</span>
-          <span>New: cat dental treats</span>
+          <span>Vet-curated catalog</span>
         </div>
       </div>
 
@@ -87,11 +90,12 @@ export function SiteHeader() {
               <span className="h-5 w-24 animate-pulse rounded bg-cream-200" />
             ) : user ? (
               <>
-                {/* Plain text, not a link: /profile does not exist yet, and a link
-                    to a 404 is worse than no link. Becomes a link in S3. */}
-                <span className="text-sm font-medium text-ink-700">
+                <Link
+                  href="/pet-profile"
+                  className="text-sm font-medium text-ink-700 hover:text-ink"
+                >
                   Hi {user.name.split(" ")[0]}
-                </span>
+                </Link>
                 <button
                   onClick={() => void signOut()}
                   className="text-sm font-medium text-ink-400 hover:text-ink"

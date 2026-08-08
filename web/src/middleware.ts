@@ -13,6 +13,9 @@ import { NextResponse, type NextRequest } from "next/server";
  * signed in, and in sending them somewhere useful when they are not.
  */
 const PROTECTED_PREFIXES = [
+  // /home is the personalised, signed-in home (design slide 25). Anonymous visitors
+  // belong on the landing page at /, which is what markets the product to them.
+  "/home",
   "/cart",
   "/checkout",
   "/orders",
