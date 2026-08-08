@@ -30,9 +30,16 @@ services:
     environment:
       DATABASE_URL: postgres://petcommerce:petcommerce@db:5432/petcommerce?sslmode=disable
       REDIS_URL: redis://redis:6379/0
-      JWT_SECRET: change-me
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me}
       ALLOWED_ORIGINS: http://localhost:3000
-      APP_ENV: development
+      APP_ENV: ${APP_ENV:-development}
+      # Passed through from your shell / .env so the composed stack can talk to the
+      # real integrations instead of being locked to the local estimator.
+      MIDTRANS_SERVER_KEY: ${MIDTRANS_SERVER_KEY:-}
+      RAJAONGKIR_KEY: ${RAJAONGKIR_KEY:-}
+      # Set both to get an admin account on first boot (PRD §4).
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     ports:
       - "8080:8080"
 

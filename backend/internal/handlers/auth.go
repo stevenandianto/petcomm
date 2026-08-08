@@ -79,7 +79,7 @@ func (h *AuthHandler) Login(c *gin.Context) {
 }
 
 func (h *AuthHandler) issueToken(c *gin.Context, user models.User) {
-	token, err := h.Auth.GenerateToken(user.ID)
+	token, err := h.Auth.GenerateToken(user.ID, user.Role)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not issue token"})
 		return

@@ -116,7 +116,7 @@ export default function SignUpPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block">
               <span className="text-xs font-bold uppercase tracking-wide text-ink-500">Full name</span>
-              <input className="field mt-1.5" defaultValue="Andini Pertiwi" />
+              <input autoComplete="name" className="field mt-1.5" placeholder="Your full name" />
             </label>
             <label className="block">
               <span className="text-xs font-bold uppercase tracking-wide text-ink-500">Phone</span>
@@ -128,8 +128,7 @@ export default function SignUpPage() {
           <label className="mt-4 block">
             <span className="text-xs font-bold uppercase tracking-wide text-ink-500">Email</span>
             <div className="relative mt-1.5">
-              <input className="field pr-10" defaultValue="andini.p@gmail.com" />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-emerald-500">✓</span>
+              <input type="email" autoComplete="email" className="field" placeholder="you@email.com" />
             </div>
           </label>
 

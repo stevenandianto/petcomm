@@ -9,11 +9,22 @@ import (
 
 // Schema mirrors the PRD ERD: users 1—* pets, products, orders 1—* order_items.
 
+// UserRole gates the Admin panel endpoints (PRD §4). Registration always yields
+// RoleCustomer; RoleAdmin is granted out-of-band (see database.EnsureAdmin) so it
+// can never be self-assigned through the public API.
+type UserRole string
+
+const (
+	RoleCustomer UserRole = "customer"
+	RoleAdmin    UserRole = "admin"
+)
+
 type User struct {
 	ID           uuid.UUID `gorm:"type:uuid;primaryKey" json:"id"`
 	Email        string    `gorm:"uniqueIndex;not null" json:"email"`
 	Name         string    `gorm:"not null" json:"name"`
 	PasswordHash string    `gorm:"not null" json:"-"`
+	Role         UserRole  `gorm:"not null;default:'customer'" json:"role"`
 	Pets         []Pet     `json:"pets,omitempty"`
 	CreatedAt    time.Time `json:"createdAt"`
 }
@@ -21,6 +32,9 @@ type User struct {
 func (u *User) BeforeCreate(*gorm.DB) error {
 	if u.ID == uuid.Nil {
 		u.ID = uuid.New()
+	}
+	if u.Role == "" {
+		u.Role = RoleCustomer
 	}
 	return nil
 }
@@ -72,14 +86,25 @@ const (
 	StatusPaid              OrderStatus = "paid"
 	StatusShipped           OrderStatus = "shipped"
 	StatusCompleted         OrderStatus = "completed"
+	// StatusCancelled is reached when the payment gateway reports deny/expire/cancel.
+	// Stock reserved at checkout is returned to inventory on that transition.
+	StatusCancelled OrderStatus = "cancelled"
 )
 
 type Order struct {
-	ID             uuid.UUID   `gorm:"type:uuid;primaryKey" json:"id"`
-	UserID         uuid.UUID   `gorm:"type:uuid;index;not null" json:"userId"`
-	TotalAmount    int64       `gorm:"not null" json:"totalAmount"`
-	ShippingCost   int64       `json:"shippingCost"`
-	Courier        string      `json:"courier"`
+	ID           uuid.UUID `gorm:"type:uuid;primaryKey" json:"id"`
+	UserID       uuid.UUID `gorm:"type:uuid;index;not null" json:"userId"`
+	TotalAmount  int64     `gorm:"not null" json:"totalAmount"`
+	ShippingCost int64     `json:"shippingCost"`
+	Courier      string    `json:"courier"`
+	// Shipping destination, captured at checkout (FR-3.2). Denormalised onto the
+	// order on purpose: the address a parcel shipped to must not change when the
+	// user later edits their address book.
+	RecipientName  string      `gorm:"not null" json:"recipientName"`
+	Phone          string      `gorm:"not null" json:"phone"`
+	AddressLine    string      `gorm:"not null" json:"addressLine"`
+	City           string      `gorm:"not null" json:"city"`
+	PostalCode     string      `json:"postalCode"`
 	TrackingNumber string      `json:"trackingNumber"`
 	Status         OrderStatus `gorm:"not null;default:'waiting_for_payment'" json:"status"`
 	Items          []OrderItem `json:"items,omitempty"`

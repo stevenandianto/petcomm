@@ -77,15 +77,19 @@ export default function SignInPage() {
           <label className="block">
             <span className="text-xs font-bold uppercase tracking-wide text-ink-500">Email</span>
             <div className="relative mt-1.5">
-              <input className="field pr-10" defaultValue="andini.p@gmail.com" />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-emerald-500">✓</span>
+              <input type="email" autoComplete="email" className="field" placeholder="you@email.com" />
             </div>
           </label>
 
           <label className="mt-4 block">
             <span className="text-xs font-bold uppercase tracking-wide text-ink-500">Password</span>
             <div className="relative mt-1.5">
-              <input type={show ? "text" : "password"} className="field pr-16" defaultValue="supersecret" />
+              <input
+                type={show ? "text" : "password"}
+                autoComplete="current-password"
+                className="field pr-16"
+                placeholder="Your password"
+              />
               <button
                 onClick={() => setShow((v) => !v)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-brand"

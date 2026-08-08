@@ -1,0 +1,443 @@
+# PetCommerce Launchpad — Task Breakdown & Checklist
+
+> Disusun 2026-08-08 dari audit langsung terhadap PRD, design deck (39 slide), dan seluruh source di
+> `backend/`, `web/`, `mobile-android/`, `mobile-ios/` pada commit `21cfb5a` + working tree.
+> Semua klaim status di dokumen ini punya referensi `file:line`. Estimasi: **S** ≤1 hari, **M** 2–3 hari,
+> **L** 4–8 hari, untuk 1 engineer.
+
+---
+
+## 1. Ringkasan status (fakta terverifikasi)
+
+| Codebase | Ukuran | Build | Status riil |
+|---|---|---|---|
+| `backend/` | 952 LOC Go, 17 file | ✅ `go build ./...` + `go vet ./...` **lolos** (go1.25.5) | 11 dari 15 route jalan penuh |
+| `web/` | 1.554 LOC, 6 route | ✅ Next.js 14 | 3 screen jalan, 2 UI-only, 0 auth |
+| `mobile-android/` | 285 LOC Kotlin | ❌ **tidak bisa dibuild** | 1 dari 13 screen |
+| `mobile-ios/` | 240 LOC Swift | ❌ **tidak bisa dibuild** | 1 dari 13 screen |
+
+Yang sudah **benar-benar bagus** dan jangan disentuh: checkout transactional dengan
+`SELECT … FOR UPDATE` di [orders.go:48-56](../backend/internal/handlers/orders.go#L48-L56) — ini
+memenuhi PRD §4A (race-condition prevention) dengan benar. JWT HS256 dengan alg-pinning di
+[middleware/auth.go:41-43](../backend/internal/middleware/auth.go#L41-L43) juga benar. Structured
+logging zap (PRD §6.2) ada di [main.go:20-25](../backend/cmd/api/main.go#L20-L25).
+
+### Koreksi terhadap README
+
+README root mengklaim beberapa hal yang sekarang tidak akurat:
+
+- "backend … **unverified compile**" → **sudah diverifikasi, compile bersih.** Tapi `go.sum` tadinya
+  **tidak ada** sama sekali (build non-reproducible, Dockerfile pakai `go mod download || true`).
+  Sudah digenerate — 138 baris, plus blok indirect deps di `go.mod`.
+- "web ships with mock catalog data … swap `mock-data.ts` for `api.ts`" → **sudah dikerjakan** di
+  working tree yang belum di-commit. `mock-data.ts` (107 baris) sekarang **yatim, nol referensi**.
+- "screens for slides 22–26" → slide 22–26 itu **5 screen** (Landing, Sign up, Sign in, Home, Product
+  detail). Tidak ada slide untuk product **list**, padahal `/products` ada di code.
+- Mobile: README tidak menyebut bahwa **tidak ada Gradle file / AndroidManifest / .xcodeproj sama
+  sekali**. Welcome screen yang "built" tidak bisa ditampilkan di device mana pun.
+
+---
+
+## 2. Temuan penting soal design deck
+
+Deck punya **dua design direction lengkap**, bukan satu:
+
+- **Direction A "Snuggle"** — slide 2–20. Cream/terracotta, serif display.
+- **Direction B "Pounce"** — slide 21–39. Electric indigo `#3B30F0` + buttery yellow, grotesk.
+
+Keduanya cover screen set yang sama (5 web + 13 mobile). Yang diexport ke
+`docs/petcommerce design/` **hanya Direction B**, dan code sudah pakai Direction B — token
+`brand: #3B30F0`, `cream: #F2EFE9` di [tailwind.config.ts](../web/tailwind.config.ts), dan token yang
+sama persis direplikasi di [Theme.kt:17-28](../mobile-android/app/src/main/java/id/petcommerce/app/ui/theme/Theme.kt#L17-L28)
+dan [Theme.swift:4-15](../mobile-ios/PetCommerce/Sources/Theme/Theme.swift#L4-L15). **Tapi tidak ada
+artefak yang mencatat keputusan ini.** Lihat D1.
+
+### Screen yang ADA di design (Direction B)
+
+| Slide | Screen | Platform | Status code |
+|---|---|---|---|
+| 22 | Landing | Web | ✅ [page.tsx](../web/src/app/page.tsx) — statis, semua copy hardcoded |
+| 23 | Sign up (3-step wizard) | Web | ⚠️ UI step 1 saja, **nol API call** |
+| 24 | Sign in | Web | ⚠️ UI saja, **nol API call** |
+| 25 | Personalised home | Web | ✅ [home/page.tsx](../web/src/app/home/page.tsx) — API real, ISR 60s |
+| 26 | Product detail | Web | ✅ [products/[id]/page.tsx](../web/src/app/products/[id]/page.tsx) — API real, ISR 300s |
+| 27 | Welcome | Mobile | ✅ Android + iOS (tapi tak bisa dibuild) |
+| 28–39 | Sign in → Order tracking (12 screen) | Mobile | ❌ **nol code** di kedua platform |
+
+### Screen yang TIDAK ADA di design — tapi dibutuhkan PRD
+
+Ini gap desain, bukan gap engineering. Harus di-solve sebelum task-nya bisa dikerjakan:
+
+- **Web cart, checkout, payment, order tracking** — PRD §5A **secara eksplisit** mensyaratkan
+  `/cart`, `/checkout`, `/profile` sebagai halaman CSR di web. Design tidak punya satu pun.
+- **Admin panel** — PRD §4 mensyaratkan product management + order management. **Nol slide.**
+- **Web product list / browse** — `/products` sudah ada di code tanpa acuan desain.
+- **Address book / add address** — checkout mobile (slide 36) menampilkan address picker, tapi
+  screen untuk *menambah* alamat tidak ada.
+- **Forgot password / reset** — dilink dari slide 24 & 28, screen-nya tidak ada.
+- **Search results** — FR-2.2 minta text search; tidak ada screen hasil pencarian.
+
+### Fitur di design yang MELEBIHI PRD (scope creep — harus diputuskan)
+
+Design menjual 11 hal yang tidak ada di PRD sama sekali. Beberapa punya konsekuensi skema database:
+
+| Fitur design | Muncul di | Konsekuensi |
+|---|---|---|
+| **Varian ukuran produk** (0.75/1.5/3 kg, harga beda) | Slide 26, 34 | 🔴 **Blocker skema.** PRD §3 dan [models.go:45](../backend/internal/models/models.go#L45) cuma punya satu `price`/`stock`/`weight_grams` per produk. Varian butuh tabel baru + ubah cart, checkout, dan kalkulasi ongkir. Sekarang di-fake hardcoded di [products/[id]/page.tsx:11-15](../web/src/app/products/[id]/page.tsx#L11-L15) — sama untuk semua produk. |
+| **Subscribe & save** (auto-deliver 4–6 minggu) | Slide 22, 25, 26 | Butuh recurring order + scheduler + recurring payment |
+| **Promo code / voucher** | Slide 35 | Butuh tabel promo + validasi + pengaruh ke total |
+| **Reviews & rating** | Slide 26 | `Rating`/`ReviewCount` ada di model tapi **seed-only, tidak pernah ditulis**. Histogram di [[id]/page.tsx:17-23](../web/src/app/products/[id]/page.tsx#L17-L23) hardcoded 78/14/5/2/1% untuk semua produk |
+| **Wishlist / favourite** | Slide 25, 26, 33, 34 | Tombol hati ada di UI, **nol handler** |
+| **Apple + Facebook SSO** | Slide 23, 24, 28, 29 | PRD FR-1.1 cuma bilang "Email atau Google Sign-In" |
+| **Magic link / passwordless** | Slide 24, 28 | Butuh email delivery + one-time token |
+| **Installment** (3× Rp26.000) | Slide 26 | Butuh dukungan payment gateway |
+| **Free-shipping threshold** (Rp250k) | Slide 22, 25, 35 | Aturan bisnis di kalkulasi ongkir |
+| **COD** | Slide 37 | Alur order non-prepaid |
+| **Vet-on-call chat** | Slide 22, 25 | Produk terpisah |
+| **Personality chips** pet | Slide 31 | PRD FR-1.2 cuma Nama/Jenis/Ras/Umur/Foto |
+
+Kalau semua ini masuk MVP, ini bukan lagi launchpad — dan tidak ada satu pun yang punya endpoint
+backend hari ini.
+
+---
+
+## 3. Keputusan yang harus diambil DULU
+
+Task di bawah tidak bisa diestimasi tanpa ini. Ini bukan technical debt, ini scope gate.
+
+- [ ] **D1 — Lock design direction.** Code sudah pakai Direction B. Konfirmasi resmi, lalu export
+      slide 21–39 sebagai satu-satunya acuan dan arsipkan Direction A supaya tidak ada ambiguitas.
+- [ ] **D2 — Mobile masuk MVP atau tidak?** **PRD tidak menyebut mobile app sama sekali** — §5
+      bilang "Frontend Monolith (Next.js)". Tapi 13 dari 18 screen di design adalah mobile, dan
+      keduanya tidak bisa dibuild. Kalau mobile masuk MVP, itu tambahan ~24 screen (12×2 platform)
+      dari nol plus dua project setup. Rekomendasi: **web-only untuk launchpad**, mobile jadi fase 2.
+- [ ] **D3 — Varian produk masuk atau tidak?** Kalau ya, skema berubah dan cart/checkout/ongkir
+      ikut berubah. Kalau tidak, product detail harus di-redesign tanpa size grid. Ini keputusan
+      paling mahal di daftar ini.
+- [ ] **D4 — 11 fitur di luar PRD: mana yang masuk?** Default: semua defer, tapi copy di landing
+      page dan home harus dibersihkan supaya tidak menjanjikan fitur yang tidak ada.
+- [ ] **D5 — Strategi auth.** PRD §2 menyarankan Firebase Auth / NextAuth "mengurangi beban kelola
+      password di DB". Backend justru sudah implement bcrypt + JWT sendiri. Pilih satu; kalau tetap
+      self-managed, semua item auth di §5 wajib. Kalau Firebase/NextAuth, auth handler backend
+      dirombak dan Google SSO jadi lebih murah.
+- [ ] **D6 — Admin panel: build atau off-the-shelf?** Tidak ada desain. Backend sudah punya 5
+      endpoint admin yang jalan. Opsi termurah: satu halaman internal minimal, bukan produk.
+
+---
+
+## 4. ✅ P0 — Security blocker — **SELESAI** (sprint S1)
+
+Kelima item exploitable sudah ditutup. Verifikasi: `go build`, `go vet`, `gofmt -l` bersih;
+48 test/subtest lolos (`go test ./...`); `tsc --noEmit` web bersih.
+
+- [x] **P0-1 — Admin route sama sekali tidak ada role gating.** `L`
+      Group `/api/v1/admin` di [main.go:96-97](../backend/cmd/api/main.go#L96-L97) pakai
+      `auth.Required()` — **middleware yang sama persis** dengan group customer di
+      [main.go:87](../backend/cmd/api/main.go#L87). Tidak ada `RequireAdmin`. Lebih parah: **tidak
+      ada field `Role`/`IsAdmin` di model User** ([models.go:12-19](../backend/internal/models/models.go#L12-L19))
+      dan **tidak ada role claim di JWT** ([middleware/auth.go:21-25](../backend/internal/middleware/auth.go#L21-L25)),
+      jadi datanya untuk nge-gate pun belum ada.
+      Dampak: **siapa pun yang register via endpoint publik langsung jadi admin** — bisa
+      `DELETE` produk, dan bisa baca **seluruh paid order semua customer** termasuk PII
+      ([admin.go:61](../backend/internal/handlers/admin.go#L61)).
+      - [x] Tambah kolom `role` ke `users` + migration — `models.UserRole`, [0002_user_role.sql](../backend/migrations/0002_user_role.sql) (dengan CHECK constraint + index)
+      - [x] Masukkan `role` ke JWT claims — `GenerateToken(userID, role)`
+      - [x] Tulis middleware `RequireAdmin`, pasang di group admin — **cek role dari DB, bukan dari claim**, supaya pencabutan admin langsung berlaku dan tidak nunggu token 7 hari expire
+      - [x] Cara seed admin pertama (CLI/env, bukan endpoint publik) — `database.EnsureAdmin` via `ADMIN_EMAIL`/`ADMIN_PASSWORD`, create-or-promote, idempoten. `registerReq` tidak punya field role, jadi admin tidak bisa self-assign lewat HTTP
+      - [ ] ⚠️ Test: user biasa dapat 403 di kelima route admin — **belum**, butuh DB test. Yang sudah ada: `RequireAdmin` menolak 401 kalau chain-nya salah urut (tanpa `Required`). Lihat catatan test DB di §8
+
+- [x] **P0-2 — Payment webhook tanpa verifikasi signature, di route publik.** `M`
+      [payments.go:38](../backend/internal/handlers/payments.go#L38) TODO. `ServerKey`
+      ([payments.go:15](../backend/internal/handlers/payments.go#L15)) di-wire tapi **tidak pernah
+      dipakai**; field `SignatureKey` di-parse lalu diabaikan. Route publik di
+      [main.go:83](../backend/cmd/api/main.go#L83).
+      Dampak: **siapa pun bisa menandai order apa pun sebagai `paid`** cuma dengan POST
+      `{"order_id":"<uuid>","transaction_status":"settlement"}`. `GrossAmount` juga di-parse tanpa
+      dicek terhadap total order.
+      - [x] Verifikasi `sha512(order_id + status_code + gross_amount + ServerKey)`, reject kalau beda — pakai `subtle.ConstantTimeCompare`
+      - [x] Validasi `gross_amount` == `order.total_amount` → 409 kalau beda
+      - [x] Cek `RowsAffected` — replay balas `200 {"note":"already processed"}` supaya gateway berhenti retry, bukan `{"ok":true}` palsu
+      - [x] Test: payload dengan signature salah ditolak — 4 varian forged, plus test bahwa **tiap** komponen memengaruhi digest
+      - [x] **Bonus:** `ServerKey` kosong → **503, bukan fall-open.** Webhook yang tak bisa diverifikasi tidak bisa dibedakan dari yang dipalsukan, jadi ditolak
+      - [x] **Bonus:** `fraud_status=challenge` tidak dianggap lunas (capture yang masih direview bukan uang masuk)
+
+- [x] **P0-3 — Ongkir bisa di-bypass jadi gratis.** `S`
+      [orders.go:83-85](../backend/internal/handlers/orders.go#L83-L85): ongkir dihitung
+      server-side **hanya kalau** `req.DestCity != ""`; kalau error atau kosong, fallback ke
+      `req.ShippingCost` **dari client**. Komentar di
+      [orders.go:30](../backend/internal/handlers/orders.go#L30) mengklaim "recomputed server-side" —
+      itu cuma benar sebagian.
+      - [x] Jadikan `destCity` wajib, hapus jalur `shippingCost` dari client sepenuhnya — field `shippingCost` **dihapus dari `checkoutReq`**, jadi tidak ada lagi jalur untuk mengirimnya. Gagal hitung ongkir → 502, bukan fallback ke tebakan
+      - [x] **Bonus:** `CalculateCost` sekarang error untuk courier/kota yang tak bisa dihargai, bukan diam-diam pakai default 12000. `destCity` benar-benar berpengaruh (zone multiplier — **placeholder berlabel**, bukan tarif asli). `SupportedCouriers(city)` ditambah untuk dipakai UI checkout di S5
+
+- [x] **P0-4 — `JWT_SECRET` diam-diam default ke nilai publik.** `S`
+      [config.go:29](../backend/internal/config/config.go#L29) fallback ke
+      `"dev-secret-change-me"`, tanpa validasi dan tanpa guard `APP_ENV=production`.
+      `docker-compose.yml` juga set `JWT_SECRET: change-me`. Deploy yang lupa set env var akan
+      **boot sukses dengan signing key yang diketahui publik** → forge token untuk user mana pun.
+      - [x] Fail-fast kalau `APP_ENV=production` dan secret masih default / < 32 char — `Config.Validate()` dipanggil di `main` **sebelum apa pun bind port**. Juga mewajibkan `MIDTRANS_SERVER_KEY` di production, dan melaporkan **semua** masalah sekaligus supaya deploy yang salah config cukup satu restart untuk dibetulkan
+
+- [x] **P0-5 — Password plaintext ke-commit sebagai form default.** `S`
+      [signin/page.tsx:88](../web/src/app/signin/page.tsx#L88) — `defaultValue="supersecret"`, plus
+      email di [:80](../web/src/app/signin/page.tsx#L80). Demo artifact, tapi jangan sampai ikut ke
+      repo publik.
+      - [x] Hapus semua `defaultValue` demo di signin & signup — ganti `placeholder` + `type="email"` + `autoComplete`. Centang ✓ hijau palsu di field email juga dihapus (dulu selalu tampil, bahkan saat kosong)
+
+---
+
+## 5. 🔴 P0 — Menutup loop PRD (web tidak bisa transaksi)
+
+Web hari ini cuma bisa **browse katalog + lihat product detail**. Tidak ada satu pun langkah dari
+"mau beli" ke "sudah bayar". Ini yang membuat PRD Epic 3 & 4 belum tercapai.
+
+### 5.1 Auth wiring (FR-1.1) — `M`
+
+`api.login` dan `api.register` **ada** di [api.ts:23-26](../web/src/lib/api.ts#L23-L26) dengan
+**nol call site**. Tombol "Sign in" di [signin/page.tsx:108-110](../web/src/app/signin/page.tsx#L108-L110)
+adalah `<Link href="/home">` — sekadar navigasi. Tidak ada `localStorage`, `cookie`, token, atau
+session di seluruh `web/src`. Tidak ada `middleware.ts` → **nol route protection**.
+
+- [ ] Wire `/signin` ke `POST /auth/login` (form state, error handling, loading)
+- [ ] Wire `/signup` ke `POST /auth/register`
+- [ ] Auth context/provider + fetch current user
+- [ ] `middleware.ts` untuk proteksi `/cart`, `/checkout`, `/orders`, `/profile`
+- [ ] Ganti "Hi Andini" hardcoded di [SiteHeader.tsx:51](../web/src/components/SiteHeader.tsx#L51) dengan state asli
+- [ ] **Backend:** tambah `POST /auth/logout` (cookie tidak pernah di-clear server-side) `S`
+- [ ] **Backend:** tambah `GET /auth/me` untuk session introspection `S`
+- [ ] **Backend:** rate limit di login — sekarang credential stuffing tanpa batas `S`
+
+### 5.2 Pet profile (FR-1.2, FR-1.3) — `M`
+
+UVP produk ini, dan **belum ada di web sama sekali**. [signup/page.tsx:199](../web/src/app/signup/page.tsx#L199)
+melink ke `/pet-profile` yang **404**. `api.createPet` nol call site. Personalisasi di `/home`
+sekarang **hardcoded** `petCategory: "cat"` di [home/page.tsx:22](../web/src/app/home/page.tsx#L22)
+dan nama "Mochi" literal — jadi FR-1.3 belum benar-benar jalan.
+
+- [ ] Screen `/pet-profile` (butuh desain dulu — acuan terdekat slide 31, itu mobile)
+- [ ] Wire ke `POST /pets`
+- [ ] `/home` ambil pet user asli, drive banner + rekomendasi dari `petType`-nya
+- [ ] **Backend:** endpoint upload foto pet — PRD FR-1.2 minta Foto, `PhotoURL` sekarang string
+      dari client tanpa upload path `M`
+- [ ] **Backend:** `PUT`/`DELETE /pets/:id` (belum ada) `S`
+- [ ] **Web:** `api.listPets()` (endpoint `GET /pets` ada, client function tidak) `S`
+
+### 5.3 Cart (FR-3.1) — `M`
+
+**Tidak ada apa pun.** Nol cart state, context, reducer, atau localStorage di `web/src`.
+`/cart` dilink dari [SiteHeader.tsx:53](../web/src/components/SiteHeader.tsx#L53) dan
+[[id]/page.tsx:137](../web/src/app/products/[id]/page.tsx#L137) — **dua-duanya 404**.
+"Cart · 3" di [SiteHeader.tsx:61](../web/src/components/SiteHeader.tsx#L61) angka hardcoded.
+
+- [ ] Desain screen cart untuk web (acuan slide 35 = mobile)
+- [ ] Cart state (client-side + persistensi; backend belum punya endpoint cart)
+- [ ] Halaman `/cart`: line item, qty stepper, hapus item, subtotal
+- [ ] **Validasi qty > stok** (FR-3.1 eksplisit minta ini)
+- [ ] Badge cart di header pakai count asli
+- [ ] Wire tombol "Add to cart" di PDP — sekarang tidak melakukan apa pun
+
+### 5.4 Checkout (FR-3.2) — `L`
+
+- [ ] Desain screen checkout web (acuan slide 36 = mobile)
+- [ ] Address selection + **screen tambah alamat** (tidak ada di desain mana pun)
+- [x] ✅ **Backend: order menyimpan alamat** (selesai S1). `Order` dapat `RecipientName`, `Phone`,
+      `AddressLine`, `City`, `PostalCode` — semua wajib di `checkoutReq.Address`, migration
+      [0003_order_address.sql](../backend/migrations/0003_order_address.sql). Didenormalisasi ke order
+      dengan sengaja: alamat tujuan paket yang sudah dikirim tidak boleh berubah kalau user
+      mengedit address book-nya nanti. **Address book (CRUD alamat tersimpan) masih belum** — itu
+      bagian dari screen "tambah alamat" di atas
+- [ ] Pilihan kurir dengan harga + ETA
+- [ ] Ringkasan: total produk + ongkir = total bayar (FR-3.2)
+- [ ] Wire `api.checkout` (nol call site sekarang)
+
+### 5.5 Payment (FR-4.1) — `L`
+
+🔴 **Tidak ada mekanisme apa pun untuk menerima uang.** Backend nol outbound HTTP —
+tidak ada `http.Client`/`http.Post`/`http.NewRequest` di seluruh backend, dan tidak ada SDK
+Midtrans/Xendit di `go.mod`. Checkout mengembalikan **string literal** sebagai ganti payment
+session: [orders.go:121-124](../backend/internal/handlers/orders.go#L121-L124) →
+`"paymentHint": "create Midtrans/Xendit charge with order.id as external_id"`.
+
+- [ ] Pilih gateway, daftar akun sandbox
+- [ ] **Backend: implement charge/snap-token creation** — separuh outbound dari checkout `L`
+- [ ] Screen pilih metode pembayaran (acuan slide 37) + halaman instruksi bayar
+- [x] ✅ **Restock kalau pembayaran gagal/expire** (selesai S1). `deny`/`expire`/`cancel`/`failure`
+      → transaksi dengan row lock: stok dikembalikan per item, order jadi `cancelled`. Hanya
+      berlaku kalau order masih `waiting_for_payment`, jadi retry gateway tidak dobel-restock.
+      Status `cancelled` ditambahkan (design slide 39 memang punya tab "Cancelled")
+- [ ] Job expiry order `waiting_for_payment`
+
+### 5.6 Order tracking (FR-4.2) — `M`
+
+- [ ] Screen `/orders` + `/orders/[id]` (acuan slide 38, 39)
+- [ ] `api.listOrders()` — `GET /api/v1/orders` ada, client function tidak
+- [ ] Timeline status + tampilkan nomor resi
+- [ ] 🔴 **Status `Completed` mati.** `StatusCompleted` dideklarasi di
+      [models.go:68-75](../backend/internal/models/models.go#L68-L75) tapi **tidak ada satu jalur
+      code pun yang men-set-nya**. PRD FR-4.2 mensyaratkan status ini. Desain menunjukkan tombol
+      "I received it" (slide 39) — butuh endpoint. `S`
+- [ ] **Backend:** `GET /orders/:id` (belum ada) `S`
+
+### 5.7 Search (FR-2.2) — `S`
+
+Backend sudah dukung `?q=` di [products.go:26](../backend/internal/handlers/products.go#L26).
+Input search di [SiteHeader.tsx:43-46](../web/src/components/SiteHeader.tsx#L43-L46) **tidak punya
+state, onChange, atau onSubmit** — murni dekorasi.
+
+- [ ] Wire search input, halaman hasil pencarian
+- [ ] **Backend:** `/products` belum ada pagination/limit — full table scan tiap request `S`
+
+---
+
+## 6. 🟠 P1 — Admin panel (PRD §4)
+
+Backend sudah punya 5 endpoint admin yang jalan. **Web punya nol halaman admin dan nol fungsi
+admin di `api.ts`.** Blocked oleh D6 (tidak ada desain).
+
+- [ ] Halaman login admin (setelah P0-1 selesai)
+- [ ] Product management: tambah, edit, update stok, hapus
+- [ ] Order management: list paid order, input nomor resi → `Shipped`
+- [ ] **Backend:** `DELETE /admin/products/:id` hard delete dan **tidak pernah balas 404** —
+      `RowsAffected` tak dicek ([admin.go:52](../backend/internal/handlers/admin.go#L52)). Pertimbangkan soft delete `S`
+- [ ] **Backend:** `UpdateProduct` pakai `Updates(map[string]interface{})` — hanya `id`/`version`
+      yang di-strip ([admin.go:43-44](../backend/internal/handlers/admin.go#L43-L44)); **kolom lain
+      mass-assignable**. Ganti dengan struct ber-allowlist `S`
+
+---
+
+## 7. 🟠 P1 — Integrasi jadi nyata
+
+- [ ] ⚠️ **Ongkir: masih estimasi lokal, bukan quote asli.** `M`
+      Diperbaiki di S1: courier & kota yang tak bisa dihargai sekarang **error** (dulu diam-diam
+      jatuh ke default 12000), `destCity` berpengaruh via zone multiplier, GoSend dibatasi
+      same-city, dan `SupportedCouriers(city)` tersedia untuk UI checkout.
+      **Masih belum:** nol outbound HTTP — `APIKey` tetap tidak pernah dibaca, jadi set key asli
+      belum mengubah apa pun. Zone multiplier itu **placeholder berlabel, bukan tarif** — harus
+      dihapus begitu RajaOngkir/Biteship di-wire. Kontrak fungsi (`(int64, error)`) sudah dibentuk
+      supaya penggantian body-nya tidak menyentuh caller
+- [ ] Redis: **connect lalu dibuang.** [main.go:47](../backend/cmd/api/main.go#L47) → `_ = rdb`.
+      Nol `Set`/`Get`/`SetNX`/`Expire` di seluruh backend. Komentar di
+      [main.go:42](../backend/cmd/api/main.go#L42) menjanjikan "sessions, hot product cache,
+      distributed locks" — **ketiganya tidak ada**. Putuskan: pakai untuk product cache + login rate
+      limit, atau **buang dari `docker-compose.yml` dan dari klaim arsitektur.** `M`
+- [ ] `MIDTRANS_SERVER_KEY` dan `RAJAONGKIR_KEY` tidak di-plumbing ke service `api` di
+      `docker-compose.yml` → stack compose **hanya bisa menjalankan stub** `S`
+
+---
+
+## 8. 🟡 P2 — Quality gate
+
+- [ ] ⚠️ **Test — sebagian.** Backend sekarang punya **48 test/subtest lolos** di 4 paket, semuanya
+      tanpa infra (nol DB, jalan di CI apa adanya): webhook signature + forgery + parsing nominal
+      (`handlers`), ongkir (`services`), validasi config (`config`), JWT round-trip + alg-confusion
+      + presedensi cookie/header (`middleware`).
+      **Yang masih kosong dan paling penting: race condition concurrent checkout**
+      ([orders.go](../backend/internal/handlers/orders.go)) — satu-satunya hal yang PRD sebut
+      "critical". Ini butuh Postgres asli (`SELECT … FOR UPDATE` tidak bisa diuji tanpa DB), jadi
+      langkahnya: tambah testcontainers-go atau service Postgres di CI. Test yang juga butuh DB:
+      403 admin untuk user biasa, `markPaid` idempoten, restock. Web & mobile masih nol test. `L`
+- [ ] **Tidak ada CI.** Tidak ada `.github/`. Minimal: `go build` + `go vet` + `go test`,
+      `next build` + `next lint` + `tsc --noEmit`. `S`
+- [ ] `web/package.json` tidak punya script `typecheck` meski `tsconfig` sudah `strict: true` —
+      type error cuma muncul saat `next build` `S`
+- [ ] **Tidak ada migration runner.** Cuma satu file
+      [0001_init.sql](../backend/migrations/0001_init.sql) yang harus dijalankan manual via `psql`,
+      tanpa down-migration dan tanpa `schema_migrations`. Jalur live sebenarnya GORM AutoMigrate
+      ([database.go:35-43](../backend/internal/database/database.go#L35-L43)) — dan keduanya
+      **divergen**: AutoMigrate tidak membuat FK `ON DELETE CASCADE` maupun extension `pgcrypto`
+      yang ada di SQL. `M`
+- [ ] Tidak ada graceful shutdown: `r.Run()` di [main.go:108](../backend/cmd/api/main.go#L108) tanpa
+      signal handling dan tanpa read/write/idle timeout (Slowloris-exposed) `S`
+- [ ] Model tidak punya `UpdatedAt`/`DeletedAt` — nol soft delete, nol audit trail `S`
+- [ ] Tidak ada CSRF protection padahal cookie auth + `AllowCredentials: true`
+      ([main.go:71](../backend/cmd/api/main.go#L71)); mitigasi hanya `SameSite=Lax` `M`
+- [x] ✅ **`.gitattributes` ditambahkan** (selesai S1) dan seluruh file Go dinormalkan ke LF via
+      `gofmt -w`. Ini bukan kosmetik: dengan CRLF, `gofmt -l` menandai **setiap** file Go, jadi
+      gate formatting di CI tidak akan pernah bisa lolos
+
+---
+
+## 9. 🔵 Fase 2 — Mobile (gated oleh D2)
+
+Kalau mobile masuk scope, ini titik awalnya — dan titik awalnya adalah **nol build**.
+
+### Android
+- [ ] 🔴 Seluruh infra build tidak ada: nol `settings.gradle`, nol `build.gradle`, nol
+      `gradle/wrapper`, nol `gradlew`, nol `gradle.properties`, nol `res/`, dan **nol
+      `AndroidManifest.xml`** — `MainActivity` tidak pernah dideklarasi, jadi tidak bisa diinstall
+      maupun dilaunch. Nol permission `INTERNET`. `M`
+- [ ] Moshi tidak akan bisa decode: [PetCommerceApi.kt:49](../mobile-android/app/src/main/java/id/petcommerce/app/network/PetCommerceApi.kt#L49)
+      pakai `MoshiConverterFactory.create()` dengan data class tanpa `@JsonClass(generateAdapter = true)`,
+      dan blok dependency di README tidak punya `moshi-kotlin` maupun ksp/kapt `S`
+- [ ] 12 screen (slide 28–39) dari nol — route terdaftar dengan **body lambda kosong** di
+      [MainActivity.kt:31-42](../mobile-android/app/src/main/java/id/petcommerce/app/MainActivity.kt#L31-L42) `L`
+
+### iOS
+- [ ] 🔴 Hanya file `.swift` lepas: nol `.xcodeproj`, nol `.xcworkspace`, nol `Package.swift`, nol
+      `Info.plist`, nol `Assets.xcassets`. `@main` di
+      [PetCommerceApp.swift:3](../mobile-ios/PetCommerce/Sources/PetCommerceApp.swift#L3) tidak
+      punya target. `M`
+- [ ] Query string rusak: `request` pakai `baseURL.appendingPathComponent(path)`
+      ([PetCommerceAPI.swift:13](../mobile-ios/PetCommerce/Sources/Network/PetCommerceAPI.swift#L13))
+      sementara `products()` mengirim `"products?petCategory=cat"` ([:35](../mobile-ios/PetCommerce/Sources/Network/PetCommerceAPI.swift#L35))
+      → `?` di-escape jadi `%3F` → **404 untuk semua fetch produk berfilter** `S`
+- [ ] Decode error: `Order.items` non-optional ([Models.swift:46](../mobile-ios/PetCommerce/Sources/Models/Models.swift#L46))
+      tapi backend tag-nya `omitempty` ([models.go:85](../backend/internal/models/models.go#L85)) →
+      `keyNotFound` untuk order tanpa item. Android aman karena `= emptyList()` `S`
+- [ ] API client cuma 3 dari 7 endpoint — **nol `register`, `login`, `createPet`, `checkout`** `M`
+- [ ] 12 screen (slide 28–39) dari nol — sekarang `Text("Sign in — slide 28")` dst. `L`
+
+### Keduanya
+- [ ] **Auth tidak mungkin jalan di kedua platform.** Backend mengirim JWT sebagai cookie httpOnly
+      `pc_token` + header `X-Auth-Token` ([auth.go:89,91](../backend/internal/handlers/auth.go#L89-L91)).
+      Android `AuthResponse` cuma menangkap `user`, tanpa `OkHttpClient`/`Interceptor`/`CookieJar`.
+      iOS punya `setToken` tanpa call site dan tanpa method login. Keempat route ber-auth akan 401. `M`
+- [ ] Kedua API client **dead code** — nol call site di seluruh app
+- [ ] Navigasi: dari 13 destinasi, **hanya 2 edge yang benar-benar ada** di masing-masing platform
+      (`welcome→signup`, `welcome→signin`). 11 sisanya terdaftar tapi **unreachable saat runtime**.
+      `product/{id}` di Android deklarasi path arg yang tak pernah diisi maupun dibaca; `Route.product`
+      di iOS tidak punya associated value sama sekali
+
+---
+
+## 10. Housekeeping working tree
+
+Kerjaan yang belum di-commit adalah **mock → API real** untuk tiga surface katalog, plus font swap.
+
+- [ ] Commit kerjaan yang ada — sekarang 10 file dirty tanpa commit
+- [ ] Hapus `web/src/lib/mock-data.ts` (107 baris, **nol referensi** sekarang)
+- [ ] Kedua server page **menelan error fetch**: [home/page.tsx:24-26](../web/src/app/home/page.tsx#L24-L26)
+      render grid kosong di bawah heading "View all 124 →"; [[id]/page.tsx:30-32](../web/src/app/products/[id]/page.tsx#L30-L32)
+      mengubah **error apa pun** (network, 500, JSON rusak) jadi 404
+- [ ] Bersihkan copy hardcoded yang berpura-pura jadi data: `SIZES` dan `RATING_BARS` per-produk,
+      `★★★★★` literal di [[id]/page.tsx:83](../web/src/app/products/[id]/page.tsx#L83) yang tidak
+      pernah mencerminkan `product.rating`, `−12% bundle`, `Arrives Wed, May 27 … Jakarta Selatan
+      12410`, "Trusted by 49,000+", "View all 124"
+- [ ] Bug kecil: [[id]/page.tsx:72](../web/src/app/products/[id]/page.tsx#L72) render
+      `{product.petCategory} S` — ada literal `S` nyangkut
+- [ ] Nav di [SiteHeader.tsx:26-36](../web/src/components/SiteHeader.tsx#L26-L36) — 6 label
+      berbeda semua melink ke `/products` yang sama tanpa filter param
+- [ ] Update README root + `web/README.md` (masih menyarankan mock-data, masih menyebut font
+      Bricolage Grotesque yang sudah diganti Plus Jakarta Sans)
+- [x] ✅ Tambah `.gitattributes` sebelum commit berikutnya (selesai S1)
+- [ ] `web/public/` kosong — nol image, nol favicon. Semua "foto produk" adalah CSS gradient
+      ([ProductVisual.tsx](../web/src/components/ProductVisual.tsx)). Butuh keputusan asset/CDN
+
+---
+
+## 11. Release gate — definisi "MVP bisa launch"
+
+Menurut PRD ("end-to-end dari onboarding, pencarian produk curated, sampai penyelesaian pembayaran
+dan pelacakan order"), semua ini wajib hijau:
+
+- [ ] Semua item §4 (P0 security) selesai
+- [ ] Satu user bisa: register → buat pet profile → lihat home ter-personalisasi → cari produk →
+      add to cart → checkout dengan alamat + kurir → **bayar dengan uang nyata** → lihat status
+      berubah `paid` → admin input resi → user lihat `shipped` + nomor resi → order jadi `completed`
+- [ ] Admin bisa CRUD produk dan update stok
+- [ ] Race condition checkout punya test yang lolos
+- [ ] CI hijau di ketiga codebase yang masuk scope
+- [ ] Nol dead link di web (sekarang minimal 2: `/cart`, `/pet-profile`)
+
+**Jalur kritis terpanjang:** D3 (varian) → skema → cart → checkout → integrasi payment → tracking.
+Kalau D3 memutuskan varian masuk, jalur ini melar signifikan karena menyentuh setiap langkah
+sesudahnya.

@@ -27,6 +27,11 @@ func main() {
 	defer func() { _ = logger.Sync() }()
 	sugar := logger.Sugar()
 
+	// Fail fast on unsafe configuration before anything binds a port.
+	if err := cfg.Validate(); err != nil {
+		sugar.Fatalw("invalid configuration", "err", err)
+	}
+
 	// PostgreSQL
 	db, err := database.Connect(cfg.DatabaseURL)
 	if err != nil {
@@ -37,6 +42,15 @@ func main() {
 	}
 	if err := database.Seed(db); err != nil {
 		sugar.Warnw("seed failed", "err", err)
+	}
+	// Admin bootstrap (PRD §4). Fatal on failure: booting with no way to reach the
+	// admin panel is a misconfiguration, not something to warn past.
+	if created, err := database.EnsureAdmin(db, cfg.AdminEmail, cfg.AdminPassword); err != nil {
+		sugar.Fatalw("admin bootstrap failed", "err", err)
+	} else if created {
+		sugar.Infow("created bootstrap admin", "email", cfg.AdminEmail)
+	} else if cfg.AdminEmail != "" {
+		sugar.Infow("bootstrap admin present", "email", cfg.AdminEmail)
 	}
 
 	// Redis (sessions, hot product cache, distributed locks) — optional in dev.
@@ -92,9 +106,10 @@ func main() {
 			secured.GET("/orders", orderH.List)
 		}
 
-		// Admin (PRD §4). In production, gate this with a role/claim check.
+		// Admin (PRD §4) — authenticated AND role-gated. RequireAdmin re-checks the
+		// role against the database, so it must follow Required.
 		admin := v1.Group("/admin")
-		admin.Use(auth.Required())
+		admin.Use(auth.Required(), auth.RequireAdmin(db))
 		{
 			admin.POST("/products", adminH.CreateProduct)
 			admin.PUT("/products/:id", adminH.UpdateProduct)

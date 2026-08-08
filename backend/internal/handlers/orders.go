@@ -23,11 +23,23 @@ type checkoutItem struct {
 	Quantity  int       `json:"quantity" binding:"required,min=1"`
 }
 
+// shippingAddress is captured per-order (FR-3.2). Every field the courier needs is
+// required — an order that cannot be delivered is not a valid order.
+type shippingAddress struct {
+	RecipientName string `json:"recipientName" binding:"required"`
+	Phone         string `json:"phone" binding:"required"`
+	AddressLine   string `json:"addressLine" binding:"required"`
+	City          string `json:"city" binding:"required"`
+	PostalCode    string `json:"postalCode"`
+}
+
+// checkoutReq deliberately has no shippingCost field. Shipping is derived from the
+// destination and the order's total weight, server-side, and is never accepted from
+// the client — a client that could name its own shipping cost could name zero.
 type checkoutReq struct {
-	Items        []checkoutItem `json:"items" binding:"required,min=1"`
-	Courier      string         `json:"courier"`      // e.g. "JNE REG"
-	DestCity     string         `json:"destCity"`     // for ongkir calculation
-	ShippingCost int64          `json:"shippingCost"` // client-supplied estimate; recomputed server-side
+	Items   []checkoutItem  `json:"items" binding:"required,min=1,dive"`
+	Courier string          `json:"courier" binding:"required"` // e.g. "JNE REG"
+	Address shippingAddress `json:"address" binding:"required"`
 }
 
 // Checkout implements FR-3 / FR-4.1 and the PRD's critical stock-safety
@@ -79,21 +91,29 @@ func (h *OrderHandler) Checkout(c *gin.Context) {
 			})
 		}
 
-		// Recompute shipping server-side via the courier integration (FR-3.2).
-		shippingCost := req.ShippingCost
-		if h.Shipping != nil && req.DestCity != "" {
-			if cost, err := h.Shipping.CalculateCost(req.Courier, req.DestCity, totalWeight); err == nil {
-				shippingCost = cost
-			}
+		// Shipping is computed here, from the destination and the weight we just
+		// summed (FR-3.2). A failure aborts the checkout rather than falling back to
+		// a guess — charging the wrong shipping is worse than asking the user to retry.
+		if h.Shipping == nil {
+			return errShippingUnavailable
+		}
+		shippingCost, err := h.Shipping.CalculateCost(req.Courier, req.Address.City, totalWeight)
+		if err != nil {
+			return errShippingUnavailable
 		}
 
 		order = models.Order{
-			UserID:       userID,
-			TotalAmount:  productsTotal + shippingCost,
-			ShippingCost: shippingCost,
-			Courier:      req.Courier,
-			Status:       models.StatusWaitingForPayment,
-			Items:        orderItems,
+			UserID:        userID,
+			TotalAmount:   productsTotal + shippingCost,
+			ShippingCost:  shippingCost,
+			Courier:       req.Courier,
+			RecipientName: req.Address.RecipientName,
+			Phone:         req.Address.Phone,
+			AddressLine:   req.Address.AddressLine,
+			City:          req.Address.City,
+			PostalCode:    req.Address.PostalCode,
+			Status:        models.StatusWaitingForPayment,
+			Items:         orderItems,
 		}
 		return tx.Create(&order).Error
 	})
@@ -110,6 +130,14 @@ func (h *OrderHandler) Checkout(c *gin.Context) {
 		}
 		if errors.Is(err, errProductNotFound) {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "one or more products not found"})
+			return
+		}
+		if errors.Is(err, errShippingUnavailable) {
+			c.JSON(http.StatusBadGateway, gin.H{
+				"error":   "could not calculate shipping for this destination and courier",
+				"courier": req.Courier,
+				"city":    req.Address.City,
+			})
 			return
 		}
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "checkout failed"})
@@ -136,7 +164,10 @@ func (h *OrderHandler) List(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"orders": orders})
 }
 
-var errProductNotFound = errors.New("product not found")
+var (
+	errProductNotFound     = errors.New("product not found")
+	errShippingUnavailable = errors.New("shipping cost unavailable")
+)
 
 type outOfStockError struct {
 	Product   string

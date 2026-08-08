@@ -8,6 +8,9 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
+	"gorm.io/gorm"
+
+	"github.com/stevenandianto/petcomm/backend/internal/models"
 )
 
 type Auth struct {
@@ -16,12 +19,15 @@ type Auth struct {
 
 func NewAuth(secret string) *Auth { return &Auth{Secret: secret} }
 
-// GenerateToken issues a signed JWT for a user.
-func (a *Auth) GenerateToken(userID uuid.UUID) (string, error) {
+// GenerateToken issues a signed JWT for a user. The role claim is a convenience
+// for clients deciding what UI to show; it is never the basis for authorisation —
+// see RequireAdmin.
+func (a *Auth) GenerateToken(userID uuid.UUID, role models.UserRole) (string, error) {
 	claims := jwt.MapClaims{
-		"sub": userID.String(),
-		"exp": time.Now().Add(7 * 24 * time.Hour).Unix(),
-		"iat": time.Now().Unix(),
+		"sub":  userID.String(),
+		"role": string(role),
+		"exp":  time.Now().Add(7 * 24 * time.Hour).Unix(),
+		"iat":  time.Now().Unix(),
 	}
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
 	return token.SignedString([]byte(a.Secret))
@@ -55,6 +61,36 @@ func (a *Auth) Required() gin.HandlerFunc {
 			return
 		}
 		c.Set("userID", userID)
+		if role, ok := claims["role"].(string); ok {
+			c.Set("userRole", role)
+		}
+		c.Next()
+	}
+}
+
+// RequireAdmin gates the Admin panel endpoints (PRD §4). It must be chained after
+// Required.
+//
+// The role is re-read from the database rather than taken from the JWT claim on
+// purpose: tokens live for 7 days and there is no revocation list, so trusting the
+// claim would leave a demoted admin with full access for up to a week. One indexed
+// primary-key lookup per admin request is a cheap price for immediate revocation.
+func (a *Auth) RequireAdmin(db *gorm.DB) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		userID, ok := c.Get("userID")
+		if !ok {
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "unauthenticated"})
+			return
+		}
+		var user models.User
+		if err := db.Select("id", "role").First(&user, "id = ?", userID).Error; err != nil {
+			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "forbidden"})
+			return
+		}
+		if user.Role != models.RoleAdmin {
+			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "admin role required"})
+			return
+		}
 		c.Next()
 	}
 }

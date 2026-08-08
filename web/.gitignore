@@ -4,3 +4,5 @@ out/
 .env*.local
 .DS_Store
 *.log
+# Emitted by `tsc --noEmit` (the typecheck script), not source.
+*.tsbuildinfo

@@ -2,8 +2,10 @@ package database
 
 import (
 	"context"
+	"errors"
 
 	"github.com/redis/go-redis/v9"
+	"golang.org/x/crypto/bcrypt"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 
@@ -40,6 +42,46 @@ func AutoMigrate(db *gorm.DB) error {
 		&models.Order{},
 		&models.OrderItem{},
 	)
+}
+
+// EnsureAdmin creates or promotes the bootstrap admin from ADMIN_EMAIL /
+// ADMIN_PASSWORD (PRD §4). This is the only path that grants RoleAdmin: the public
+// registration endpoint ignores any role in its payload, so admin cannot be
+// self-assigned over HTTP.
+//
+// Returns whether a user was created, so the caller can log the distinction.
+func EnsureAdmin(db *gorm.DB, email, password string) (created bool, err error) {
+	if email == "" || password == "" {
+		return false, nil
+	}
+
+	var user models.User
+	err = db.Where("email = ?", email).First(&user).Error
+	switch {
+	case err == nil:
+		// Existing account — promote only. The password is left alone so this can be
+		// re-run on every boot without resetting a rotated credential.
+		if user.Role == models.RoleAdmin {
+			return false, nil
+		}
+		return false, db.Model(&user).Update("role", models.RoleAdmin).Error
+
+	case errors.Is(err, gorm.ErrRecordNotFound):
+		hash, hErr := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+		if hErr != nil {
+			return false, hErr
+		}
+		admin := models.User{
+			Email:        email,
+			Name:         "Administrator",
+			PasswordHash: string(hash),
+			Role:         models.RoleAdmin,
+		}
+		return true, db.Create(&admin).Error
+
+	default:
+		return false, err
+	}
 }
 
 // Seed inserts the demo catalog if products are empty.
