@@ -1,7 +1,32 @@
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { Logo } from "./Logo";
+import { useAuth } from "./AuthProvider";
+
+/** Each nav label maps to the filter it actually applies, so they stop all
+ *  pointing at the same unfiltered /products. */
+const NAV: { label: string; href: string }[] = [
+  { label: "Shop", href: "/products" },
+  { label: "Cat", href: "/products?pet=cat" },
+  { label: "Dog", href: "/products?pet=dog" },
+  { label: "Small pets", href: "/products?pet=rabbit" },
+];
 
 export function SiteHeader() {
+  const router = useRouter();
+  const { user, status, signOut } = useAuth();
+  const [query, setQuery] = useState("");
+
+  function handleSearch(e: React.FormEvent) {
+    e.preventDefault();
+    const q = query.trim();
+    if (!q) return;
+    router.push(`/products?q=${encodeURIComponent(q)}`);
+  }
+
   return (
     <header className="sticky top-0 z-40">
       {/* promo bar (slides 25/26) */}
@@ -10,55 +35,96 @@ export function SiteHeader() {
           <span>🚚 Free shipping over Rp250.000</span>
           <span className="opacity-40">·</span>
           <span>New: cat dental treats</span>
-          <span className="opacity-40">·</span>
-          <span>
-            App: <strong>10%</strong> off first order
-          </span>
         </div>
       </div>
-      {/* main nav */}
+
       <div className="bg-cream/80 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3">
           <Link href="/">
             <Logo />
           </Link>
           <nav className="ml-2 hidden items-center gap-1 md:flex">
-            {["Shop", "Cat", "Dog", "Small pets", "Brands", "Deals"].map((item, i) => (
+            {NAV.map((item, i) => (
               <Link
-                key={item}
-                href="/products"
+                key={item.label}
+                href={item.href}
                 className={`rounded-full px-3 py-1.5 text-sm font-medium transition hover:bg-white ${
                   i === 0 ? "bg-white text-ink" : "text-ink-700"
                 }`}
               >
-                {item}
+                {item.label}
               </Link>
             ))}
           </nav>
-          <div className="ml-auto hidden flex-1 max-w-sm items-center gap-2 rounded-full border border-cream-200 bg-white px-4 py-2 lg:flex">
-            <svg viewBox="0 0 24 24" className="h-4 w-4 text-ink-400" fill="none" stroke="currentColor" strokeWidth="2">
+
+          <form
+            onSubmit={handleSearch}
+            className="ml-auto hidden max-w-sm flex-1 items-center gap-2 rounded-full border border-cream-200 bg-white px-4 py-2 lg:flex"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="h-4 w-4 shrink-0 text-ink-400"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
               <circle cx="11" cy="11" r="7" />
               <path d="m20 20-3-3" />
             </svg>
             <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
               className="w-full bg-transparent text-sm outline-none placeholder:text-ink-400"
               placeholder='Search "salmon kibble", "feather wand"…'
+              aria-label="Search products"
             />
-          </div>
+          </form>
+
           <div className="ml-auto flex items-center gap-3 lg:ml-0">
-            <Link href="/signin" className="text-sm font-medium text-ink-700 hover:text-ink">
-              Hi Andini
-            </Link>
+            {/* Render nothing while the session is still unknown: showing "Sign in"
+                first and swapping to a name is a visible flicker on every load. */}
+            {status === "loading" ? (
+              <span className="h-5 w-24 animate-pulse rounded bg-cream-200" />
+            ) : user ? (
+              <>
+                {/* Plain text, not a link: /profile does not exist yet, and a link
+                    to a 404 is worse than no link. Becomes a link in S3. */}
+                <span className="text-sm font-medium text-ink-700">
+                  Hi {user.name.split(" ")[0]}
+                </span>
+                <button
+                  onClick={() => void signOut()}
+                  className="text-sm font-medium text-ink-400 hover:text-ink"
+                >
+                  Sign out
+                </button>
+              </>
+            ) : (
+              <Link
+                href="/signin"
+                className="text-sm font-medium text-ink-700 hover:text-ink"
+              >
+                Sign in
+              </Link>
+            )}
             <Link
               href="/cart"
               className="flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white"
             >
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg
+                viewBox="0 0 24 24"
+                className="h-4 w-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
                 <circle cx="9" cy="20" r="1" />
                 <circle cx="18" cy="20" r="1" />
                 <path d="M2 3h3l2.4 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L22 7H6" />
               </svg>
-              Cart · 3
+              {/* No count: there is no cart state yet (S4). A hardcoded "3" was
+                  worse than showing nothing. */}
+              Cart
             </Link>
           </div>
         </div>

@@ -20,10 +20,19 @@ export interface Pet {
   photoUrl?: string;
 }
 
+export type UserRole = "customer" | "admin";
+
 export interface User {
   id: string;
   email: string;
   name: string;
+  role: UserRole;
+  phone?: string;
+  city?: string;
+  marketingOptIn?: boolean;
+  /** Preloaded by GET /auth/me so the personalised home has them on first paint. */
+  pets?: Pet[];
+  createdAt?: string;
 }
 
 export interface Product {
@@ -52,7 +61,9 @@ export type OrderStatus =
   | "waiting_for_payment"
   | "paid"
   | "shipped"
-  | "completed";
+  | "completed"
+  /** Set when the gateway reports deny/expire/cancel; reserved stock is returned. */
+  | "cancelled";
 
 export interface OrderTimelineStep {
   label: string;

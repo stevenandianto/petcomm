@@ -190,21 +190,29 @@ Kelima item exploitable sudah ditutup. Verifikasi: `go build`, `go vet`, `gofmt 
 Web hari ini cuma bisa **browse katalog + lihat product detail**. Tidak ada satu pun langkah dari
 "mau beli" ke "sudah bayar". Ini yang membuat PRD Epic 3 & 4 belum tercapai.
 
-### 5.1 Auth wiring (FR-1.1) — `M`
+### 5.1 ✅ Auth wiring (FR-1.1) — **SELESAI** (sprint S2)
 
 `api.login` dan `api.register` **ada** di [api.ts:23-26](../web/src/lib/api.ts#L23-L26) dengan
 **nol call site**. Tombol "Sign in" di [signin/page.tsx:108-110](../web/src/app/signin/page.tsx#L108-L110)
 adalah `<Link href="/home">` — sekadar navigasi. Tidak ada `localStorage`, `cookie`, token, atau
 session di seluruh `web/src`. Tidak ada `middleware.ts` → **nol route protection**.
 
-- [ ] Wire `/signin` ke `POST /auth/login` (form state, error handling, loading)
-- [ ] Wire `/signup` ke `POST /auth/register`
-- [ ] Auth context/provider + fetch current user
-- [ ] `middleware.ts` untuk proteksi `/cart`, `/checkout`, `/orders`, `/profile`
-- [ ] Ganti "Hi Andini" hardcoded di [SiteHeader.tsx:51](../web/src/components/SiteHeader.tsx#L51) dengan state asli
-- [ ] **Backend:** tambah `POST /auth/logout` (cookie tidak pernah di-clear server-side) `S`
-- [ ] **Backend:** tambah `GET /auth/me` untuk session introspection `S`
-- [ ] **Backend:** rate limit di login — sekarang credential stuffing tanpa batas `S`
+- [x] Wire `/signin` ke `POST /auth/login` — form state, error dibedakan (401 vs 429 vs network), loading state. Pesan 401 sengaja tidak menyebut mana yang salah, supaya tidak mengonfirmasi email mana yang terdaftar
+- [x] Wire `/signup` ke `POST /auth/register` — 409 (email sudah ada) dan 429 punya pesan sendiri, checkbox terms benar-benar menggate submit
+- [x] Auth context/provider + fetch current user — `AuthProvider` + `useAuth`, status **3-nilai** (`loading`/`authenticated`/`anonymous`). Menggabung `loading` ke `anonymous` itu yang bikin header berkedip lewat kondisi signed-out tiap load
+- [x] `middleware.ts` untuk proteksi `/cart`, `/checkout`, `/orders`, `/profile` (+ `/pet-profile`, `/admin`) — redirect membawa `?next=` supaya user kembali ke tujuan awal. **Ini kenyamanan redirect, bukan autentikasi**: cuma cek keberadaan cookie, tidak verifikasi signature (secret-nya milik backend, jangan diduplikasi ke edge runtime). Otorisasi tetap di API. User yang sudah login juga dibalikkan dari `/signin`/`/signup`
+- [x] Ganti "Hi Andini" hardcoded dengan state asli. `Cart · 3` juga dihapus angkanya — belum ada cart state (S4), dan angka palsu lebih buruk daripada tidak ada angka
+- [x] **Backend:** `POST /auth/logout` `S`
+- [x] **Backend:** `GET /auth/me` `S` — preload Pets supaya home ter-personalisasi punya datanya di first paint (dipakai S3)
+- [x] **Backend:** rate limit di login `S` — Redis-backed, 10/15 menit untuk login dan 5/jam untuk register. **Ini juga mengakhiri Redis yang cuma di-connect lalu dibuang** (`_ = rdb`)
+- [x] **Bonus — `X-Forwarded-For` bisa dipalsukan.** gin default-nya mempercayai semua proxy, jadi client bisa menyetel IP-nya sendiri dan dapat kuota baru tiap request — rate limiter jadi hiasan. Sekarang `SetTrustedProxies` dari env `TRUSTED_PROXIES`, default tidak percaya siapa pun
+- [x] **Bonus — "Keep me signed in" tadinya dekoratif.** Cookie selalu 7 hari. Sekarang tidak dicentang → session cookie yang mati saat browser ditutup
+- [x] **Bonus — `ALLOWED_ORIGINS` tidak di-trim** ([main.go lama](../backend/cmd/api/main.go)), jadi `"a, b"` diam-diam gagal match origin kedua. Sekarang `Config.OriginList()`
+- [x] **Bonus — signup mengumpulkan phone & city lalu membuangnya**, persis pola `destCity`. Sekarang tersimpan (`users.phone`, `users.city`, migration [0004](../backend/migrations/0004_user_contact.sql)) dan akan dipakai untuk prefill checkout di S5
+- [x] **Bonus — consent newsletter juga dibuang.** Sekarang `users.marketing_opt_in`. Consent yang dikumpulkan tapi tak pernah disimpan adalah consent yang tidak bisa dibuktikan
+- [x] **Bonus — SSO Google/Apple/Facebook** tadinya 3 tombol yang kelihatan bisa diklik tapi diam. Sekarang `disabled` dengan keterangan. PRD FR-1.1 cuma menyebut Google, dan belum ada implementasinya
+- [ ] ⚠️ **Token revocation masih belum.** Logout menghapus cookie, tapi JWT-nya tetap sah sampai expire (7 hari) — tidak ada denylist. Redis sekarang sudah tersedia untuk ini
+- [ ] ⚠️ **CSRF masih belum.** Cookie auth + `AllowCredentials: true`, mitigasi cuma `SameSite=Lax`
 
 ### 5.2 Pet profile (FR-1.2, FR-1.3) — `M`
 
@@ -277,13 +285,20 @@ session: [orders.go:121-124](../backend/internal/handlers/orders.go#L121-L124) �
       "I received it" (slide 39) — butuh endpoint. `S`
 - [ ] **Backend:** `GET /orders/:id` (belum ada) `S`
 
-### 5.7 Search (FR-2.2) — `S`
+### 5.7 ✅ Search (FR-2.2) — **SELESAI** (sprint S2)
 
-Backend sudah dukung `?q=` di [products.go:26](../backend/internal/handlers/products.go#L26).
-Input search di [SiteHeader.tsx:43-46](../web/src/components/SiteHeader.tsx#L43-L46) **tidak punya
-state, onChange, atau onSubmit** — murni dekorasi.
-
-- [ ] Wire search input, halaman hasil pencarian
+- [x] Wire search input, halaman hasil pencarian — search box sekarang punya state dan
+      submit ke `/products?q=…`, dengan header hasil + tombol clear.
+- [x] **Bonus — filter dipindah ke URL.** `/products` tadinya pakai local state dan
+      **default `pet` di-hardcode `"cat"`** apa pun cara masuknya, jadi link berfilter tidak
+      mungkin. Sekarang `pet`/`category`/`q`/`sort` dibaca dari URL, jadi listing bisa
+      di-share dan di-bookmark — sejalan dengan maksud PRD §5A soal share preview.
+      6 label nav di header yang dulu semua menuju `/products` yang sama sekarang benar-benar
+      memfilter.
+- [x] **Bonus — tombol sort "Most loved" tadinya dekoratif.** Sekarang `<select>` asli
+      (rating / harga naik / harga turun).
+- [x] **Bonus — race pada fetch.** Ganti filter cepat-cepat bisa membuat response lama
+      menimpa yang baru; sekarang ada guard `cancelled`.
 - [ ] **Backend:** `/products` belum ada pagination/limit — full table scan tiap request `S`
 
 ---

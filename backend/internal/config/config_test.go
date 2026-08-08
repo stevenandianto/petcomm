@@ -118,6 +118,39 @@ func TestValidateAdminBootstrapNeedsBothHalves(t *testing.T) {
 	})
 }
 
+// The previous inline strings.Split did not trim, so a perfectly reasonable
+// "http://a, http://b" silently failed to match the second origin.
+func TestOriginListTrimsWhitespace(t *testing.T) {
+	cfg := &Config{AllowedOrigins: "http://localhost:3000, https://petcommerce.id ,,  "}
+
+	got := cfg.OriginList()
+	want := []string{"http://localhost:3000", "https://petcommerce.id"}
+
+	if len(got) != len(want) {
+		t.Fatalf("got %d origins %v, want %d %v", len(got), got, len(want), want)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Errorf("origin %d: got %q, want %q", i, got[i], want[i])
+		}
+	}
+}
+
+// nil (not an empty slice) is what tells gin to trust no proxy headers, which is the
+// safe default and what keeps ClientIP honest for the rate limiter.
+func TestTrustedProxyListDefaultsToNil(t *testing.T) {
+	for _, in := range []string{"", "   ", ",", " , "} {
+		if got := (&Config{TrustedProxies: in}).TrustedProxyList(); got != nil {
+			t.Errorf("TrustedProxies=%q: want nil, got %v", in, got)
+		}
+	}
+
+	got := (&Config{TrustedProxies: "10.0.0.0/8, 192.168.1.1"}).TrustedProxyList()
+	if len(got) != 2 || got[0] != "10.0.0.0/8" || got[1] != "192.168.1.1" {
+		t.Errorf("got %v, want [10.0.0.0/8 192.168.1.1]", got)
+	}
+}
+
 // Validate reports every problem at once so a misconfigured deploy needs one restart
 // to fix, not one per mistake.
 func TestValidateReportsAllProblemsTogether(t *testing.T) {

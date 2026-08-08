@@ -25,8 +25,17 @@ type User struct {
 	Name         string    `gorm:"not null" json:"name"`
 	PasswordHash string    `gorm:"not null" json:"-"`
 	Role         UserRole  `gorm:"not null;default:'customer'" json:"role"`
-	Pets         []Pet     `json:"pets,omitempty"`
-	CreatedAt    time.Time `json:"createdAt"`
+	// Collected at sign-up (design slide 23) and used to prefill checkout. Stored
+	// rather than discarded: the sign-up form asks for both, and dropping input the
+	// user typed is how destCity used to behave.
+	Phone string `json:"phone"`
+	City  string `json:"city"`
+	// MarketingOptIn records the newsletter consent the sign-up form asks for.
+	// Recorded rather than dropped: consent that was collected but never stored is
+	// consent you cannot later prove you have.
+	MarketingOptIn bool      `gorm:"not null;default:false" json:"marketingOptIn"`
+	Pets           []Pet     `json:"pets,omitempty"`
+	CreatedAt      time.Time `json:"createdAt"`
 }
 
 func (u *User) BeforeCreate(*gorm.DB) error {

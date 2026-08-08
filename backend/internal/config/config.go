@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/joho/godotenv"
 )
@@ -29,6 +30,12 @@ type Config struct {
 	// self-assigned through the public registration endpoint.
 	AdminEmail    string
 	AdminPassword string
+	// TrustedProxies is a comma-separated list of CIDRs or IPs whose
+	// X-Forwarded-For header may be believed. Empty means trust none and use the
+	// socket's remote address, which is correct when nothing sits in front of the
+	// API. Getting this wrong lets a client pick its own IP and walk straight past
+	// the per-IP rate limiter.
+	TrustedProxies string
 }
 
 func Load() *Config {
@@ -46,7 +53,40 @@ func Load() *Config {
 		Env:               get("APP_ENV", "development"),
 		AdminEmail:        get("ADMIN_EMAIL", ""),
 		AdminPassword:     get("ADMIN_PASSWORD", ""),
+		TrustedProxies:    get("TRUSTED_PROXIES", ""),
 	}
+}
+
+// TrustedProxyList splits TrustedProxies into the form gin expects. A nil result
+// tells gin to trust no proxy headers at all.
+func (c *Config) TrustedProxyList() []string {
+	if strings.TrimSpace(c.TrustedProxies) == "" {
+		return nil
+	}
+	parts := strings.Split(c.TrustedProxies, ",")
+	out := make([]string, 0, len(parts))
+	for _, p := range parts {
+		if p = strings.TrimSpace(p); p != "" {
+			out = append(out, p)
+		}
+	}
+	if len(out) == 0 {
+		return nil
+	}
+	return out
+}
+
+// OriginList splits ALLOWED_ORIGINS, trimming whitespace. The previous inline
+// strings.Split did not trim, so " http://x" silently failed to match.
+func (c *Config) OriginList() []string {
+	parts := strings.Split(c.AllowedOrigins, ",")
+	out := make([]string, 0, len(parts))
+	for _, p := range parts {
+		if p = strings.TrimSpace(p); p != "" {
+			out = append(out, p)
+		}
+	}
+	return out
 }
 
 // IsProduction reports whether this process is running with production guarantees.

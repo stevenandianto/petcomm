@@ -1,7 +1,7 @@
 package main
 
 import (
-	"strings"
+	"time"
 
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
@@ -53,15 +53,19 @@ func main() {
 		sugar.Infow("bootstrap admin present", "email", cfg.AdminEmail)
 	}
 
-	// Redis (sessions, hot product cache, distributed locks) — optional in dev.
-	if rdb, err := database.ConnectRedis(cfg.RedisURL); err != nil {
-		sugar.Warnw("redis unavailable, continuing without cache", "err", err)
+	// Redis backs the auth rate limiter. Optional in dev: the limiter fails open and
+	// says so rather than blocking logins when the cache is missing.
+	rdb, err := database.ConnectRedis(cfg.RedisURL)
+	if err != nil {
+		sugar.Warnw("redis unavailable, auth rate limiting is disabled", "err", err)
+		rdb = nil
 	} else {
 		sugar.Info("connected to redis")
-		_ = rdb
 	}
 
 	auth := middleware.NewAuth(cfg.JWTSecret)
+	limiter := middleware.NewRateLimiter(rdb)
+	limiter.Warn = func(msg string) { sugar.Warn(msg) }
 	shipping := services.NewShippingService(cfg.RajaOngkirKey)
 
 	authH := &handlers.AuthHandler{DB: db, Auth: auth, Secure: cfg.Env == "production"}
@@ -75,10 +79,16 @@ func main() {
 		gin.SetMode(gin.ReleaseMode)
 	}
 	r := gin.New()
+	// Only believe X-Forwarded-For from proxies we name. Trusting every proxy (gin's
+	// default) would let any client set its own ClientIP and get a fresh rate-limit
+	// quota per request.
+	if err := r.SetTrustedProxies(cfg.TrustedProxyList()); err != nil {
+		sugar.Fatalw("invalid TRUSTED_PROXIES", "err", err)
+	}
 	r.Use(gin.Recovery())
 	r.Use(requestLogger(sugar))
 	r.Use(cors.New(cors.Config{
-		AllowOrigins:     strings.Split(cfg.AllowedOrigins, ","),
+		AllowOrigins:     cfg.OriginList(),
 		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
 		AllowHeaders:     []string{"Origin", "Content-Type", "Authorization"},
 		ExposeHeaders:    []string{"X-Auth-Token"},
@@ -89,9 +99,14 @@ func main() {
 
 	v1 := r.Group("/api/v1")
 	{
-		// Public
-		v1.POST("/auth/register", authH.Register)
-		v1.POST("/auth/login", authH.Login)
+		// Public. The auth endpoints are rate limited per IP: login to bound
+		// credential stuffing, register to bound account spam.
+		v1.POST("/auth/register",
+			limiter.ByIP("auth:register", 5, time.Hour),
+			authH.Register)
+		v1.POST("/auth/login",
+			limiter.ByIP("auth:login", 10, 15*time.Minute),
+			authH.Login)
 		v1.GET("/products", productH.List)
 		v1.GET("/products/:id", productH.Get)
 		v1.POST("/payments/webhook", paymentH.Webhook)
@@ -100,6 +115,10 @@ func main() {
 		secured := v1.Group("")
 		secured.Use(auth.Required())
 		{
+			// Session introspection: the httpOnly cookie is unreadable from JS, so the
+			// client asks the server who it is.
+			secured.GET("/auth/me", authH.Me)
+			secured.POST("/auth/logout", authH.Logout)
 			secured.POST("/pets", petH.Create)
 			secured.GET("/pets", petH.List)
 			secured.POST("/orders/checkout", orderH.Checkout)
