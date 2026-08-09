@@ -404,19 +404,40 @@ ganti payment session.
 
 ---
 
-## 6. 🟠 P1 — Admin panel (PRD §4)
+## 6. ✅ Admin panel (PRD §4) — **SELESAI** (sprint S8)
 
-Backend sudah punya 5 endpoint admin yang jalan. **Web punya nol halaman admin dan nol fungsi
-admin di `api.ts`.** Blocked oleh D6 (tidak ada desain).
+Backend-nya sudah jalan sejak awal, tapi **tidak ada cara operasional untuk memakainya** —
+endpoint-nya cuma bisa dipanggil lewat curl, jadi dalam praktiknya tidak ada order yang
+bisa keluar dari status menunggu-dikirim. Itulah yang sebenarnya memblokir launch.
 
-- [ ] Halaman login admin (setelah P0-1 selesai)
-- [ ] Product management: tambah, edit, update stok, hapus
-- [ ] Order management: list paid order, input nomor resi → `Shipped`
-- [ ] **Backend:** `DELETE /admin/products/:id` hard delete dan **tidak pernah balas 404** —
-      `RowsAffected` tak dicek ([admin.go:52](../backend/internal/handlers/admin.go#L52)). Pertimbangkan soft delete `S`
-- [ ] **Backend:** `UpdateProduct` pakai `Updates(map[string]interface{})` — hanya `id`/`version`
-      yang di-strip ([admin.go:43-44](../backend/internal/handlers/admin.go#L43-L44)); **kolom lain
-      mass-assignable**. Ganti dengan struct ber-allowlist `S`
+- [x] Guard admin — pakai auth yang sudah ada. Non-admin dapat penjelasan yang menyebut
+      bahwa role admin di-set out-of-band, bukan lewat aplikasi. **Cek di UI ini
+      presentational**; otorisasi sungguhan tetap di server dan membaca role dari DB
+- [x] Product management: tambah, edit, update stok (stepper inline, karena stok yang
+      paling sering berubah), hapus dengan konfirmasi yang menyebut bahwa order lama
+      tidak akan bisa lagi menampilkan namanya
+- [x] Order management: queue "To ship" + filter status lain, form nomor resi yang
+      **prefill courier yang customer benar-benar pilih dan bayar**, dan menampilkan semua
+      yang dibutuhkan gudang untuk paketnya (penerima, telepon, alamat, kota, kode pos)
+- [x] **Backend:** `DELETE /admin/products/:id` sekarang balas 404 kalau produknya tidak
+      ada `S` — sebelumnya typo pada id terlihat seperti penghapusan yang berhasil.
+      Masih hard delete; soft delete belum
+- [x] **Backend:** `UpdateProduct` tidak lagi pakai `Updates(map)` `S` — dan ternyata
+      `CreateProduct` **lebih parah**: dia bind langsung ke `models.Product`, jadi client
+      bisa memilih `id`, menyetel `version` (counter optimistic-lock), dan mengarang
+      `rating`/`reviewCount`. Sekarang keduanya lewat satu struct ber-allowlist
+- [x] **Bonus — nol validasi produk.** Harga/stok negatif, berat nol, dan kategori
+      sembarang semuanya diterima. Dua yang paling merugikan: **berat wajib ≥ 1** karena
+      ongkir dihitung dari berat, dan **`petCategory` dibatasi enum** — nilai di luar enum
+      membuat produknya **tidak terlihat oleh personalisasi**, kebalikan persis dari bug
+      `petType` di S3
+- [x] **Bonus — `GET /admin/orders?status=`** dengan batas 200. PRD cuma minta lihat order
+      `paid`, tapi operator yang tidak bisa melihat apa yang sudah dia kirim tidak bisa
+      memeriksa kerjaannya sendiri, atau menemukan order yang ditanyakan customer lewat
+      telepon. Status tak dikenal dijawab **400**, bukan diam-diam mengembalikan semuanya
+- [x] **Bonus — `ShipOrder` tidak memvalidasi apa pun.** Nomor resi kosong diterima, dan
+      id yang bukan UUID langsung jadi error DB. Sekarang minimal 4 karakter dan id
+      di-parse. Kirim dua kali tetap 409 dan **tidak menimpa resi pertama**
 
 ---
 

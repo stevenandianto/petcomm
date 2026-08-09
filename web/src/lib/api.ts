@@ -1,9 +1,11 @@
 import {
   Address,
   Order,
+  OrderStatus,
   Pet,
   PetType,
   Product,
+  ProductCategory,
   ShippingQuote,
   User,
 } from "./types";
@@ -83,6 +85,22 @@ export interface PetInput {
   petType: PetType;
   breed?: string;
   ageYears?: number;
+}
+
+/**
+ * The writable fields of a product. Rating and reviewCount are absent on purpose:
+ * they would have to come from real reviews, and the API refuses to let an admin type
+ * them in.
+ */
+export interface ProductInput {
+  brand?: string;
+  name: string;
+  description?: string;
+  price: number;
+  stock: number;
+  weightGrams: number;
+  category: ProductCategory;
+  petCategory: PetType;
 }
 
 export interface AddressInput {
@@ -224,4 +242,30 @@ export const api = {
     request<{ ok: boolean; status: string }>(`/orders/${id}/received`, {
       method: "POST",
     }),
+
+  // PRD §4 Admin panel. Every one of these is role-gated server-side; the UI hiding
+  // them is convenience, not access control.
+  admin: {
+    createProduct: (body: ProductInput) =>
+      request<{ product: Product }>("/admin/products", {
+        method: "POST",
+        body: JSON.stringify(body),
+      }),
+    updateProduct: (id: string, body: ProductInput) =>
+      request<{ product: Product }>(`/admin/products/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(body),
+      }),
+    deleteProduct: (id: string) =>
+      request<{ ok: boolean }>(`/admin/products/${id}`, { method: "DELETE" }),
+    listOrders: (status?: OrderStatus) =>
+      request<{ orders: Order[]; limit: number }>(
+        `/admin/orders${status ? `?status=${status}` : ""}`
+      ),
+    shipOrder: (id: string, body: { trackingNumber: string; courier?: string }) =>
+      request<{ ok: boolean }>(`/admin/orders/${id}/ship`, {
+        method: "PUT",
+        body: JSON.stringify(body),
+      }),
+  },
 };

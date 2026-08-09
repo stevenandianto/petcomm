@@ -119,6 +119,11 @@ func (a *Address) BeforeCreate(*gorm.DB) error {
 	return nil
 }
 
+// ProductCategories are the catalog filters from FR-2.1. Like PetType, an
+// unconstrained value here makes a product unreachable: nothing lists a category the
+// UI does not offer.
+var ProductCategories = []string{"food", "treats", "toys", "health", "accessories", "grooming"}
+
 type Product struct {
 	ID          uuid.UUID `gorm:"type:uuid;primaryKey" json:"id"`
 	Brand       string    `json:"brand"`

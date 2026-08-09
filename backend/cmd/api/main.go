@@ -197,6 +197,7 @@ func main() {
 			admin.POST("/products", adminH.CreateProduct)
 			admin.PUT("/products/:id", adminH.UpdateProduct)
 			admin.DELETE("/products/:id", adminH.DeleteProduct)
+			admin.GET("/orders", adminH.ListOrders)
 			admin.GET("/orders/paid", adminH.ListPaidOrders)
 			admin.PUT("/orders/:id/ship", adminH.ShipOrder)
 		}
