@@ -178,6 +178,16 @@ type Order struct {
 	Status             OrderStatus `gorm:"not null;default:'waiting_for_payment'" json:"status"`
 	Items              []OrderItem `json:"items,omitempty"`
 	CreatedAt          time.Time   `json:"createdAt"`
+	// When each transition happened. Nil means it has not occurred.
+	//
+	// Without these the status timeline (design slide 39) could only show which steps
+	// are done, not when — and a timeline with invented timestamps is worse than none.
+	// Pointers rather than zero times so "never happened" is distinguishable from
+	// "happened at the zero instant".
+	PaidAt      *time.Time `json:"paidAt,omitempty"`
+	ShippedAt   *time.Time `json:"shippedAt,omitempty"`
+	CompletedAt *time.Time `json:"completedAt,omitempty"`
+	CancelledAt *time.Time `json:"cancelledAt,omitempty"`
 }
 
 func (o *Order) BeforeCreate(*gorm.DB) error {

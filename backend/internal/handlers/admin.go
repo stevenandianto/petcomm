@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"net/http"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -84,6 +85,7 @@ func (h *AdminHandler) ShipOrder(c *gin.Context) {
 	updates := map[string]interface{}{
 		"status":          models.StatusShipped,
 		"tracking_number": req.TrackingNumber,
+		"shipped_at":      time.Now(),
 	}
 	if req.Courier != "" {
 		updates["courier"] = req.Courier

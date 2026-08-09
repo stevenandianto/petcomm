@@ -364,16 +364,27 @@ ganti payment session.
       Status `cancelled` ditambahkan (design slide 39 memang punya tab "Cancelled")
 - [ ] Job expiry order `waiting_for_payment`
 
-### 5.6 Order tracking (FR-4.2) — `M`
+### 5.6 ✅ Order tracking (FR-4.2) — **SELESAI** (sprint S7)
 
-- [ ] Screen `/orders` + `/orders/[id]` (acuan slide 38, 39)
-- [ ] `api.listOrders()` — `GET /api/v1/orders` ada, client function tidak
-- [ ] Timeline status + tampilkan nomor resi
-- [ ] 🔴 **Status `Completed` mati.** `StatusCompleted` dideklarasi di
-      [models.go:68-75](../backend/internal/models/models.go#L68-L75) tapi **tidak ada satu jalur
-      code pun yang men-set-nya**. PRD FR-4.2 mensyaratkan status ini. Desain menunjukkan tombol
-      "I received it" (slide 39) — butuh endpoint. `S`
-- [ ] **Backend:** `GET /orders/:id` (belum ada) `S`
+- [x] Screen `/orders` + `/orders/[id]` — tab Active/Completed/Cancelled sesuai slide 39,
+      dengan jumlah per tab, dan tab tersimpan di URL
+- [x] `api.listOrders()` + `getOrder()` + `confirmReceived()`
+- [x] Timeline status + nomor resi
+- [x] ✅ **Status `Completed` sekarang bisa dicapai.** `POST /orders/:id/received` —
+      pembeli yang mengonfirmasi, bukan admin atau feed kurir, karena pembeli satu-satunya
+      pihak di sini yang tahu paketnya sampai. Ditolak kalau order belum `shipped`,
+      no-op saat diulang
+- [x] **Backend:** `GET /orders/:id` (sudah di S5) `S`
+- [x] **Bonus — timestamp per transisi** ([migration 0007](../backend/migrations/0007_order_timestamps.sql)).
+      Order cuma punya `created_at`, jadi timeline hanya bisa menunjukkan langkah mana yang
+      selesai, **bukan kapan** — dan timeline dengan jam karangan lebih buruk daripada tanpa
+      timeline. Kolomnya nullable: NULL berarti transisinya belum terjadi, sesuatu yang
+      timestamp nol tidak bisa menyatakan. Baris lama **tidak** di-backfill dengan tebakan
+- [x] **Dua langkah di slide 39 sengaja tidak dibuat**: "Packed by warehouse" dan "Out for
+      delivery" adalah event gudang dan kurir yang **tidak punya sumber data** — tidak ada
+      integrasi gudang, tidak ada feed tracking kurir. Menampilkannya berarti langkah yang
+      tidak akan pernah menyala. Timeline-nya 4 langkah nyata: dibuat → dibayar → dikirim →
+      diterima, plus jalur terminal `cancelled` yang menjelaskan stok dilepas
 
 ### 5.7 ✅ Search (FR-2.2) — **SELESAI** (sprint S2)
 

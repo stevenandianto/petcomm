@@ -93,6 +93,12 @@ export function SiteHeader() {
             ) : user ? (
               <>
                 <Link
+                  href="/orders"
+                  className="hidden text-sm font-medium text-ink-700 hover:text-ink sm:block"
+                >
+                  Orders
+                </Link>
+                <Link
                   href="/pet-profile"
                   className="text-sm font-medium text-ink-700 hover:text-ink"
                 >

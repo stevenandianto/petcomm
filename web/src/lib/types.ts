@@ -96,6 +96,11 @@ export interface Order {
   status: OrderStatus;
   items?: OrderItem[];
   createdAt: string;
+  /** Absent until the transition happens — that is what drives the timeline. */
+  paidAt?: string;
+  shippedAt?: string;
+  completedAt?: string;
+  cancelledAt?: string;
 }
 
 /** A saved shipping address (FR-3.2). */

@@ -185,6 +185,8 @@ func main() {
 			// Creates or returns the gateway payment session (FR-4.1). Separate from
 			// checkout so a gateway failure cannot disturb the stock transaction.
 			secured.POST("/orders/:id/payment", orderH.Pay)
+			// Buyer confirms delivery, reaching the PRD's final status (FR-4.2).
+			secured.POST("/orders/:id/received", orderH.Received)
 		}
 
 		// Admin (PRD §4) — authenticated AND role-gated. RequireAdmin re-checks the

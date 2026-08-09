@@ -3,6 +3,7 @@ package handlers
 import (
 	"errors"
 	"net/http"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -165,6 +166,46 @@ func (h *OrderHandler) List(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"orders": orders})
+}
+
+// Received is the buyer confirming delivery: shipped → completed (FR-4.2, the
+// "I received it" action on design slide 39).
+//
+// StatusCompleted existed as a constant from the start with no code path that could
+// ever set it, so the PRD's final status was unreachable. The buyer confirms rather
+// than an admin or a courier feed, because the buyer is the only party here who knows
+// the parcel arrived.
+func (h *OrderHandler) Received(c *gin.Context) {
+	userID := c.MustGet("userID").(uuid.UUID)
+
+	orderID, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid order id"})
+		return
+	}
+
+	// The status predicate makes this a no-op on a repeat, and stops an order being
+	// completed before it ships.
+	res := h.DB.Model(&models.Order{}).
+		Where("id = ? AND user_id = ? AND status = ?", orderID, userID, models.StatusShipped).
+		Updates(map[string]any{
+			"status":       models.StatusCompleted,
+			"completed_at": time.Now(),
+		})
+	if res.Error != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not update order"})
+		return
+	}
+	if res.RowsAffected == 0 {
+		// Could be someone else's order, a missing one, or one not yet shipped. A
+		// single response avoids revealing which.
+		c.JSON(http.StatusConflict, gin.H{
+			"error": "this order cannot be confirmed as received",
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"ok": true, "status": models.StatusCompleted})
 }
 
 // Pay creates (or returns) the gateway payment session for an order (FR-4.1).

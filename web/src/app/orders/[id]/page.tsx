@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { SiteHeader } from "@/components/SiteHeader";
+import { OrderTimeline } from "@/components/OrderTimeline";
 import { api, ApiError } from "@/lib/api";
 import { formatIDR, type Order, type OrderStatus } from "@/lib/types";
 
@@ -50,6 +51,8 @@ function OrderDetail({ params }: { params: { id: string } }) {
   const [loading, setLoading] = useState(true);
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState<string | null>(null);
+  const [confirmingReceipt, setConfirmingReceipt] = useState(false);
+  const [receiptError, setReceiptError] = useState<string | null>(null);
 
   // Midtrans appends transaction params when it returns the customer here. Their
   // presence means "they just came back from paying" — but confirmation arrives by
@@ -148,9 +151,27 @@ function OrderDetail({ params }: { params: { id: string } }) {
     }
   }
 
+  async function handleReceived() {
+    setReceiptError(null);
+    setConfirmingReceipt(true);
+    try {
+      await api.confirmReceived(params.id);
+      await load();
+    } catch (err) {
+      setReceiptError(
+        err instanceof ApiError && err.status === 409
+          ? "This order can't be confirmed yet — it hasn't shipped."
+          : "Could not confirm delivery. Please try again."
+      );
+    } finally {
+      setConfirmingReceipt(false);
+    }
+  }
+
   const status = order ? STATUS[order.status] : null;
   const itemsTotal = order ? order.totalAmount - order.shippingCost : 0;
   const payable = order?.status === "waiting_for_payment";
+  const confirmable = order?.status === "shipped";
 
   return (
     <div className="min-h-screen">
@@ -231,7 +252,36 @@ function OrderDetail({ params }: { params: { id: string } }) {
                   </span>
                 </div>
               )}
+
+              {confirmable && (
+                <div className="mt-5">
+                  <button
+                    onClick={handleReceived}
+                    disabled={confirmingReceipt}
+                    className="btn-dark w-full disabled:opacity-60 sm:w-auto"
+                  >
+                    {confirmingReceipt ? "Confirming…" : "I received it"}
+                  </button>
+                  <p className="mt-2 text-xs text-ink-400">
+                    Confirming closes the order. Only you can do this — we have no
+                    courier feed telling us it arrived.
+                  </p>
+                  {receiptError && (
+                    <p
+                      role="alert"
+                      className="mt-3 rounded-xl bg-accent-coral/15 px-4 py-3 text-sm font-medium text-accent-coral"
+                    >
+                      {receiptError}
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
+
+            <section className="mt-5 rounded-3xl bg-white p-7 shadow-card">
+              <h2 className="font-display text-xl font-extrabold">Progress</h2>
+              <OrderTimeline order={order} />
+            </section>
 
             <section className="mt-5 rounded-3xl bg-white p-7 shadow-card">
               <h2 className="font-display text-xl font-extrabold">Items</h2>
@@ -286,6 +336,9 @@ function OrderDetail({ params }: { params: { id: string } }) {
             </section>
 
             <div className="mt-6 flex flex-wrap gap-3">
+              <Link href="/orders" className="btn-ghost">
+                ← All orders
+              </Link>
               <Link href="/products" className="btn-ghost">
                 Keep shopping
               </Link>

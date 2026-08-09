@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -123,9 +124,10 @@ func (h *PaymentHandler) markPaid(c *gin.Context, orderID uuid.UUID, grossAmount
 
 	// The status predicate makes this idempotent: gateways retry notifications, and a
 	// replay must not move an already-shipped order back to paid.
+	now := time.Now()
 	res := h.DB.Model(&models.Order{}).
 		Where("id = ? AND status = ?", orderID, models.StatusWaitingForPayment).
-		Update("status", models.StatusPaid)
+		Updates(map[string]any{"status": models.StatusPaid, "paid_at": now})
 	if res.Error != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not update order"})
 		return
@@ -163,7 +165,10 @@ func (h *PaymentHandler) cancelAndRestock(c *gin.Context, orderID uuid.UUID, rea
 				return err
 			}
 		}
-		return tx.Model(&order).Update("status", models.StatusCancelled).Error
+		return tx.Model(&order).Updates(map[string]any{
+			"status":       models.StatusCancelled,
+			"cancelled_at": time.Now(),
+		}).Error
 	})
 
 	if err != nil {

@@ -219,4 +219,9 @@ export const api = {
       `/orders/${id}/payment`,
       { method: "POST" }
     ),
+  /** FR-4.2: the buyer confirming delivery, shipped → completed. */
+  confirmReceived: (id: string) =>
+    request<{ ok: boolean; status: string }>(`/orders/${id}/received`, {
+      method: "POST",
+    }),
 };
