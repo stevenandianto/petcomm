@@ -442,19 +442,42 @@ admin di `api.ts`.** Blocked oleh D6 (tidak ada desain).
 
 ## 8. 🟡 P2 — Quality gate
 
-- [ ] ⚠️ **Test — sebagian.** Backend sekarang punya **48 test/subtest lolos** di 4 paket, semuanya
-      tanpa infra (nol DB, jalan di CI apa adanya): webhook signature + forgery + parsing nominal
-      (`handlers`), ongkir (`services`), validasi config (`config`), JWT round-trip + alg-confusion
-      + presedensi cookie/header (`middleware`).
-      **Yang masih kosong dan paling penting: race condition concurrent checkout**
-      ([orders.go](../backend/internal/handlers/orders.go)) — satu-satunya hal yang PRD sebut
-      "critical". Ini butuh Postgres asli (`SELECT … FOR UPDATE` tidak bisa diuji tanpa DB), jadi
-      langkahnya: tambah testcontainers-go atau service Postgres di CI. Test yang juga butuh DB:
-      403 admin untuk user biasa, `markPaid` idempoten, restock. Web & mobile masih nol test. `L`
-- [ ] **Tidak ada CI.** Tidak ada `.github/`. Minimal: `go build` + `go vet` + `go test`,
-      `next build` + `next lint` + `tsc --noEmit`. `S`
-- [ ] `web/package.json` tidak punya script `typecheck` meski `tsconfig` sudah `strict: true` —
-      type error cuma muncul saat `next build` `S`
+- [x] ✅ **Test.** Backend **88 test/subtest**, web **34**. Mobile masih nol (di luar scope MVP).
+      - [x] 🔴→✅ **Race condition concurrent checkout** — satu-satunya hal yang PRD sebut
+            "critical". 40 pembeli bersamaan terhadap stok 10: tepat 10 sukses, 30 conflict,
+            stok berakhir 0, dan jumlah order item cocok dengan stok yang keluar. **Divalidasi
+            dengan mencabut row lock-nya sementara**: tanpa lock, 40 checkout sukses dan 40 unit
+            terjual dari stok 10 — test-nya benar-benar bisa gagal, bukan lolos hampa
+      - [x] Rollback: order multi-item yang gagal di produk kedua tidak boleh memotong stok
+            produk pertama
+      - [x] 403 admin untuk user biasa, plus **admin yang dicabut langsung kehilangan akses**
+            walau token lamanya masih sah
+      - [x] `markPaid` idempoten (replay tidak menarik order shipped balik ke paid),
+            mismatch nominal, restock saat expire yang **tidak dobel** saat retry
+      - [x] Web: cart + klamping stok FR-3.1, buy box headroom, order timeline, dan
+            localStorage sebagai **input tak terpercaya** (JSON rusak, qty negatif, qty
+            non-numerik, qty absurd)
+      - [x] Harness DB **skip dengan pesan yang jelas** kalau Postgres tidak ada, supaya
+            `go test ./...` tetap jalan di mesin tanpa DB — dan CI **gagal** kalau test itu
+            ter-skip, karena skip diam-diam akan meloloskan regresi oversell
+- [x] ✅ **Bug ditemukan saat menulis test web: cart bisa bocor antar user.** `CartProvider`
+      melacak pemilik cart cuma di memori. Kalau sesi berakhir **tanpa** sign-out — token
+      expired, cookie dibersihkan, orang lain buka tab baru — halaman berikutnya tidak punya
+      memori user sebelumnya tapi `localStorage` masih penuh cart-nya. Sekarang pemiliknya
+      dicatat di storage: cart orang lain dibuang, cart anonim diklaim oleh yang login
+- [x] ✅ **CI** — [.github/workflows/ci.yml](../.github/workflows/ci.yml), tiga job:
+      - **backend**: `gofmt` (dengan cek output, karena `gofmt -l` **exit 0 walau ada file
+        belum terformat**), `go build`, `go vet`, `go test -race` terhadap service Postgres,
+        plus verifikasi `go mod tidy` tidak menghasilkan diff. `-race` khususnya penting di
+        sini karena test stock-safety menjalankan checkout bersamaan
+      - **web**: `npm ci`, `typecheck`, `lint`, `test`, `build`
+      - **migrations**: menerapkan seluruh file SQL berurutan **dua kali**, membuktikan
+        urutannya benar dan aman di-rerun. Ini **tidak** membuktikan SQL-nya sepakat dengan
+        AutoMigrate — divergensi itu masih gap yang diketahui
+      - Diverifikasi lokal sejauh mungkin: `-race` butuh cgo yang tidak tersedia di mesin ini,
+        jadi suite-nya dijalankan di container `golang:1.22` Linux terhadap Postgres asli —
+        nol data race
+- [x] ✅ `web/package.json` sekarang punya `typecheck`, `test`, dan `test:watch`
 - [ ] **Tidak ada migration runner.** Cuma satu file
       [0001_init.sql](../backend/migrations/0001_init.sql) yang harus dijalankan manual via `psql`,
       tanpa down-migration dan tanpa `schema_migrations`. Jalur live sebenarnya GORM AutoMigrate

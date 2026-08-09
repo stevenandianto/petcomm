@@ -32,6 +32,21 @@ export interface CartLine {
 const STORAGE_KEY = "petcommerce.cart.v1";
 const MAX_PER_LINE = 99;
 
+/**
+ * What gets persisted. The owner is recorded alongside the lines because tracking it
+ * only in memory leaks a cart between people: if a session ends without an explicit
+ * sign-out — an expired token, cleared cookies, someone else opening a fresh tab —
+ * the next page load starts with no memory of the previous user but a full cart still
+ * in localStorage.
+ *
+ * ownerId is null for a cart built before signing in, which is then claimed by
+ * whoever signs in.
+ */
+interface StoredCart {
+  ownerId: string | null;
+  lines: CartLine[];
+}
+
 interface CartState {
   lines: CartLine[];
   /** Total units across all lines, for the header badge. */
@@ -46,28 +61,42 @@ interface CartState {
 
 const CartContext = createContext<CartState | null>(null);
 
-function readStored(): CartLine[] {
+function sanitiseLines(value: unknown): CartLine[] {
+  if (!Array.isArray(value)) return [];
+  // Anything in localStorage is user-editable, so validate rather than trust.
+  return value
+    .filter(
+      (l): l is CartLine =>
+        !!l &&
+        typeof l.productId === "string" &&
+        l.productId.length > 0 &&
+        typeof l.quantity === "number" &&
+        Number.isFinite(l.quantity) &&
+        l.quantity > 0
+    )
+    .map((l) => ({
+      productId: l.productId,
+      quantity: Math.min(Math.floor(l.quantity), MAX_PER_LINE),
+    }));
+}
+
+function readStored(): StoredCart {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
+    if (!raw) return { ownerId: null, lines: [] };
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    // Anything in localStorage is user-editable, so validate rather than trust.
-    return parsed
-      .filter(
-        (l): l is CartLine =>
-          !!l &&
-          typeof l.productId === "string" &&
-          l.productId.length > 0 &&
-          Number.isFinite(l.quantity) &&
-          l.quantity > 0
-      )
-      .map((l) => ({
-        productId: l.productId,
-        quantity: Math.min(Math.floor(l.quantity), MAX_PER_LINE),
-      }));
+
+    // A bare array is the older format, from before the owner was recorded. Treat it
+    // as anonymous rather than discarding someone's cart on upgrade.
+    if (Array.isArray(parsed)) {
+      return { ownerId: null, lines: sanitiseLines(parsed) };
+    }
+    return {
+      ownerId: typeof parsed?.ownerId === "string" ? parsed.ownerId : null,
+      lines: sanitiseLines(parsed?.lines),
+    };
   } catch {
-    return [];
+    return { ownerId: null, lines: [] };
   }
 }
 
@@ -75,33 +104,46 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const { user, status } = useAuth();
   const [lines, setLines] = useState<CartLine[]>([]);
   const [ready, setReady] = useState(false);
+  const ownerId = useRef<string | null>(null);
 
   useEffect(() => {
-    setLines(readStored());
+    const stored = readStored();
+    ownerId.current = stored.ownerId;
+    setLines(stored.lines);
     setReady(true);
   }, []);
 
   useEffect(() => {
     if (!ready) return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
+      const payload: StoredCart = { ownerId: ownerId.current, lines };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch {
       // Private browsing or a full quota. The cart still works for this page view.
     }
   }, [lines, ready]);
 
-  // Whoever signs in next on this browser must not inherit the previous person's
-  // cart. Only a change *away from* a signed-in user clears it, so items added
-  // before signing in still carry into the session.
-  const lastUserId = useRef<string | null>(null);
+  // Reconcile the stored owner with whoever is actually signed in.
+  //
+  // A cart belonging to someone else is discarded, whether the switch happened in
+  // this tab or across a reload. An anonymous cart is claimed by the person who signs
+  // in, so items chosen before signing in are not thrown away.
   useEffect(() => {
-    if (status === "loading") return;
+    if (!ready || status === "loading") return;
     const current = user?.id ?? null;
-    if (lastUserId.current && lastUserId.current !== current) {
+
+    if (ownerId.current !== null && ownerId.current !== current) {
+      ownerId.current = current;
       setLines([]);
+      return;
     }
-    lastUserId.current = current;
-  }, [user, status]);
+    if (ownerId.current === null && current !== null) {
+      ownerId.current = current;
+      // Rewrite the record so the claim survives a reload. Touching lines would drop
+      // the cart, so the write is triggered by setting the same value.
+      setLines((prev) => [...prev]);
+    }
+  }, [user, status, ready]);
 
   const clampTo = (max?: number) =>
     Math.min(max ?? MAX_PER_LINE, MAX_PER_LINE);
