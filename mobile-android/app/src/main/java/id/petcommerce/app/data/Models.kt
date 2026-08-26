@@ -1,40 +1,339 @@
 package id.petcommerce.app.data
 
-// Mirrors the backend JSON models / PRD schema.
+import com.squareup.moshi.FromJson
+import com.squareup.moshi.Json
+import com.squareup.moshi.JsonClass
+import com.squareup.moshi.ToJson
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+// Wire models for the Golang backend. Field names match the JSON tags in
+// backend/internal/models/models.go; every class carries @JsonClass so KSP generates
+// an adapter at compile time — the previous reflection-free setup could not decode
+// anything at all, because Moshi was built without the Kotlin reflection adapter and
+// no model was annotated.
+//
+// Timestamps stay as String: Go emits RFC 3339, and keeping the raw value means a
+// malformed date from the server degrades to "no timestamp" instead of failing the
+// whole response. Parsing happens in `asInstant()` below.
+
+@JsonClass(generateAdapter = true)
 data class Product(
     val id: String,
-    val brand: String,
+    val brand: String = "",
     val name: String,
-    val description: String,
+    val description: String = "",
     val price: Long,
     val stock: Int,
     val weightGrams: Int,
-    val category: String,
-    val petCategory: String,
-    val rating: Double,
-    val reviewCount: Int,
+    val category: String = "",
+    val petCategory: String = "",
+    val rating: Double = 0.0,
+    val reviewCount: Int = 0,
 )
 
+@JsonClass(generateAdapter = true)
 data class Pet(
     val id: String,
+    val userId: String = "",
     val name: String,
     val petType: String,
-    val breed: String? = null,
-    val ageYears: Int? = null,
-    val photoUrl: String? = null,
+    val breed: String = "",
+    val ageYears: Int = 0,
+    val photoUrl: String = "",
 )
 
-enum class OrderStatus { waiting_for_payment, paid, shipped, completed }
+/** The species the backend accepts, in the order the UI offers them (slide 30). */
+enum class PetType(val wire: String, val label: String, val emoji: String) {
+    Cat("cat", "Cat", "🐱"),
+    Dog("dog", "Dog", "🐶"),
+    Rabbit("rabbit", "Rabbit", "🐰"),
+    Bird("bird", "Bird", "🐦"),
+    Fish("fish", "Fish", "🐠"),
+    Other("other", "Other", "🐾"),
+    ;
 
-data class OrderItem(val productId: String, val quantity: Int, val priceAtPurchase: Long)
+    companion object {
+        fun fromWire(value: String?): PetType? = entries.firstOrNull { it.wire == value }
+    }
+}
 
+/** Catalog filters (FR-2.1). Mirrors models.ProductCategories. */
+enum class ProductCategory(val wire: String, val label: String) {
+    Food("food", "Food"),
+    Treats("treats", "Treats"),
+    Toys("toys", "Toys"),
+    Health("health", "Health"),
+    Accessories("accessories", "Accessories"),
+    Grooming("grooming", "Grooming"),
+}
+
+@JsonClass(generateAdapter = true)
+data class User(
+    val id: String,
+    val email: String,
+    val name: String,
+    val role: String = "customer",
+    val phone: String = "",
+    val city: String = "",
+    val marketingOptIn: Boolean = false,
+    val pets: List<Pet> = emptyList(),
+    val createdAt: String? = null,
+)
+
+@JsonClass(generateAdapter = true)
+data class Address(
+    val id: String,
+    val label: String,
+    val recipientName: String,
+    val phone: String,
+    val addressLine: String,
+    val city: String,
+    val postalCode: String = "",
+    val isDefault: Boolean = false,
+)
+
+@JsonClass(generateAdapter = true)
+data class ShippingQuote(
+    val courier: String,
+    val cost: Long,
+    val eta: String,
+)
+
+/**
+ * Order lifecycle. [Unknown] is not a backend value — it is where an unrecognised one
+ * lands, so a status added server-side later shows as "processing" instead of throwing
+ * a decode error that empties the whole order list.
+ */
+enum class OrderStatus {
+    WaitingForPayment,
+    Paid,
+    Shipped,
+    Completed,
+    Cancelled,
+    Unknown,
+}
+
+/**
+ * Hand-written so the fallback above is possible: Moshi's built-in enum adapter throws
+ * on an unknown value, and the `withUnknownFallback` helper lives in moshi-adapters,
+ * a dependency this is not worth adding.
+ */
+object OrderStatusAdapter {
+    @FromJson
+    fun fromJson(value: String): OrderStatus = when (value) {
+        "waiting_for_payment" -> OrderStatus.WaitingForPayment
+        "paid" -> OrderStatus.Paid
+        "shipped" -> OrderStatus.Shipped
+        "completed" -> OrderStatus.Completed
+        "cancelled" -> OrderStatus.Cancelled
+        else -> OrderStatus.Unknown
+    }
+
+    @ToJson
+    fun toJson(status: OrderStatus): String = when (status) {
+        OrderStatus.WaitingForPayment -> "waiting_for_payment"
+        OrderStatus.Paid -> "paid"
+        OrderStatus.Shipped -> "shipped"
+        OrderStatus.Completed -> "completed"
+        OrderStatus.Cancelled -> "cancelled"
+        // Never sent to the server; the app has no endpoint that writes a status.
+        OrderStatus.Unknown -> "unknown"
+    }
+}
+
+@JsonClass(generateAdapter = true)
+data class OrderItem(
+    val id: String = "",
+    val orderId: String = "",
+    val productId: String,
+    val quantity: Int,
+    val priceAtPurchase: Long,
+)
+
+@JsonClass(generateAdapter = true)
 data class Order(
     val id: String,
+    val userId: String = "",
     val totalAmount: Long,
+    val shippingCost: Long = 0,
+    val courier: String = "",
+    val recipientName: String = "",
+    val phone: String = "",
+    val addressLine: String = "",
+    val city: String = "",
+    val postalCode: String = "",
+    val paymentRedirectUrl: String? = null,
+    val trackingNumber: String = "",
     val status: OrderStatus,
-    val courier: String? = null,
-    val trackingNumber: String? = null,
+    // `omitempty` on the Go side means the key is absent for an order with no items,
+    // so this needs a default rather than being required.
     val items: List<OrderItem> = emptyList(),
+    val createdAt: String? = null,
+    val paidAt: String? = null,
+    val shippedAt: String? = null,
+    val completedAt: String? = null,
+    val cancelledAt: String? = null,
+) {
+    /** Terminal orders cannot change again, which is what the tab split needs. */
+    val isActive: Boolean
+        get() = status == OrderStatus.WaitingForPayment ||
+            status == OrderStatus.Paid ||
+            status == OrderStatus.Shipped ||
+            status == OrderStatus.Unknown
+
+    val productsTotal: Long get() = totalAmount - shippingCost
+}
+
+// ---- request bodies ----------------------------------------------------------
+
+@JsonClass(generateAdapter = true)
+data class LoginRequest(
+    val email: String,
+    val password: String,
+    val keepSignedIn: Boolean,
 )
 
-fun formatIdr(n: Long): String = "Rp" + "%,d".format(n).replace(',', '.')
+@JsonClass(generateAdapter = true)
+data class RegisterRequest(
+    val email: String,
+    val name: String,
+    val password: String,
+    val phone: String = "",
+    val city: String = "",
+    val marketingOptIn: Boolean = false,
+)
+
+@JsonClass(generateAdapter = true)
+data class PetRequest(
+    val name: String,
+    val petType: String,
+    val breed: String = "",
+    val ageYears: Int = 0,
+)
+
+@JsonClass(generateAdapter = true)
+data class AddressRequest(
+    val label: String,
+    val recipientName: String,
+    val phone: String,
+    val addressLine: String,
+    val city: String,
+    val postalCode: String = "",
+    val isDefault: Boolean = false,
+)
+
+@JsonClass(generateAdapter = true)
+data class CheckoutItem(
+    val productId: String,
+    val quantity: Int,
+)
+
+@JsonClass(generateAdapter = true)
+data class CheckoutAddress(
+    val recipientName: String,
+    val phone: String,
+    val addressLine: String,
+    val city: String,
+    val postalCode: String = "",
+)
+
+/**
+ * No shippingCost field, matching the server: shipping is derived from destination
+ * and weight server-side and is never accepted from a client.
+ */
+@JsonClass(generateAdapter = true)
+data class CheckoutRequest(
+    val items: List<CheckoutItem>,
+    val courier: String,
+    val address: CheckoutAddress,
+)
+
+// ---- response envelopes ------------------------------------------------------
+
+@JsonClass(generateAdapter = true)
+data class UserEnvelope(val user: User)
+
+@JsonClass(generateAdapter = true)
+data class ProductsEnvelope(val products: List<Product> = emptyList())
+
+@JsonClass(generateAdapter = true)
+data class ProductEnvelope(val product: Product)
+
+@JsonClass(generateAdapter = true)
+data class PetsEnvelope(val pets: List<Pet> = emptyList())
+
+@JsonClass(generateAdapter = true)
+data class PetEnvelope(val pet: Pet)
+
+@JsonClass(generateAdapter = true)
+data class AddressesEnvelope(val addresses: List<Address> = emptyList())
+
+@JsonClass(generateAdapter = true)
+data class AddressEnvelope(val address: Address)
+
+@JsonClass(generateAdapter = true)
+data class OrdersEnvelope(val orders: List<Order> = emptyList())
+
+@JsonClass(generateAdapter = true)
+data class OrderEnvelope(val order: Order)
+
+/**
+ * The shipping endpoint answers 200 with an empty list and an explanation when a city
+ * is not served, so [error] and [cities] are part of the success shape.
+ */
+@JsonClass(generateAdapter = true)
+data class QuotesEnvelope(
+    val quotes: List<ShippingQuote> = emptyList(),
+    val error: String? = null,
+    val cities: List<String> = emptyList(),
+)
+
+@JsonClass(generateAdapter = true)
+data class CitiesEnvelope(val cities: List<String> = emptyList())
+
+@JsonClass(generateAdapter = true)
+data class PaymentSessionEnvelope(
+    @Json(name = "redirectUrl") val redirectUrl: String,
+    val token: String? = null,
+    val reused: Boolean = false,
+)
+
+@JsonClass(generateAdapter = true)
+data class OkEnvelope(val ok: Boolean = false)
+
+/** Shape of every error body the API returns, so messages can be surfaced verbatim. */
+@JsonClass(generateAdapter = true)
+data class ErrorEnvelope(
+    val error: String? = null,
+    val product: String? = null,
+    val available: Int? = null,
+    val status: String? = null,
+)
+
+// ---- formatting --------------------------------------------------------------
+
+private val idrGrouping = DateTimeFormatter.ofPattern("d MMM yyyy · HH:mm", Locale.US)
+
+/**
+ * Rupiah with dot thousands separators.
+ *
+ * Locale.US is passed explicitly rather than relying on the default: `"%,d".format()`
+ * uses the device locale, and on a device set to French the separator is a narrow
+ * no-break space, which the old `replace(',', '.')` left untouched — producing
+ * "Rp1 234 567" on some users' phones and "Rp1.234.567" on others.
+ */
+fun formatIdr(amount: Long): String =
+    "Rp" + String.format(Locale.US, "%,d", amount).replace(',', '.')
+
+/** Parses an RFC 3339 timestamp, or null if the server sent nothing usable. */
+fun String?.asInstant(): Instant? =
+    this?.takeIf { it.isNotBlank() }?.let {
+        runCatching { Instant.parse(it) }.getOrNull()
+    }
+
+/** Human date for the order timeline; null timestamps render as no date at all. */
+fun String?.asShortDateTime(): String? =
+    asInstant()?.atZone(ZoneId.systemDefault())?.format(idrGrouping)

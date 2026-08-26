@@ -1,60 +1,132 @@
 package id.petcommerce.app.network
 
-import id.petcommerce.app.data.Order
-import id.petcommerce.app.data.Pet
-import id.petcommerce.app.data.Product
-import retrofit2.Retrofit
-import retrofit2.converter.moshi.MoshiConverterFactory
+import id.petcommerce.app.data.AddressEnvelope
+import id.petcommerce.app.data.AddressRequest
+import id.petcommerce.app.data.AddressesEnvelope
+import id.petcommerce.app.data.CheckoutRequest
+import id.petcommerce.app.data.CitiesEnvelope
+import id.petcommerce.app.data.LoginRequest
+import id.petcommerce.app.data.OkEnvelope
+import id.petcommerce.app.data.OrderEnvelope
+import id.petcommerce.app.data.OrdersEnvelope
+import id.petcommerce.app.data.PaymentSessionEnvelope
+import id.petcommerce.app.data.PetEnvelope
+import id.petcommerce.app.data.PetRequest
+import id.petcommerce.app.data.PetsEnvelope
+import id.petcommerce.app.data.ProductEnvelope
+import id.petcommerce.app.data.ProductsEnvelope
+import id.petcommerce.app.data.QuotesEnvelope
+import id.petcommerce.app.data.RegisterRequest
+import id.petcommerce.app.data.UserEnvelope
+import okhttp3.MultipartBody
+import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Multipart
 import retrofit2.http.POST
+import retrofit2.http.PUT
+import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
 
-// Endpoints mirror the PRD RESTful spec. Base URL points at the Golang backend.
-// Use 10.0.2.2 to reach localhost from the Android emulator.
+/**
+ * The full authenticated surface of the Golang API. Every method returns
+ * [Response] rather than the body directly, so the repository can map status codes to
+ * typed [ApiException]s — Retrofit's own HttpException carries the code but forces
+ * every caller to re-parse the error body.
+ */
 interface PetCommerceApi {
 
+    // ---- auth ----------------------------------------------------------------
+
     @POST("auth/register")
-    suspend fun register(@Body body: Map<String, String>): AuthResponse
+    suspend fun register(@Body body: RegisterRequest): Response<UserEnvelope>
 
     @POST("auth/login")
-    suspend fun login(@Body body: Map<String, String>): AuthResponse
+    suspend fun login(@Body body: LoginRequest): Response<UserEnvelope>
+
+    @POST("auth/logout")
+    suspend fun logout(): Response<OkEnvelope>
+
+    @GET("auth/me")
+    suspend fun me(): Response<UserEnvelope>
+
+    // ---- catalog (public) ----------------------------------------------------
 
     @GET("products")
     suspend fun products(
         @Query("petCategory") petCategory: String? = null,
         @Query("category") category: String? = null,
         @Query("q") query: String? = null,
-    ): ProductsResponse
+    ): Response<ProductsEnvelope>
 
     @GET("products/{id}")
-    suspend fun product(@Path("id") id: String): ProductResponse
+    suspend fun product(@Path("id") id: String): Response<ProductEnvelope>
+
+    // ---- pets ----------------------------------------------------------------
+
+    @GET("pets")
+    suspend fun pets(): Response<PetsEnvelope>
 
     @POST("pets")
-    suspend fun createPet(@Body pet: Map<String, Any?>): PetResponse
+    suspend fun createPet(@Body body: PetRequest): Response<PetEnvelope>
+
+    @PUT("pets/{id}")
+    suspend fun updatePet(@Path("id") id: String, @Body body: PetRequest): Response<PetEnvelope>
+
+    @DELETE("pets/{id}")
+    suspend fun deletePet(@Path("id") id: String): Response<OkEnvelope>
+
+    @Multipart
+    @POST("pets/{id}/photo")
+    suspend fun uploadPetPhoto(
+        @Path("id") id: String,
+        @Part photo: MultipartBody.Part,
+    ): Response<PetEnvelope>
+
+    // ---- addresses -----------------------------------------------------------
+
+    @GET("addresses")
+    suspend fun addresses(): Response<AddressesEnvelope>
+
+    @POST("addresses")
+    suspend fun createAddress(@Body body: AddressRequest): Response<AddressEnvelope>
+
+    @PUT("addresses/{id}")
+    suspend fun updateAddress(
+        @Path("id") id: String,
+        @Body body: AddressRequest,
+    ): Response<AddressEnvelope>
+
+    @DELETE("addresses/{id}")
+    suspend fun deleteAddress(@Path("id") id: String): Response<OkEnvelope>
+
+    // ---- shipping ------------------------------------------------------------
+
+    @GET("shipping/quotes")
+    suspend fun shippingQuotes(
+        @Query("city") city: String,
+        @Query("weightGrams") weightGrams: Int,
+    ): Response<QuotesEnvelope>
+
+    @GET("shipping/cities")
+    suspend fun shippingCities(): Response<CitiesEnvelope>
+
+    // ---- orders --------------------------------------------------------------
 
     @POST("orders/checkout")
-    suspend fun checkout(@Body body: Map<String, Any?>): OrderResponse
+    suspend fun checkout(@Body body: CheckoutRequest): Response<OrderEnvelope>
 
     @GET("orders")
-    suspend fun orders(): OrdersResponse
+    suspend fun orders(): Response<OrdersEnvelope>
 
-    companion object {
-        const val BASE_URL = "http://10.0.2.2:8080/api/v1/"
+    @GET("orders/{id}")
+    suspend fun order(@Path("id") id: String): Response<OrderEnvelope>
 
-        fun create(): PetCommerceApi =
-            Retrofit.Builder()
-                .baseUrl(BASE_URL)
-                .addConverterFactory(MoshiConverterFactory.create())
-                .build()
-                .create(PetCommerceApi::class.java)
-    }
+    @POST("orders/{id}/payment")
+    suspend fun createPayment(@Path("id") id: String): Response<PaymentSessionEnvelope>
+
+    @POST("orders/{id}/received")
+    suspend fun confirmReceived(@Path("id") id: String): Response<OkEnvelope>
 }
-
-data class AuthResponse(val user: Map<String, Any?>)
-data class ProductsResponse(val products: List<Product>)
-data class ProductResponse(val product: Product)
-data class PetResponse(val pet: Pet)
-data class OrderResponse(val order: Order)
-data class OrdersResponse(val orders: List<Order>)

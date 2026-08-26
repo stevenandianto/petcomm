@@ -317,9 +317,13 @@ personalisasi `/home` **hardcoded** `petCategory: "cat"` + nama "Mochi" literal.
       dengan sengaja: alamat tujuan paket yang sudah dikirim tidak boleh berubah kalau user
       mengedit address book-nya nanti. **Address book (CRUD alamat tersimpan) masih belum** — itu
       bagian dari screen "tambah alamat" di atas
-- [ ] Pilihan kurir dengan harga + ETA
-- [ ] Ringkasan: total produk + ongkir = total bayar (FR-3.2)
-- [ ] Wire `api.checkout` (nol call site sekarang)
+- [x] ✅ Pilihan kurir dengan harga + ETA — checkbox ini usang sejak S5; `quotes.map` di
+      [checkout/page.tsx:470](../web/src/app/checkout/page.tsx#L470) merender tiap kurir
+      dengan biaya + ETA
+- [x] ✅ Ringkasan: total produk + ongkir = total bayar (FR-3.2) — `total = productsTotal +
+      shippingCost` di [checkout/page.tsx:163](../web/src/app/checkout/page.tsx#L163)
+- [x] ✅ Wire `api.checkout` — dipanggil di
+      [checkout/page.tsx:192](../web/src/app/checkout/page.tsx#L192)
 
 ### 5.5 ⚠️ Payment (FR-4.1) — **KODE SELESAI, BELUM DIUJI KE GATEWAY ASLI** (sprint S6)
 
@@ -456,8 +460,11 @@ bisa keluar dari status menunggu-dikirim. Itulah yang sebenarnya memblokir launc
       [main.go:42](../backend/cmd/api/main.go#L42) menjanjikan "sessions, hot product cache,
       distributed locks" — **ketiganya tidak ada**. Putuskan: pakai untuk product cache + login rate
       limit, atau **buang dari `docker-compose.yml` dan dari klaim arsitektur.** `M`
-- [ ] `MIDTRANS_SERVER_KEY` dan `RAJAONGKIR_KEY` tidak di-plumbing ke service `api` di
-      `docker-compose.yml` → stack compose **hanya bisa menjalankan stub** `S`
+- [x] ✅ `MIDTRANS_SERVER_KEY` dan `RAJAONGKIR_KEY` di-plumbing ke service `api` di
+      `docker-compose.yml` — usang sejak S6; keduanya ada di
+      [docker-compose.yml](../docker-compose.yml) bersama 8 env var payment/admin lain.
+      Yang **masih** benar: `RAJAONGKIR_KEY` tetap tidak dibaca kode mana pun, jadi
+      menyetelnya belum mengubah apa pun (lihat item ongkir di atas)
 
 ---
 
@@ -516,46 +523,75 @@ bisa keluar dari status menunggu-dikirim. Itulah yang sebenarnya memblokir launc
 
 ---
 
-## 9. 🔵 Fase 2 — Mobile (gated oleh D2)
+## 9. ⚠️ Mobile — **DITULIS PENUH, BELUM PERNAH DIKOMPILASI** (sprint S9)
 
-Kalau mobile masuk scope, ini titik awalnya — dan titik awalnya adalah **nol build**.
+**D2 diputuskan: mobile masuk scope.** Keputusan pemilik produk, bukan rekomendasi dokumen
+ini — §3 masih mencatat bahwa PRD tidak menyebut mobile app sama sekali.
 
-### Android
-- [ ] 🔴 Seluruh infra build tidak ada: nol `settings.gradle`, nol `build.gradle`, nol
-      `gradle/wrapper`, nol `gradlew`, nol `gradle.properties`, nol `res/`, dan **nol
-      `AndroidManifest.xml`** — `MainActivity` tidak pernah dideklarasi, jadi tidak bisa diinstall
-      maupun dilaunch. Nol permission `INTERNET`. `M`
-- [ ] Moshi tidak akan bisa decode: [PetCommerceApi.kt:49](../mobile-android/app/src/main/java/id/petcommerce/app/network/PetCommerceApi.kt#L49)
-      pakai `MoshiConverterFactory.create()` dengan data class tanpa `@JsonClass(generateAdapter = true)`,
-      dan blok dependency di README tidak punya `moshi-kotlin` maupun ksp/kapt `S`
-- [ ] 12 screen (slide 28–39) dari nol — route terdaftar dengan **body lambda kosong** di
-      [MainActivity.kt:31-42](../mobile-android/app/src/main/java/id/petcommerce/app/MainActivity.kt#L31-L42) `L`
+🔴 **Peringatan terpenting di dokumen ini:** seluruh isi §9 ditulis di mesin **tanpa Android
+SDK, tanpa Gradle, dan tanpa macOS/Xcode**. Toolchain Swift di Windows juga tak lengkap
+(tanpa MSVC/Windows SDK), jadi `swift build` maupun `swiftc -typecheck` gagal di tahap
+toolchain. Artinya: **nol baris kode mobile di bawah ini pernah dikompilasi.** Klaim
+"selesai" di sini berarti "ditulis lengkap dan konsisten dengan kontrak API", **bukan**
+"terbukti jalan". Job CI baru (`Android`, `iOS core`, `iOS app`) ada justru supaya push
+berikutnya yang menjadi verifikasi pertama — harapkan perbaikan kompilasi di iterasi
+pertama.
 
-### iOS
-- [ ] 🔴 Hanya file `.swift` lepas: nol `.xcodeproj`, nol `.xcworkspace`, nol `Package.swift`, nol
-      `Info.plist`, nol `Assets.xcassets`. `@main` di
-      [PetCommerceApp.swift:3](../mobile-ios/PetCommerce/Sources/PetCommerceApp.swift#L3) tidak
-      punya target. `M`
-- [ ] Query string rusak: `request` pakai `baseURL.appendingPathComponent(path)`
-      ([PetCommerceAPI.swift:13](../mobile-ios/PetCommerce/Sources/Network/PetCommerceAPI.swift#L13))
-      sementara `products()` mengirim `"products?petCategory=cat"` ([:35](../mobile-ios/PetCommerce/Sources/Network/PetCommerceAPI.swift#L35))
-      → `?` di-escape jadi `%3F` → **404 untuk semua fetch produk berfilter** `S`
-- [ ] Decode error: `Order.items` non-optional ([Models.swift:46](../mobile-ios/PetCommerce/Sources/Models/Models.swift#L46))
-      tapi backend tag-nya `omitempty` ([models.go:85](../backend/internal/models/models.go#L85)) →
-      `keyNotFound` untuk order tanpa item. Android aman karena `= emptyList()` `S`
-- [ ] API client cuma 3 dari 7 endpoint — **nol `register`, `login`, `createPet`, `checkout`** `M`
-- [ ] 12 screen (slide 28–39) dari nol — sekarang `Text("Sign in — slide 28")` dst. `L`
+### Android — 13 screen, infra build lengkap
+- [x] ✅ Infra build: `settings.gradle.kts`, `build.gradle.kts`, version catalog
+      [libs.versions.toml](../mobile-android/gradle/libs.versions.toml), `gradle.properties`,
+      `AndroidManifest.xml` (dengan permission `INTERNET` dan `allowBackup="false"` karena app
+      menyimpan bearer token), `res/` lengkap dengan adaptive launcher icon, proguard rules
+- [ ] ⚠️ **`gradle-wrapper.jar` tidak ada** — file biner, tidak bisa dibuat dari sini. Jalankan
+      `gradle wrapper --gradle-version 8.9` sekali, atau buka di Android Studio. CI memanggil
+      `gradle` langsung
+- [x] ✅ Moshi sekarang bisa decode — `@JsonClass(generateAdapter = true)` di semua model +
+      `ksp(moshi-kotlin-codegen)`. Adapter refleksi **sengaja tidak dipasang**: model tanpa
+      anotasi jadi gagal kompilasi, bukan gagal saat runtime
+- [x] ✅ 13 screen (slide 27–39) + nav graph lengkap dengan bottom nav 5 tab
+- [x] ✅ Cleartext HTTP dibatasi ke debug + host loopback saja; release wajib `https://` dan
+      **gagal di configuration time** kalau `petcommerce.apiBaseUrl.release` tidak diset
+- [x] ✅ 5 unit test JVM ([WireDecodingTest.kt](../mobile-android/app/src/test/java/id/petcommerce/app/data/WireDecodingTest.kt))
+      — menguji langsung dua bug decode di bawah
+
+### iOS — direstrukturisasi jadi core package + app target
+- [x] ✅ **`mobile-ios/PetCommerce/` dihapus**, diganti `Sources/PetCommerceCore/` (SwiftPM,
+      Foundation-only) + `App/` (SwiftUI). Alasannya bukan estetika arsitektur: semua bug
+      client lama ada di layer yang **tidak butuh simulator**, jadi layer itu sekarang punya
+      test yang bisa dijalankan CI di runner Linux
+- [x] ✅ `Package.swift` + `App/project.yml` (XcodeGen) + `Info.plist`. `.xcodeproj` **sengaja
+      tidak di-commit** — pbxproj itu file mesin penuh UUID, konflik merge-nya mudah
+      diselesaikan secara salah
+- [x] ✅ Query string rusak **diperbaiki** — `Endpoint.url(base:)` pakai `URLComponents`, dan
+      ada test yang memastikan `%3F` tidak muncul. Ini bug yang membuat **semua** fetch produk
+      berfilter 404 sementara yang tanpa filter jalan
+- [x] ✅ `Order.items` sekarang `decodeIfPresent ?? []` — cocok dengan `omitempty` backend
+- [x] ✅ API client lengkap: 21 endpoint, bukan 3
+- [x] ✅ 13 screen (slide 27–39) + `TabView` dengan `NavigationStack` per tab
+- [x] ✅ 26 unit test ([PetCommerceCoreTests.swift](../mobile-ios/Tests/PetCommerceCoreTests/PetCommerceCoreTests.swift))
+      — URL building, decoding, error mapping, auth, cart, formatting
 
 ### Keduanya
-- [ ] **Auth tidak mungkin jalan di kedua platform.** Backend mengirim JWT sebagai cookie httpOnly
-      `pc_token` + header `X-Auth-Token` ([auth.go:89,91](../backend/internal/handlers/auth.go#L89-L91)).
-      Android `AuthResponse` cuma menangkap `user`, tanpa `OkHttpClient`/`Interceptor`/`CookieJar`.
-      iOS punya `setToken` tanpa call site dan tanpa method login. Keempat route ber-auth akan 401. `M`
-- [ ] Kedua API client **dead code** — nol call site di seluruh app
-- [ ] Navigasi: dari 13 destinasi, **hanya 2 edge yang benar-benar ada** di masing-masing platform
-      (`welcome→signup`, `welcome→signin`). 11 sisanya terdaftar tapi **unreachable saat runtime**.
-      `product/{id}` di Android deklarasi path arg yang tak pernah diisi maupun dibaca; `Route.product`
-      di iOS tidak punya associated value sama sekali
+- [x] ✅ **Auth sekarang mungkin jalan.** Backend mengirim JWT sebagai cookie httpOnly
+      `pc_token` **dan** header `X-Auth-Token`. Kedua client sekarang memakai header dan
+      **memungut** token itu — bagian yang dulu hilang, penyebab keempat route ber-auth balas
+      401 apa pun cara login. Tidak ada `CookieJar`/cookie storage dipasang, jadi sumber state
+      sesi cuma satu
+- [x] ✅ **"Keep me signed in" benar-benar berpengaruh** — tidak dicentang berarti token cuma
+      di memori (mati bersama proses), meniru session cookie browser. iOS menyimpan di Keychain
+      `ThisDeviceOnly` supaya restore backup tidak membawa sesi hidup ke device lain
+- [x] ✅ **Status `cancelled` ditambahkan ke kedua enum.** Sebelumnya tidak ada, dan enum tanpa
+      fallback melempar error saat decode — satu order cancelled akan **mengosongkan seluruh
+      daftar order**. Sekarang ada `Unknown`/`unknown` sebagai fallback juga
+- [x] ✅ **`photoUrl` di-resolve ke origin, bukan ke base URL API.** Upload dilayani dari root
+      host (`/uploads/…`), jadi menggabungnya ke `…/api/v1/` menghasilkan 404
+- [x] ✅ Navigasi: semua destinasi benar-benar terhubung. iOS pakai enum `Route` dengan
+      associated value, jadi destinasi yang tidak ditangani = error kompilasi
+- [x] ✅ **Cart tidak bocor antar user** di kedua platform — pemilik cart dicatat di storage,
+      bug yang sama yang ditemukan saat menulis test cart web
+- [ ] ⚠️ **Nol test UI di kedua platform.** Yang ada cuma unit test layer data
+- [ ] ⚠️ **Belum pernah dijalankan di emulator/simulator mana pun**, jadi belum ada satu pun
+      alur yang terbukti end-to-end terhadap backend hidup
 
 ---
 

@@ -5,26 +5,46 @@ implements the PetCommerce PRD across four codebases:
 
 | Path             | Stack                                              | Status |
 |------------------|----------------------------------------------------|--------|
-| `web/`           | Next.js 14 (App Router, TypeScript, Tailwind)      | **Built — screens for slides 22–26** |
-| `backend/`       | Go 1.22 · Gin · GORM · PostgreSQL · Redis          | **Built — full API, unverified compile** |
-| `mobile-android/`| Kotlin · Jetpack Compose                           | Scaffold — theme, models, API, Welcome screen |
-| `mobile-ios/`    | Swift · SwiftUI                                    | Scaffold — theme, models, API, Welcome screen |
+| `backend/`       | Go 1.22 · Gin · GORM · PostgreSQL · Redis          | **Working — 26 routes, compiles clean, 88 tests** |
+| `web/`           | Next.js 14 (App Router, TypeScript, Tailwind)      | **Working — full buy flow + admin panel, 34 tests** |
+| `mobile-android/`| Kotlin · Jetpack Compose                           | ⚠️ 13 screens written, **never compiled** — see below |
+| `mobile-ios/`    | Swift · SwiftUI                                    | ⚠️ 13 screens written, **never compiled** — see below |
+
+> **The mobile caveat is load-bearing.** Both apps were written on a machine with no
+> Android SDK, no Gradle and no Xcode, so no line of mobile code has been through a
+> compiler. The `Android`, `iOS core` and `iOS app` jobs in
+> [CI](.github/workflows/ci.yml) exist precisely so the next push is that first
+> verification. Expect compile fixes on the first iteration. `docs/TASK-BREAKDOWN.md` §9
+> has the detail.
+>
+> Web and backend carry no such caveat: both are verified by CI, including a concurrent-
+> checkout stock-safety test that runs against a real PostgreSQL.
 
 ## Architecture
 
 Decoupled, per the PRD: a Next.js frontend (SSR/ISR for the public catalog so
 shared product links get proper previews) talks to a Golang REST API, which owns
-business logic, auth, and the PostgreSQL database. Redis backs sessions, hot-product
-caching, and the distributed lock used to keep stock safe under concurrent checkout.
+business logic, auth, and the PostgreSQL database.
+
+Stock safety under concurrent checkout comes from `SELECT … FOR UPDATE` inside a single
+PostgreSQL transaction — **not** a distributed lock. Redis backs the auth rate limiter and
+nothing else; the hot-product cache and session store this README used to claim do not
+exist.
 
 ```
-web (Next.js)  ┐
-android (Compose) ├──HTTPS/JSON──▶  backend (Go/Gin)  ──▶  PostgreSQL
-ios (SwiftUI)  ┘                         │   │
-                                         │   └──▶ Redis (sessions, cache, locks)
-                                         └──▶ Midtrans/Xendit (payments)
-                                              RajaOngkir/Biteship (shipping)
+web (Next.js)     ┐
+android (Compose) ├──HTTPS/JSON──▶  backend (Go/Gin)  ──▶  PostgreSQL (row locks)
+ios (SwiftUI)     ┘                      │   │
+                                         │   └──▶ Redis (auth rate limiting)
+                                         └──▶ Midtrans Snap (payments)
+                                              local estimator (shipping — see below)
 ```
+
+Two integrations are not real yet: **shipping** is a local weight-and-zone estimator with
+no outbound HTTP (`RAJAONGKIR_KEY` is never read), and **payments** are wired to Midtrans
+Snap but have only ever been tested against a stub gateway — there is no sandbox account.
+Authentication is native clients' `X-Auth-Token` header plus a browser httpOnly cookie,
+both carrying the same 7-day HS256 JWT.
 
 ## Quick start
 
