@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compose paints every pixel of the UI, so this theme only has to cover what
+         the platform draws before the first frame: the window background and the
+         system bars. Parented on the platform theme rather than a Material Components
+         one to avoid pulling in the XML-widget library the app never uses. -->
+    <style name="Theme.PetCommerce" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- Matches PcColors.Cream, so the launch window does not flash white before
+             the first composition. -->
+        <item name="android:windowBackground">@color/pc_cream</item>
+        <item name="android:statusBarColor">@color/pc_cream</item>
+        <item name="android:navigationBarColor">@color/pc_cream</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

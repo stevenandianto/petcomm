@@ -1,0 +1,69 @@
+# XcodeGen spec. Run `xcodegen generate` in this directory to produce
+# PetCommerce.xcodeproj, which is intentionally NOT committed.
+#
+# A pbxproj is a machine-written file with UUID cross-references; two people adding a
+# file at once conflict in a way that is painful to resolve by hand and easy to resolve
+# wrongly. This file is reviewable, and the project is reproducible from it.
+name: PetCommerce
+
+options:
+  bundleIdPrefix: id.petcommerce
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+
+packages:
+  # The Foundation-only core: wire models, API client, cart arithmetic, formatting.
+  # Referenced as a local package so the app and the CI test job build the same code.
+  PetCommerceCore:
+    path: ../
+
+targets:
+  PetCommerce:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      # Referenced by UILaunchScreen below. Without it the launch window falls back to
+      # the system background, which flashes white before the cream UI appears.
+      - path: Assets.xcassets
+    dependencies:
+      - package: PetCommerceCore
+        product: PetCommerceCore
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: PetCommerce
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        # Photo picker access. PHPickerViewController does not require library
+        # permission, but the key is here because a future direct-library path would,
+        # and an absent purpose string is an App Store rejection rather than a warning.
+        NSPhotoLibraryUsageDescription: >-
+          PetCommerce uses your photo library so you can add a picture of your pet to
+          their profile.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: id.petcommerce.app
+        SWIFT_VERSION: "5.10"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+        SWIFT_STRICT_CONCURRENCY: minimal
+      configs:
+        Debug:
+          # The simulator shares the host's network, so localhost reaches a backend
+          # started with `docker compose up`. A physical device needs the LAN IP here
+          # plus an ATS exception, which is deliberately not shipped by default.
+          PC_API_BASE_URL: http:/$()/localhost:8080/api/v1
+          # ATS blocks cleartext HTTP. Debug-only, and scoped to localhost rather than
+          # the blanket NSAllowsArbitraryLoads, so a release build cannot send a token
+          # over plain HTTP by accident.
+          OTHER_SWIFT_FLAGS: "$(inherited) -DDEBUG"
+        Release:
+          # No default: a release build that quietly points at a developer's laptop is
+          # worse than one that fails to start. Set this in CI or a local xcconfig.
+          PC_API_BASE_URL: ""

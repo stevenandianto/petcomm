@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- XcodeGen merges the `info.properties` block from project.yml over this file.
+	     What lives here is what XcodeGen does not generate: the API base URL indirection
+	     and the App Transport Security exception. -->
+
+	<!-- Read at runtime by ApiConfiguration, so the host is a build setting rather than
+	     a constant compiled into source. -->
+	<key>PCApiBaseURL</key>
+	<string>$(PC_API_BASE_URL)</string>
+
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<!-- NOT NSAllowsArbitraryLoads. Cleartext is permitted for loopback only, which
+		     is where a locally running backend lives; every other host still requires
+		     HTTPS, so a misconfigured production URL fails loudly instead of shipping
+		     bearer tokens in the clear. -->
+		<key>NSExceptionDomains</key>
+		<dict>
+			<key>localhost</key>
+			<dict>
+				<key>NSExceptionAllowsInsecureHTTPLoads</key>
+				<true/>
+				<key>NSIncludesSubdomains</key>
+				<false/>
+			</dict>
+			<key>127.0.0.1</key>
+			<dict>
+				<key>NSExceptionAllowsInsecureHTTPLoads</key>
+				<true/>
+			</dict>
+		</dict>
+	</dict>
+</dict>
+</plist>
