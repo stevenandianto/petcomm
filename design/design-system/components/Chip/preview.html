@@ -1,0 +1,19 @@
+<!-- @dsCard group="Actions" height=72 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Chip preview</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="root" class="pc-demo"></div>
+<script>
+  var P = window.PetCommerce, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h(P.Chip, { selected: true }, 'Grooming'),
+    h(P.Chip, null, 'Daycare / Hotel'),
+    h(P.Chip, null, 'Vet'),
+    h(P.Chip, null, 'Anjing'),
+    h(P.Chip, null, '< 2 km')));
+</script>
+</body>
+</html>

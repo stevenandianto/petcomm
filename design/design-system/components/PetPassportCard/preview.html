@@ -1,0 +1,20 @@
+<!-- @dsCard group="Pet Passport" height=270 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>PetPassportCard preview</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="root" class="pc-demo-col"></div>
+<script>
+  var P = window.PetCommerce, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(P.PetPassportCard, {
+    name: 'Mochi', species: 'Kucing', breed: 'Persia', weight: '4,2 kg', allergies: 'Ayam',
+    vaccines: [
+      { name: 'Rabies', until: '12 Mar 2027', status: 'valid' },
+      { name: 'Tricat (F3)', until: '20 Des 2026', status: 'due' },
+      { name: 'Obat Cacing', until: '1 Des 2026', status: 'expired' }
+    ] }));
+</script>
+</body>
+</html>
