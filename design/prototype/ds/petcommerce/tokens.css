@@ -1,0 +1,38 @@
+/* PetCommerce — generated from tokens.json */
+:root, [data-theme="light"] {
+  --surface-0: #ffffff;
+  --surface-100: #f9f8fd;
+  --border: #ebe6f0;
+  --ink: #2b2540;
+  --ink-muted: #6a6380;
+  --brand: #5b4bb7;
+  --brand-soft: #ece8ff;
+  --accent: #ffd9c7;
+  --pastel-mint: #d3f1e3;
+  --pastel-butter: #fff0bf;
+  --pastel-sky: #d9ebff;
+  --success: #1f7a4d;
+  --warning: #9a5a06;
+  --danger: #b3263f;
+  --shadow-card: 0 2px 10px rgba(43, 37, 64, 0.08);
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.display { font-family: var(--font-display); font-size: 36px; line-height: 38px; font-weight: 800; letter-spacing: -1px; }
+.title { font-family: var(--font-display); font-size: 26px; line-height: 30px; font-weight: 700; }
+.heading { font-family: var(--font-sans); font-size: 18px; line-height: 24px; font-weight: 700; }
+.body { font-family: var(--font-sans); font-size: 15px; line-height: 22px; font-weight: 400; }
+.body-strong { font-family: var(--font-sans); font-size: 15px; line-height: 22px; font-weight: 600; }
+.caption { font-family: var(--font-sans); font-size: 13px; line-height: 18px; font-weight: 500; }
+.label { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 700; }

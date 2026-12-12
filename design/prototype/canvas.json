@@ -1,0 +1,114 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Beranda-Hijau.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "warna",
+      "radius": 44,
+      "title": "Versi B: hijau pastel",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Beranda-Krem.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "warna",
+      "radius": 44,
+      "title": "Versi C: krem pastel",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "Beranda-Ungu.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "warna",
+      "radius": 44,
+      "title": "Versi A: ungu",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "proto",
+      "radius": 44,
+      "title": "PetCommerce mobile (iOS dan Android)",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-08T16:40:00Z",
+    "v": 1
+  },
+  "designSystems": [
+    {
+      "artifact": "https://claude.ai/code/artifact/2a607908-035a-45a8-81db-035e399f5d02",
+      "copiedAt": "2026-12-09T15:00:00Z",
+      "namespace": "petcommerce",
+      "title": "PetCommerce",
+      "version": "1796827709-3713"
+    }
+  ],
+  "launch": {
+    "page": "warna",
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "howto",
+    "pilih",
+    "caranya"
+  ],
+  "notes": {
+    "caranya": {
+      "fill": "orange",
+      "page": "warna",
+      "size": 24,
+      "text": "Ketiga versi isinya sama, hanya warnanya beda.\n\nTekan Play di tiap versi dan coba sebentar. Lalu jawab:\n1. Mana yang paling terasa bisa dipercaya untuk anabulmu?\n2. Mana yang paling gampang dibaca?\n3. Mana yang paling kamu ingat setelah ditutup?",
+      "w": 300,
+      "x": 1410,
+      "y": 0
+    },
+    "howto": {
+      "fill": "purple",
+      "page": "proto",
+      "size": 24,
+      "text": "Coba di mode Play:\n1. Geser banner promo ke samping.\n2. Ketuk produk: halaman detail masuk dari kanan. Geser dari tepi kiri untuk kembali.\n3. Geser foto di detail untuk lihat slot foto asli.\n4. Di keranjang: geser barang ke kiri untuk hapus.\n5. Tarik pegangan sheet ke bawah untuk menutup.\n6. Scroll ke bawah: judul kecil muncul di atas.\n\nSeret foto anabul dan produk asli ke kotak slot foto.",
+      "w": 300,
+      "x": 470,
+      "y": 0
+    },
+    "pilih": {
+      "kind": "title1",
+      "maxW": 1330,
+      "page": "warna",
+      "text": "Mana yang paling kamu suka, A, B, atau C?",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Beranda-Ungu.dc.html",
+    "Beranda-Hijau.dc.html",
+    "Beranda-Krem.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "warna",
+      "name": "Pilihan warna"
+    },
+    {
+      "id": "proto",
+      "name": "Prototipe"
+    }
+  ],
+  "title": "PetCommerce Web App"
+}

@@ -1,0 +1,33 @@
+{
+  "v": 3,
+  "assetGroups": {},
+  "blobs": {},
+  "createdOnFiles": {
+    "at": "2026-12-08T16:05:00Z",
+    "v": 1
+  },
+  "docs": {
+    "sections": []
+  },
+  "groups": [],
+  "lastChange": {
+    "by": "Claude",
+    "at": "2026-12-10T16:50:00Z",
+    "via": "Claude Code",
+    "note": "Pet Passport: the pet's own uploaded photo with a mood ring and label replaces the illustrated avatar."
+  },
+  "layout": "files",
+  "libraries": [
+    {
+      "name": "react",
+      "version": "18"
+    },
+    {
+      "name": "react-dom",
+      "version": "18"
+    }
+  ],
+  "namespace": "PetCommerce",
+  "sections": {},
+  "title": "PetCommerce"
+}

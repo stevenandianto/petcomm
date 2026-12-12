@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>PetCommerce Versi C: krem pastel</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/petcommerce/tokens.css">
+<link rel="stylesheet" href="ds/petcommerce/components/bundle.css">
+<script src="ds/petcommerce/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:var(--brand)}a:hover{color:var(--ink)}
+.snap{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;padding:0 16px 4px;scrollbar-width:none;overscroll-behavior-x:contain}
+.snap::-webkit-scrollbar{display:none}
+.snap > *{scroll-snap-align:start;flex:none}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.gal::-webkit-scrollbar{display:none}
+.gal > *{scroll-snap-align:center;flex:none}
+.swipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:16px}
+.swipe::-webkit-scrollbar{display:none}
+.swipe > *{scroll-snap-align:start;flex:none}
+.tap{font:inherit;cursor:pointer;transition:transform .12s ease}
+.tap:active{transform:scale(.97)}
+.tap:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.field{font:inherit;font-size:16px;min-height:44px;box-sizing:border-box;width:100%;padding:0 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-0);color:var(--ink)}
+.field:focus{outline:2px solid var(--brand);outline-offset:1px}
+@keyframes rise{from{transform:translateY(100%)}to{transform:none}}
+@keyframes push{from{transform:translateX(100%)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.rise{animation:rise .28s cubic-bezier(.2,.8,.2,1)}
+.push{animation:push .3s cubic-bezier(.2,.8,.2,1)}
+.fade{animation:fade .2s ease-out}
+.live{animation:pulse 1.4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.rise,.push,.fade,.live{animation:none}.tap{transition:none}}
+</style>
+</helmet>
+<div ref="{{ rootRef }}" style="position: relative; width: 390px; height: 844px; overflow: hidden; background: var(--surface-100); color: var(--ink); font-family: var(--font-sans)">
+
+  <main ref="{{ mainRef }}" onScroll="{{ onScroll }}" style="position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain">
+
+    <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+      <section style="background: var(--brand); color: var(--surface-0); padding: 56px var(--space-4) var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); border-radius: 0 0 28px 28px">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <div style="display: flex; flex-direction: column">
+            <span class="caption" style="color: var(--brand-soft)">Kirim ke</span>
+            <span class="body-strong">Kemang, Jakarta Selatan</span>
+          </div>
+          <button type="button" class="tap" aria-label="Buka keranjang" onClick="{{ openCartAny }}" style="position: relative; width: 44px; height: 44px; border-radius: var(--radius-pill); border: 1.5px solid var(--brand-soft); background: transparent; color: var(--surface-0); display: flex; align-items: center; justify-content: center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6z"></path><path d="M9 8a3 3 0 0 1 6 0"></path></svg>
+            <sc-if value="{{ cartCount }}" hint-placeholder-val="{{ false }}">
+              <span style="position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: var(--radius-pill); background: var(--accent); color: var(--ink); font-size: 11px; font-weight: 800; line-height: 20px; text-align: center">{{ cartCount }}</span>
+            </sc-if>
+          </button>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 12px">
+          <sc-if value="{{ isMochi }}" hint-placeholder-val="{{ true }}">
+            <div data-picture-slot style="width: 72px; height: 72px; flex: none; border-radius: 999px; background: var(--brand-soft); color: var(--ink); border: 3px solid var(--surface-0); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; text-align: center">Foto Mochi</div>
+          </sc-if>
+          <sc-if value="{{ isBruno }}" hint-placeholder-val="{{ false }}">
+            <div data-picture-slot style="width: 72px; height: 72px; flex: none; border-radius: 999px; background: var(--pastel-sky); color: var(--ink); border: 3px solid var(--surface-0); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; text-align: center">Foto Bruno</div>
+          </sc-if>
+          <div style="display: flex; gap: var(--space-2)" role="group" aria-label="Pilih anabul">
+            <sc-for list="{{ pets }}" as="p" hint-placeholder-count="2">
+              <button type="button" class="tap" aria-pressed="{{ p.on }}" onClick="{{ p.pick }}" style="min-height: 40px; padding: 0 var(--space-4); border-radius: var(--radius-pill); border: 1.5px solid var(--surface-0); background: {{ p.bg }}; color: {{ p.fg }}; font-weight: 700; font-size: 14px">{{ p.name }}</button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <h1 class="display" style="margin: 0; max-width: 300px">{{ restock.headline }}</h1>
+          <div role="meter" aria-label="Sisa pakan" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ restock.pct }}" style="height: 14px; border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.25); overflow: hidden">
+            <div style="height: 100%; width: {{ restock.width }}; border-radius: var(--radius-pill); background: var(--accent)"></div>
+          </div>
+          <p class="caption" style="margin: 0; color: var(--brand-soft)">{{ restock.sub }}</p>
+        </div>
+        <button type="button" class="tap" onClick="{{ restock.add }}" style="min-height: 52px; border: 0; border-radius: var(--radius-md); background: var(--surface-0); color: var(--ink); font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--space-4)">
+          <span>Beli lagi {{ restock.variant }}</span><span>{{ restock.priceLabel }}</span>
+        </button>
+      </section>
+
+      <div style="display: flex; flex-direction: column; gap: var(--space-6); padding: var(--space-4) 0 180px">
+        <div style="padding: 0 var(--space-4)">
+          <button type="button" class="tap" onClick="{{ goShopSearch }}" style="width: 100%; min-height: 48px; padding: 0 var(--space-4); border: 1.5px solid var(--border); border-radius: var(--radius-md); background: var(--surface-0); color: var(--ink-muted); display: flex; align-items: center; gap: var(--space-2); text-align: left; font-size: 15px">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+            Cari pakan, pasir, atau vitamin
+          </button>
+        </div>
+
+        <section style="display: flex; flex-direction: column; gap: 10px" aria-label="Promo">
+          <div class="snap" ref="{{ promoRef }}" onScroll="{{ onPromoScroll }}">
+            <sc-for list="{{ promos }}" as="pr" hint-placeholder-count="3">
+              <button type="button" class="tap" onClick="{{ pr.open }}" style="width: 316px; height: 140px; border: 0; border-radius: var(--radius-lg); background: {{ pr.bg }}; color: var(--ink); display: flex; align-items: center; gap: 12px; padding: 0 0 0 var(--space-4); text-align: left; overflow: hidden">
+                <span style="flex: 1; display: flex; flex-direction: column; gap: var(--space-1)">
+                  <span class="heading">{{ pr.title }}</span>
+                  <span class="caption">{{ pr.sub }}</span>
+                </span>
+                <img src="{{ pr.img }}" alt="" style="width: 132px; height: 132px; flex: none; margin-top: 16px">
+              </button>
+            </sc-for>
+          </div>
+          <div style="display: flex; justify-content: center; gap: 6px" aria-hidden="true">
+            <sc-for list="{{ promoDots }}" as="dt" hint-placeholder-count="3">
+              <span style="width: {{ dt.w }}; height: 6px; border-radius: 999px; background: {{ dt.bg }}; transition: width .2s"></span>
+            </sc-for>
+          </div>
+        </section>
+
+        <nav style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); padding: 0 var(--space-4)" aria-label="Kategori belanja">
+          <sc-for list="{{ catTiles }}" as="ct" hint-placeholder-count="4">
+            <button type="button" class="tap" onClick="{{ ct.go }}" style="height: 84px; border: 0; border-radius: var(--radius-lg); background: {{ ct.bg }}; color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ ct.icon }}"></path></svg>
+              <span class="label">{{ ct.label }}</span>
+            </button>
+          </sc-for>
+        </nav>
+
+        <section style="display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 var(--space-4)">
+            <h2 class="heading" style="margin: 0">Terlaris untuk {{ pet.speciesLower }}</h2>
+            <button type="button" class="tap" onClick="{{ goShop }}" style="border: 0; background: none; color: var(--brand); font-weight: 700; font-size: 14px; min-height: 44px">Lihat semua</button>
+          </div>
+          <div class="snap">
+            <sc-for list="{{ bestsellers }}" as="it" hint-placeholder-count="3">
+              <x-import component-from-global-scope="PetCommerce.ProductTile" name="{{ it.name }}" partner="{{ it.partner }}" price="{{ it.price }}" image="{{ it.image }}" pickup-with-grooming="{{ it.pickup }}" on-add="{{ it.add }}" on-open="{{ it.open }}"></x-import>
+            </sc-for>
+          </div>
+        </section>
+
+        <section style="display: flex; flex-direction: column; gap: 12px; padding: 0 var(--space-4)">
+          <div style="display: flex; flex-direction: column">
+            <h2 class="heading" style="margin: 0">Perawatan</h2>
+            <span class="caption" style="color: var(--ink-muted)">Booking di pet shop yang sama, belanjaan diambil sekalian</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2)">
+            <sc-for list="{{ careTiles }}" as="ca" hint-placeholder-count="3">
+              <button type="button" class="tap" onClick="{{ ca.go }}" style="min-height: 56px; border: 1.5px solid var(--border); border-radius: var(--radius-md); background: var(--surface-0); color: var(--brand); display: flex; align-items: center; justify-content: center; gap: 6px">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ ca.icon }}"></path></svg>
+                <span class="label" style="color: var(--ink)">{{ ca.label }}</span>
+              </button>
+            </sc-for>
+          </div>
+          <div class="pc-card" style="padding: 12px var(--space-4); display: flex; flex-direction: column; gap: var(--space-2)">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-2)">
+              <span class="body-strong" style="display: flex; align-items: center; gap: var(--space-2)">
+                <span class="live" style="width: 8px; height: 8px; border-radius: 999px; background: var(--success)" aria-hidden="true"></span>Mochi di Pawfect Grooming
+              </span>
+              <x-import component-from-global-scope="PetCommerce.StatusBadge" tone="{{ liveTone }}">{{ liveLabel }}</x-import>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px" aria-label="Progres grooming">
+              <sc-for list="{{ steps }}" as="st" hint-placeholder-count="3">
+                <div style="height: 6px; border-radius: 999px; background: {{ st.bg }}"></div>
+              </sc-for>
+            </div>
+          </div>
+          <sc-if value="{{ newBooking }}" hint-placeholder-val="{{ false }}">
+            <x-import component-from-global-scope="PetCommerce.BookingCard" partner="{{ nb.partner }}" service="{{ nb.service }}" pet="{{ nb.pet }}" date="{{ nb.date }}" time="{{ nb.time }}" status="checkin" price="{{ nb.price }}"></x-import>
+          </sc-if>
+        </section>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isShop }}" hint-placeholder-val="{{ false }}">
+      <div style="padding: 56px var(--space-4) 180px; display: flex; flex-direction: column; gap: var(--space-4)">
+        <h1 class="display" style="margin: 0; font-size: 34px">Belanja</h1>
+        <label style="display: flex; flex-direction: column; gap: 6px">
+          <span class="caption" style="color: var(--ink-muted)">Cari dari pet shop terdekat</span>
+          <input class="field" type="search" value="{{ query }}" onChange="{{ onSearch }}" placeholder="Pakan, pasir, vitamin">
+        </label>
+        <div style="display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px">
+          <sc-for list="{{ pets }}" as="p" hint-placeholder-count="2">
+            <x-import component-from-global-scope="PetCommerce.Chip" selected="{{ p.on }}" on-click="{{ p.pick }}">{{ p.name }} ({{ p.sp }})</x-import>
+          </sc-for>
+          <sc-for list="{{ shopCats }}" as="sc" hint-placeholder-count="5">
+            <x-import component-from-global-scope="PetCommerce.Chip" selected="{{ sc.selected }}" on-click="{{ sc.pick }}">{{ sc.label }}</x-import>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between">
+          <sc-for list="{{ shown }}" as="it" hint-placeholder-count="4">
+            <x-import component-from-global-scope="PetCommerce.ProductTile" name="{{ it.name }}" partner="{{ it.partner }}" price="{{ it.price }}" image="{{ it.image }}" pickup-with-grooming="{{ it.pickup }}" on-add="{{ it.add }}" on-open="{{ it.open }}"></x-import>
+          </sc-for>
+        </div>
+        <sc-if value="{{ noResult }}" hint-placeholder-val="{{ false }}">
+          <p class="body" style="margin: 0; color: var(--ink-muted)">Belum ada produk yang cocok. Coba kata lain atau pilih kategori Semua.</p>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isServices }}" hint-placeholder-val="{{ false }}">
+      <div style="padding: 56px var(--space-4) 200px; display: flex; flex-direction: column; gap: var(--space-6)">
+        <section style="display: flex; flex-direction: column; gap: 12px">
+          <h1 class="display" style="margin: 0; font-size: 34px">Layanan</h1>
+          <div style="display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none">
+            <sc-for list="{{ categories }}" as="c" hint-placeholder-count="3">
+              <x-import component-from-global-scope="PetCommerce.Chip" selected="{{ c.selected }}" on-click="{{ c.pick }}">{{ c.label }}</x-import>
+            </sc-for>
+          </div>
+        </section>
+        <section style="display: flex; flex-direction: column; gap: var(--space-2)" role="radiogroup" aria-label="Pilih mitra">
+          <h2 class="heading" style="margin: 0">Mitra terdekat</h2>
+          <sc-for list="{{ partners }}" as="pt" hint-placeholder-count="2">
+            <button type="button" class="tap" role="radio" aria-checked="{{ pt.on }}" onClick="{{ pt.pick }}" style="text-align: left; padding: 12px var(--space-4); border-radius: var(--radius-lg); border: 2px solid {{ pt.border }}; background: {{ pt.bg }}; color: var(--ink); display: flex; align-items: center; gap: 12px">
+              <span style="width: 44px; height: 44px; flex: none; border-radius: var(--radius-md); background: {{ pt.tint }}; color: var(--ink); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px">{{ pt.initial }}</span>
+              <span style="flex: 1; display: flex; flex-direction: column">
+                <span class="body-strong">{{ pt.name }}</span>
+                <span class="caption" style="color: var(--ink-muted)">{{ pt.meta }}</span>
+              </span>
+            </button>
+          </sc-for>
+        </section>
+        <section style="display: flex; flex-direction: column; gap: var(--space-2)" role="radiogroup" aria-label="Pilih paket">
+          <h2 class="heading" style="margin: 0">Paket</h2>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2)">
+            <sc-for list="{{ packages }}" as="pk" hint-placeholder-count="2">
+              <button type="button" class="tap" role="radio" aria-checked="{{ pk.on }}" onClick="{{ pk.pick }}" style="text-align: left; padding: 12px; border-radius: var(--radius-md); border: 2px solid {{ pk.border }}; background: {{ pk.bg }}; color: var(--ink); display: flex; flex-direction: column; gap: 2px">
+                <span class="body-strong">{{ pk.name }}</span>
+                <span class="caption" style="color: var(--ink-muted)">{{ pk.desc }}</span>
+                <span class="body-strong" style="color: var(--brand)">{{ pk.priceLabel }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </section>
+        <section style="display: flex; flex-direction: column; gap: 12px">
+          <h2 class="heading" style="margin: 0">Tanggal dan jam</h2>
+          <div style="display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none">
+            <sc-for list="{{ dates }}" as="d" hint-placeholder-count="5">
+              <button type="button" class="tap" aria-pressed="{{ d.on }}" onClick="{{ d.pick }}" style="flex: none; width: 60px; height: 68px; border-radius: var(--radius-md); border: 1.5px solid {{ d.border }}; background: {{ d.bg }}; color: {{ d.fg }}; display: flex; flex-direction: column; align-items: center; justify-content: center">
+                <span class="caption">{{ d.dow }}</span>
+                <span style="font-size: 20px; font-weight: 800">{{ d.day }}</span>
+              </button>
+            </sc-for>
+          </div>
+          <x-import component-from-global-scope="PetCommerce.TimeSlotPicker" slots="{{ slots }}" value="{{ slot }}" on-change="{{ pickSlot }}"></x-import>
+        </section>
+        <button type="button" class="tap" role="switch" aria-checked="{{ pickup }}" onClick="{{ togglePickup }}" style="padding: 12px var(--space-4); border-radius: var(--radius-lg); border: 1.5px solid var(--border); background: var(--surface-0); color: var(--ink); display: flex; align-items: center; gap: 12px; text-align: left">
+          <span style="flex: 1; display: flex; flex-direction: column">
+            <span class="body-strong">Antar-jemput anabul</span>
+            <span class="caption" style="color: var(--ink-muted)">Tambah Rp 25.000, kurir dari mitra</span>
+          </span>
+          <span style="width: 51px; height: 31px; border-radius: 999px; background: {{ pickupTrack }}; position: relative; flex: none; transition: background .15s" aria-hidden="true">
+            <span style="position: absolute; top: 2px; left: {{ pickupKnob }}; width: 27px; height: 27px; border-radius: 999px; background: var(--surface-0); box-shadow: 0 2px 4px rgba(43, 37, 64, 0.25); transition: left .15s"></span>
+          </span>
+        </button>
+        <div class="pc-card" style="padding: 12px var(--space-4); display: flex; align-items: center; justify-content: space-between; gap: var(--space-2)">
+          <div style="display: flex; flex-direction: column">
+            <span class="body-strong">{{ pet.name }}, {{ pet.species }} {{ pet.breed }}</span>
+            <span class="caption" style="color: var(--ink-muted)">Pet Passport ikut terlampir</span>
+          </div>
+          <x-import component-from-global-scope="PetCommerce.StatusBadge" tone="{{ pet.eligTone }}">{{ pet.elig }}</x-import>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isPassport }}" hint-placeholder-val="{{ false }}">
+      <div style="padding: 56px var(--space-4) 140px; display: flex; flex-direction: column; gap: var(--space-4)">
+        <div style="display: flex; flex-direction: column; gap: var(--space-1)">
+          <h1 class="display" style="margin: 0; font-size: 34px">Passport</h1>
+          <p class="caption" style="margin: 0; color: var(--ink-muted)">Ikut terlampir saat booking pet hotel atau vet</p>
+        </div>
+        <div style="display: flex; gap: var(--space-2)">
+          <sc-for list="{{ pets }}" as="p" hint-placeholder-count="2">
+            <x-import component-from-global-scope="PetCommerce.Chip" selected="{{ p.on }}" on-click="{{ p.pick }}">{{ p.name }}</x-import>
+          </sc-for>
+        </div>
+        <x-import component-from-global-scope="PetCommerce.PetPassportCard" name="{{ pet.name }}" species="{{ pet.species }}" breed="{{ pet.breed }}" weight="{{ pet.weight }}" allergies="{{ pet.allergies }}" vaccines="{{ pet.vax }}"></x-import>
+        <x-import component-from-global-scope="PetCommerce.Button" variant="secondary" block="{{ yes }}" on-click="{{ openVax }}">Tambah riwayat vaksin</x-import>
+      </div>
+    </sc-if>
+  </main>
+
+  <div aria-hidden="{{ navHidden }}" style="position: absolute; left: 0; right: 0; top: 0; height: 91px; box-sizing: border-box; padding-top: 47px; display: flex; align-items: center; justify-content: center; background: var(--nav-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); opacity: {{ navOpacity }}; pointer-events: none; transition: opacity .18s">
+    <span style="font-size: 17px; font-weight: 700">{{ tabTitle }}</span>
+  </div>
+
+  <sc-if value="{{ showSummary }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; right: 0; bottom: 90px; padding: 12px var(--space-4); background: var(--surface-0); border-top: 1px solid var(--border); display: flex; align-items: center; gap: 12px">
+      <div style="flex: 1; display: flex; flex-direction: column">
+        <span class="caption" style="color: var(--ink-muted)">{{ summary }}</span>
+        <span class="heading">{{ totalLabel }}</span>
+      </div>
+      <x-import component-from-global-scope="PetCommerce.Button" on-click="{{ openPay }}">Booking</x-import>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showCartBar }}" hint-placeholder-val="{{ false }}">
+    <button type="button" class="tap fade" onClick="{{ openCart }}" style="position: absolute; left: var(--space-4); right: var(--space-4); bottom: 102px; min-height: 56px; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-lg); background: var(--ink); color: var(--surface-0); display: flex; align-items: center; justify-content: space-between; box-shadow: var(--shadow-card)">
+      <span class="body-strong">{{ cartCount }} barang, {{ cartTotal }}</span>
+      <span class="body-strong" style="color: var(--accent)">Lihat keranjang</span>
+    </button>
+  </sc-if>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; padding-bottom: 20px; background: var(--surface-0)">
+    <x-import component-from-global-scope="PetCommerce.BottomTabBar" active="{{ tab }}" on-change="{{ setTab }}" badges="{{ badges }}"></x-import>
+  </div>
+
+  <sc-if value="{{ isDetail }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(43, 37, 64, {{ backdropAlpha }})" aria-hidden="true"></div>
+    <div class="push" role="dialog" aria-modal="true" aria-label="Detail produk" style="position: absolute; inset: 0; background: var(--surface-100); display: flex; flex-direction: column; transform: translateX({{ dragX }}); transition: {{ dragTransition }}; box-shadow: -8px 0 24px rgba(43, 37, 64, 0.12)">
+      <div style="display: flex; align-items: center; gap: var(--space-1); padding: 47px var(--space-2) 0; height: 91px; box-sizing: border-box; background: var(--surface-0); border-bottom: 1px solid var(--border)">
+        <button type="button" class="tap" onClick="{{ closeDetail }}" style="min-height: 44px; padding: 0 var(--space-2); border: 0; background: transparent; color: var(--brand); display: flex; align-items: center; gap: 2px; font-size: 16px; font-weight: 600">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>Kembali
+        </button>
+        <span style="flex: 1"></span>
+        <button type="button" class="tap" aria-label="Buka keranjang" onClick="{{ openCartAny }}" style="position: relative; width: 44px; height: 44px; border: 0; background: transparent; color: var(--ink); display: flex; align-items: center; justify-content: center">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6z"></path><path d="M9 8a3 3 0 0 1 6 0"></path></svg>
+          <sc-if value="{{ cartCount }}" hint-placeholder-val="{{ false }}">
+            <span style="position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background: var(--accent); color: var(--ink); font-size: 11px; font-weight: 800; line-height: 18px; text-align: center">{{ cartCount }}</span>
+          </sc-if>
+        </button>
+      </div>
+
+      <div style="flex: 1; overflow-y: auto; overscroll-behavior: contain">
+        <sc-if value="{{ gal.p1 }}" hint-placeholder-val="{{ false }}">
+          <div class="gal" onScroll="{{ onGalScroll }}" aria-label="Foto Meowra Persian Adult">
+            <img src="/_blob/ce21b696f11555b487e603c24f11915c" alt="Meowra Persian Adult" style="width: 390px; height: 320px; object-fit: contain; background: #f1f1ee">
+            <div data-picture-slot style="width: 390px; height: 320px; background: var(--surface-0); color: var(--ink-muted); display: flex; align-items: center; justify-content: center; font-weight: 600">Foto kemasan asli Meowra</div>
+            <div data-picture-slot style="width: 390px; height: 320px; background: var(--surface-0); color: var(--ink-muted); display: flex; align-items: center; justify-content: center; font-weight: 600">Foto isi produk Meowra</div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ gal.p2 }}" hint-placeholder-val="{{ false }}">
+          <div class="gal" onScroll="{{ onGalScroll }}" aria-label="Foto FurGlow Omega-3 Vitamin Bulu">
+            <img src="/_blob/12a8fd76e47d03817325d185f7d820a0" alt="FurGlow Omega-3 Vitamin Bulu" style="width: 390px; height: 320px; object-fit: contain; background: #f1f1ee">
+            <div data-picture-slot style="width: 390px; height: 320px; background: var(--surface-0); color: var(--ink-muted); display: flex; align-items: center; justify-content: center; font-weight: 600">Foto kemasan asli FurGlow</div>
+            <div data-picture-slot style="width: 390px; height: 320px; background: var(--surface-0); color: var(--ink-muted); display: flex; align-items: center; justify-content: center; font-weight: 600">Foto isi produk FurGlow</div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ gal.p3 }}" hint-placeholder-val="{{ false }}">
+          <div class="gal" onScroll="{{ onGalScroll }}" aria-label="Foto ClumpyCat Pasir Gumpal Lavender">
+            <img src="/_blob/46a630c46f17220b3ec6c49691a38604" alt="ClumpyCat Pasir Gumpal Lavender" style="width: 390px; height: 320px; object-fit: contain; background: #f1f1ee">
+            <div data-picture-slot style="width: 390px; height: 320px; background: var(--surface-0); color: var(--ink-muted); display: flex; align-items: center; justify-content: center; font-weight: 600">Foto kemasan asli ClumpyCat</div>
+            <div data-picture-slot style="width: 390px; height: 320px; background: var(--surface-0); color: var(--ink-muted); display: flex; align-items: center; justify-content: center; font-weight: 600">Foto isi produk ClumpyCat</div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ gal.p4 }}" hint-placeholder-val="{{ false }}">
+          <div class="gal" onScroll="{{ onGalScroll }}" aria-label="Foto FleaGone Tetes Anti Kutu Kucing">
+            <img src="/_blob/b3789c131fa74d25a0ce4efd9d35e92d" alt="FleaGone Tetes Anti Kutu Kucing" style="width: 390px; height: 320px; object-fit: contain; background: #f1f1ee">
+            <div data-picture-slot style="width: 390px; height: 320px; background: var(--surface-0); color: var(--ink-muted); display: flex; align-items: center; justify-content: center; font-weight: 600">Foto kemasan asli FleaGone</div>
+            <div data-picture-slot style="width: 390px; height: 320px; background: var(--surface-0); color: var(--ink-muted); display: flex; align-items: center; justify-content: center; font-weight: 600">Foto isi produk FleaGone</div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ gal.p5 }}" hint-placeholder-val="{{ false }}">
+          <div class="gal" onScroll="{{ onGalScroll }}" aria-label="Foto Barkley Puppy Large Breed">
+            <img src="/_blob/4158b23bd58ef3bebfc348a6991cfa85" alt="Barkley Puppy Large Breed" style="width: 390px; height: 320px; object-fit: contain; background: #f1f1ee">
+            <div data-picture-slot style="width: 390px; height: 320px; background: var(--surface-0); color: var(--ink-muted); display: flex; align-items: center; justify-content: center; font-weight: 600">Foto kemasan asli Barkley</div>
+            <div data-picture-slot style="width: 390px; height: 320px; background: var(--surface-0); color: var(--ink-muted); display: flex; align-items: center; justify-content: center; font-weight: 600">Foto isi produk Barkley</div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ gal.p6 }}" hint-placeholder-val="{{ false }}">
+          <div class="gal" onScroll="{{ onGalScroll }}" aria-label="Foto ChewBright Snack Dental Anjing">
+            <img src="/_blob/bb341dfc8ddd957ce7d3a4817fc9f3dd" alt="ChewBright Snack Dental Anjing" style="width: 390px; height: 320px; object-fit: contain; background: #f1f1ee">
+            <div data-picture-slot style="width: 390px; height: 320px; background: var(--surface-0); color: var(--ink-muted); display: flex; align-items: center; justify-content: center; font-weight: 600">Foto kemasan asli ChewBright</div>
+            <div data-picture-slot style="width: 390px; height: 320px; background: var(--surface-0); color: var(--ink-muted); display: flex; align-items: center; justify-content: center; font-weight: 600">Foto isi produk ChewBright</div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ gal.p7 }}" hint-placeholder-val="{{ false }}">
+          <div class="gal" onScroll="{{ onGalScroll }}" aria-label="Foto Sudsy Shampoo Anti Kutu Anjing">
+            <img src="/_blob/866657ec184f60c79e69048f879b8fba" alt="Sudsy Shampoo Anti Kutu Anjing" style="width: 390px; height: 320px; object-fit: contain; background: #f1f1ee">
+            <div data-picture-slot style="width: 390px; height: 320px; background: var(--surface-0); color: var(--ink-muted); display: flex; align-items: center; justify-content: center; font-weight: 600">Foto kemasan asli Sudsy</div>
+            <div data-picture-slot style="width: 390px; height: 320px; background: var(--surface-0); color: var(--ink-muted); display: flex; align-items: center; justify-content: center; font-weight: 600">Foto isi produk Sudsy</div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ gal.p8 }}" hint-placeholder-val="{{ false }}">
+          <div class="gal" onScroll="{{ onGalScroll }}" aria-label="Foto JointPup Multivitamin Sendi">
+            <img src="/_blob/61e88ea2e9167237579d2f42a1f76780" alt="JointPup Multivitamin Sendi" style="width: 390px; height: 320px; object-fit: contain; background: #f1f1ee">
+            <div data-picture-slot style="width: 390px; height: 320px; background: var(--surface-0); color: var(--ink-muted); display: flex; align-items: center; justify-content: center; font-weight: 600">Foto kemasan asli JointPup</div>
+            <div data-picture-slot style="width: 390px; height: 320px; background: var(--surface-0); color: var(--ink-muted); display: flex; align-items: center; justify-content: center; font-weight: 600">Foto isi produk JointPup</div>
+          </div>
+        </sc-if>
+        <div style="display: flex; justify-content: center; gap: 6px; padding-top: 10px" aria-hidden="true">
+          <sc-for list="{{ galDots }}" as="dt" hint-placeholder-count="3">
+            <span style="width: {{ dt.w }}; height: 6px; border-radius: 999px; background: {{ dt.bg }}; transition: width .2s"></span>
+          </sc-for>
+        </div>
+
+        <div style="padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-4)">
+          <div style="display: flex; flex-direction: column; gap: var(--space-1)">
+            <div style="display: flex; gap: 6px; flex-wrap: wrap">
+              <sc-if value="{{ dp.pickup }}" hint-placeholder-val="{{ false }}">
+                <span class="label" style="background: var(--accent); color: var(--ink); padding: var(--space-1) 10px; border-radius: 999px">Ambil saat grooming</span>
+              </sc-if>
+              <x-import component-from-global-scope="PetCommerce.StatusBadge" tone="{{ dp.stockTone }}">{{ dp.stockLabel }}</x-import>
+            </div>
+            <span class="caption" style="color: var(--ink-muted)">{{ dp.brand }}</span>
+            <h1 class="title" style="margin: 0">{{ dp.name }}</h1>
+            <span class="title" style="color: var(--brand)">{{ dp.priceLabel }}</span>
+          </div>
+          <section style="display: flex; flex-direction: column; gap: var(--space-2)">
+            <h2 class="body-strong" style="margin: 0">Pilih ukuran</h2>
+            <div style="display: flex; gap: var(--space-2); flex-wrap: wrap">
+              <sc-for list="{{ dp.variants }}" as="v" hint-placeholder-count="2">
+                <x-import component-from-global-scope="PetCommerce.Chip" selected="{{ v.on }}" on-click="{{ v.pick }}">{{ v.label }}, {{ v.priceLabel }}</x-import>
+              </sc-for>
+            </div>
+          </section>
+          <div class="pc-card" style="padding: 12px var(--space-4); display: flex; align-items: center; gap: 12px">
+            <span style="width: 44px; height: 44px; flex: none; border-radius: var(--radius-md); background: var(--brand); color: var(--surface-0); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px">{{ dp.partnerInitial }}</span>
+            <span style="flex: 1; display: flex; flex-direction: column">
+              <span class="body-strong">{{ dp.partner }}</span>
+              <span class="caption" style="color: var(--ink-muted)">{{ dp.meta }}</span>
+            </span>
+          </div>
+          <section style="display: flex; flex-direction: column; gap: var(--space-2)">
+            <h2 class="heading" style="margin: 0">Deskripsi</h2>
+            <p class="body" style="margin: 0">{{ dp.desc }}</p>
+          </section>
+          <section style="display: flex; flex-direction: column; gap: var(--space-2)">
+            <h2 class="heading" style="margin: 0">Detail produk</h2>
+            <dl class="pc-card" style="margin: 0; padding: 0 var(--space-4)">
+              <sc-for list="{{ dp.specs }}" as="sp" hint-placeholder-count="4">
+                <div style="display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: {{ sp.line }}">
+                  <dt class="caption" style="color: var(--ink-muted)">{{ sp.k }}</dt>
+                  <dd class="caption" style="margin: 0; color: var(--ink)">{{ sp.v }}</dd>
+                </div>
+              </sc-for>
+            </dl>
+          </section>
+          <section style="display: flex; flex-direction: column; gap: var(--space-2)">
+            <h2 class="heading" style="margin: 0">Pengiriman</h2>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2)">
+              <div style="padding: 12px; border-radius: var(--radius-lg); background: var(--pastel-sky); display: flex; flex-direction: column"><span class="body-strong">Kurir instan</span><span class="caption">Rp 12.000, sekitar 1 jam</span></div>
+              <div style="padding: 12px; border-radius: var(--radius-lg); background: var(--pastel-mint); display: flex; flex-direction: column"><span class="body-strong">Ambil di toko</span><span class="caption">Gratis, siap 30 menit</span></div>
+            </div>
+          </section>
+        </div>
+        <section style="display: flex; flex-direction: column; gap: 12px; padding-bottom: var(--space-6)">
+          <h2 class="heading" style="margin: 0; padding: 0 var(--space-4)">Produk serupa</h2>
+          <div class="snap">
+            <sc-for list="{{ similar }}" as="it" hint-placeholder-count="2">
+              <x-import component-from-global-scope="PetCommerce.ProductTile" name="{{ it.name }}" partner="{{ it.partner }}" price="{{ it.price }}" image="{{ it.image }}" pickup-with-grooming="{{ it.pickup }}" on-add="{{ it.add }}" on-open="{{ it.open }}"></x-import>
+            </sc-for>
+          </div>
+        </section>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: var(--space-2); padding: 12px var(--space-4) 32px; background: var(--surface-0); border-top: 1px solid var(--border)">
+        <div style="display: flex; align-items: center; gap: 6px" role="group" aria-label="Jumlah">
+          <button type="button" class="tap" aria-label="Kurangi jumlah" onClick="{{ qtyDec }}" style="width: 40px; height: 40px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface-0); color: var(--ink); font-size: 18px; font-weight: 700">−</button>
+          <span class="body-strong" style="width: 20px; text-align: center">{{ qty }}</span>
+          <button type="button" class="tap" aria-label="Tambah jumlah" onClick="{{ qtyInc }}" style="width: 40px; height: 40px; border-radius: 999px; border: 0; background: var(--brand-soft); color: var(--ink); font-size: 18px; font-weight: 700">+</button>
+        </div>
+        <div style="flex: 1; display: flex; gap: var(--space-2); justify-content: flex-end">
+          <x-import component-from-global-scope="PetCommerce.Button" variant="secondary" size="sm" on-click="{{ addDetail }}">Ke keranjang</x-import>
+          <x-import component-from-global-scope="PetCommerce.Button" size="sm" on-click="{{ buyNow }}">Beli sekarang</x-import>
+        </div>
+      </div>
+
+      <div onPointerDown="{{ edgeDown }}" onPointerMove="{{ edgeMove }}" onPointerUp="{{ edgeUp }}" onPointerCancel="{{ edgeUp }}" title="Geser ke kanan untuk kembali" style="position: absolute; left: 0; top: 91px; bottom: 0; width: 22px; touch-action: none; cursor: ew-resize"></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+    <div role="status" class="fade" style="position: absolute; left: var(--space-4); right: var(--space-4); top: 52px; padding: 12px var(--space-4); border-radius: var(--radius-md); background: var(--ink); color: var(--surface-0); box-shadow: var(--shadow-card)">
+      <span class="body-strong">{{ toast }}</span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ sheetOpen }}" hint-placeholder-val="{{ false }}">
+    <div class="fade" style="position: absolute; inset: 0; background: rgba(43, 37, 64, 0.5); display: flex; flex-direction: column; justify-content: flex-end">
+      <button type="button" aria-label="Tutup" onClick="{{ closeSheet }}" style="flex: 1; border: 0; background: transparent; cursor: pointer"></button>
+      <div class="rise" role="dialog" aria-modal="true" style="background: var(--surface-0); border-radius: 24px 24px 0 0; padding: 0 var(--space-4) 36px; display: flex; flex-direction: column; gap: var(--space-4); transform: translateY({{ sheetY }}); transition: {{ sheetTransition }}; max-height: 720px; box-sizing: border-box">
+        <div onPointerDown="{{ sheetDown }}" onPointerMove="{{ sheetMove }}" onPointerUp="{{ sheetUp }}" onPointerCancel="{{ sheetUp }}" title="Tarik ke bawah untuk menutup" style="padding: 10px 0 4px; display: flex; justify-content: center; touch-action: none; cursor: grab">
+          <span style="width: 40px; height: 5px; border-radius: 999px; background: var(--border)"></span>
+        </div>
+
+        <sc-if value="{{ isPay }}" hint-placeholder-val="{{ false }}">
+          <h2 class="title" style="margin: 0">Bayar dengan QRIS</h2>
+          <div style="display: flex; gap: var(--space-4); align-items: center">
+            <div role="img" aria-label="Kode QRIS" style="width: 132px; height: 132px; flex: none; border-radius: var(--radius-md); border: 1.5px solid var(--border); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; padding: 10px; box-sizing: border-box">
+              <sc-for list="{{ qr }}" as="q" hint-placeholder-count="36">
+                <span style="border-radius: 2px; background: {{ q }}"></span>
+              </sc-for>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: var(--space-1)">
+              <span class="caption" style="color: var(--ink-muted)">Total</span>
+              <span class="title">{{ totalLabel }}</span>
+              <x-import component-from-global-scope="PetCommerce.StatusBadge" tone="warning">Bayar dalam 15:00</x-import>
+            </div>
+          </div>
+          <span class="caption" style="color: var(--ink-muted)">{{ partnerName }}, {{ summary }}</span>
+          <x-import component-from-global-scope="PetCommerce.Button" block="{{ yes }}" on-click="{{ confirmPay }}">Saya sudah bayar</x-import>
+        </sc-if>
+
+        <sc-if value="{{ isTicket }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: var(--space-2); text-align: center">
+            <span style="width: 64px; height: 64px; border-radius: 999px; background: var(--success); color: var(--surface-0); display: flex; align-items: center; justify-content: center">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>
+            </span>
+            <h2 class="title" style="margin: 0">Booking terkonfirmasi</h2>
+            <span class="body" style="color: var(--ink-muted)">E-ticket sudah dikirim ke WhatsApp kamu</span>
+          </div>
+          <div style="border: 1.5px dashed var(--border); border-radius: var(--radius-md); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-1)">
+            <span class="caption" style="color: var(--ink-muted)">Kode booking</span>
+            <span style="font-size: 24px; font-weight: 800; letter-spacing: 2px">PC-7F3K2</span>
+            <span class="caption">{{ partnerName }}</span>
+            <span class="caption">{{ summary }}</span>
+          </div>
+          <x-import component-from-global-scope="PetCommerce.Button" block="{{ yes }}" on-click="{{ finish }}">Lihat di beranda</x-import>
+        </sc-if>
+
+        <sc-if value="{{ isCart }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; justify-content: space-between; align-items: baseline">
+            <h2 class="title" style="margin: 0">Keranjang</h2>
+            <span class="caption" style="color: var(--ink-muted)">Geser kiri untuk hapus</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: var(--space-2); overflow-y: auto; max-height: 360px">
+            <sc-for list="{{ cartItems }}" as="ci" hint-placeholder-count="2">
+              <div class="swipe">
+                <div style="width: 358px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: var(--space-2); background: var(--surface-100); border-radius: 16px">
+                  <img src="{{ ci.image }}" alt="" style="width: 56px; height: 56px; border-radius: 12px; flex: none">
+                  <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+                    <span class="body-strong" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ ci.name }}</span>
+                    <span class="caption" style="color: var(--ink-muted)">{{ ci.priceLabel }}</span>
+                  </span>
+                  <button type="button" class="tap" aria-label="Kurangi" onClick="{{ ci.dec }}" style="width: 36px; height: 36px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface-0); color: var(--ink); font-size: 18px; font-weight: 700">−</button>
+                  <span class="body-strong" style="width: 18px; text-align: center">{{ ci.qty }}</span>
+                  <button type="button" class="tap" aria-label="Tambah" onClick="{{ ci.inc }}" style="width: 36px; height: 36px; border-radius: 999px; border: 0; background: var(--brand); color: var(--surface-0); font-size: 18px; font-weight: 700">+</button>
+                </div>
+                <button type="button" onClick="{{ ci.remove }}" style="width: 88px; margin-left: 8px; border: 0; border-radius: 16px; background: var(--danger); color: var(--surface-0); font: inherit; font-weight: 700; cursor: pointer">Hapus</button>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display: flex; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 12px">
+            <span class="body-strong">Total</span>
+            <span class="heading">{{ cartTotal }}</span>
+          </div>
+          <x-import component-from-global-scope="PetCommerce.Button" block="{{ yes }}" on-click="{{ checkout }}">Checkout dengan kurir instan</x-import>
+        </sc-if>
+
+        <sc-if value="{{ isVax }}" hint-placeholder-val="{{ false }}">
+          <h2 class="title" style="margin: 0">Riwayat baru untuk {{ pet.name }}</h2>
+          <label style="display: flex; flex-direction: column; gap: 6px">
+            <span class="caption">Nama vaksin atau obat</span>
+            <input class="field" type="text" value="{{ vaxName }}" onChange="{{ onVaxName }}" placeholder="Contoh: Rabies">
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 6px">
+            <span class="caption">Berlaku sampai</span>
+            <input class="field" type="text" value="{{ vaxDate }}" onChange="{{ onVaxDate }}" placeholder="Contoh: 9 Des 2027">
+          </label>
+          <x-import component-from-global-scope="PetCommerce.Button" block="{{ yes }}" on-click="{{ saveVax }}">Simpan ke Passport</x-import>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["ungu","hijau","krem"],"default":"krem"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.mainRef = window.React.createRef();
+    this.rootRef = window.React.createRef();
+    this.defaultTheme = 'krem';
+    this.promoRef = window.React.createRef();
+    this.state = {
+      tab: 'home', petId: 'mochi', cat: 'grooming', partner: 0, pkg: 1, date: 1, slot: '13.00', pickup: false,
+      sheet: null, sheetDrag: 0, sheetDragging: false, detail: null, vSel: 0, qty: 1, galIdx: 0, dragX: 0, dragging: false,
+      stage: 0, newBooking: null, cart: {}, query: '', shopCat: 'all', toast: '', scrolled: false, promoIdx: 0,
+      vaxName: '', vaxDate: '',
+      vax: {
+        mochi: [
+          { name: 'Rabies', until: '12 Mar 2027', status: 'valid' },
+          { name: 'Tricat (F3)', until: '20 Des 2026', status: 'due' },
+          { name: 'Obat cacing', until: '15 Jan 2027', status: 'valid' }
+        ],
+        bruno: [
+          { name: 'Rabies', until: '2 Agu 2027', status: 'valid' },
+          { name: 'DHPPi', until: '30 Nov 2026', status: 'expired' }
+        ]
+      }
+    };
+  }
+  applyTheme() {
+    const el = this.rootRef.current; if (!el) return;
+    const THEMES = {
+      ungu: { '--nav-bg': 'rgba(249, 248, 253, 0.86)' },
+      hijau: { '--brand': '#2f6f55', '--brand-soft': '#dcf1e6', '--accent': '#ffe3b3', '--surface-100': '#f6faf7', '--ink': '#1f2d27', '--ink-muted': '#566a60', '--border': '#dfe9e3', '--nav-bg': 'rgba(246, 250, 247, 0.86)' },
+      krem: { '--brand': '#7a4f2c', '--brand-soft': '#f3e6d3', '--accent': '#f7cdb9', '--surface-100': '#fbf6ee', '--ink': '#2e241c', '--ink-muted': '#6b5d50', '--border': '#ece2d4', '--nav-bg': 'rgba(251, 246, 238, 0.86)' }
+    };
+    ['--brand', '--brand-soft', '--accent', '--surface-100', '--ink', '--ink-muted', '--border', '--nav-bg'].forEach((k) => el.style.removeProperty(k));
+    const t = THEMES[this.props.theme ?? this.defaultTheme] || THEMES.ungu;
+    Object.keys(t).forEach((k) => el.style.setProperty(k, t[k]));
+  }
+  componentDidUpdate(prev) { if (prev.theme !== this.props.theme) this.applyTheme(); }
+  componentDidMount() {
+    this.applyTheme();
+    this.timer = setInterval(() => { if (this.state.stage < 2) this.setState({ stage: this.state.stage + 1 }); }, 5000);
+  }
+  componentWillUnmount() { clearInterval(this.timer); clearTimeout(this.toastT); }
+  say(msg) { clearTimeout(this.toastT); this.setState({ toast: msg }); this.toastT = setTimeout(() => this.setState({ toast: '' }), 2200); }
+  rp(n) { return 'Rp ' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  goTab(t, extra) {
+    const m = this.mainRef.current; if (m) m.scrollTop = 0;
+    this.setState(Object.assign({ tab: t, scrolled: false }, extra || {}));
+  }
+  renderVals() {
+    const s = this.state, rp = (n) => this.rp(n);
+    const W = 'var(--surface-0)', SOFT = 'var(--brand-soft)', BR = 'var(--brand)', BD = 'var(--border)', INK = 'var(--ink)';
+    const IMG = {"p1": "/_blob/ce21b696f11555b487e603c24f11915c", "p2": "/_blob/12a8fd76e47d03817325d185f7d820a0", "p3": "/_blob/46a630c46f17220b3ec6c49691a38604", "p4": "/_blob/b3789c131fa74d25a0ce4efd9d35e92d", "p5": "/_blob/4158b23bd58ef3bebfc348a6991cfa85", "p6": "/_blob/bb341dfc8ddd957ce7d3a4817fc9f3dd", "p7": "/_blob/866657ec184f60c79e69048f879b8fba", "p8": "/_blob/61e88ea2e9167237579d2f42a1f76780"};
+    const PETS = {
+      mochi: { name: 'Mochi', speciesLower: 'kucing', sp: 'cat', species: 'Kucing', breed: 'Persia', weight: '4,2 kg', allergies: 'Ayam', elig: 'Layak', eligTone: 'success' },
+      bruno: { name: 'Bruno', speciesLower: 'anjing', sp: 'dog', species: 'Anjing', breed: 'Golden Retriever', weight: '28 kg', allergies: '', elig: 'Vaksin kedaluwarsa', eligTone: 'danger' }
+    };
+    const pet = Object.assign({}, PETS[s.petId], { vax: s.vax[s.petId] });
+    const CATS = {
+      grooming: { label: 'Grooming', partners: [['Pawfect Grooming Kemang', '1,2 km, rating 4,8 dari 312 ulasan'], ['Kucingku Grooming Cipete', '2,4 km, rating 4,7 dari 198 ulasan']], pk: [['Paket dasar', 'Mandi dan potong kuku', 120000], ['Paket lengkap', 'Ditambah bersih telinga dan sisir', 185000]] },
+      daycare: { label: 'Daycare dan hotel', partners: [['Pawfect Pet Hotel', '1,2 km, rating 4,8 dari 140 ulasan'], ['Happy Tails Daycare', '3,0 km, rating 4,6 dari 88 ulasan']], pk: [['Daycare', 'Pukul 08.00 sampai 18.00', 120000], ['Hotel per malam', 'Kamar ber-AC dengan CCTV', 250000]] },
+      vet: { label: 'Vet', partners: [['Klinik Satwa Sehat', '3,1 km, rating 4,9 dari 421 ulasan'], ['Vet 24 Jam Kemang', '1,8 km, rating 4,7 dari 260 ulasan']], pk: [['Konsultasi', 'Pemeriksaan umum', 175000], ['Vaksinasi', 'Termasuk konsultasi', 250000]] }
+    };
+    const cat = CATS[s.cat];
+    const pk = cat.pk[s.pkg];
+    const total = pk[2] + (s.pickup ? 25000 : 0);
+    const DOW = [['Sen', 14], ['Sel', 15], ['Rab', 16], ['Kam', 17], ['Jum', 18]];
+    const d = DOW[s.date];
+    const partnerName = cat.partners[s.partner][0];
+    const summary = pk[0] + ', ' + d[0] + ' ' + d[1] + ' Des pukul ' + s.slot;
+    const PRODUCTS = [{"id": "p1", "brand": "Meowra", "name": "Meowra Persian Adult", "partner": "Pawfect Kemang", "meta": "1,2 km, kurir instan ±1 jam", "cat": "food", "sp": "cat", "pickup": true, "variants": [["400 g", 79000], ["2 kg", 289000], ["4 kg", 539000]], "dv": 1, "stock": 12, "desc": "Makanan kering untuk kucing Persia dewasa. Kibble berbentuk almond dibuat supaya mudah diambil kucing berwajah pesek, dengan serat untuk membantu mengurangi hairball dan omega-3 untuk bulu panjang.", "specs": [["Cocok untuk", "Kucing Persia & ras pesek, 1–10 tahun"], ["Kandungan utama", "Ayam, beras, minyak ikan, serat psyllium"], ["Protein", "30%"], ["Takaran", "50–70 g/hari untuk berat 4 kg, bagi 2–3 kali"], ["Penyimpanan", "Tutup rapat, simpan di tempat kering"]]}, {"id": "p2", "brand": "FurGlow", "name": "FurGlow Omega-3 Vitamin Bulu", "partner": "Pawfect Kemang", "meta": "1,2 km, kurir instan ±1 jam", "cat": "vit", "sp": "cat", "pickup": true, "variants": [["30 tab", 55000], ["60 tab", 95000]], "dv": 1, "stock": 20, "desc": "Tablet kunyah rasa tuna untuk membantu menjaga bulu tetap lembut dan mengurangi rontok. Bisa diberikan langsung atau dihancurkan di atas makanan.", "specs": [["Cocok untuk", "Kucing usia 6 bulan ke atas"], ["Kandungan utama", "Minyak ikan (EPA & DHA), biotin, zinc, vitamin E"], ["Takaran", "1 tablet/hari per 4 kg berat badan"], ["Catatan", "Konsultasikan ke dokter hewan bila kucing sedang dalam pengobatan"]]}, {"id": "p3", "brand": "ClumpyCat", "name": "ClumpyCat Pasir Gumpal Lavender", "partner": "Kucingku Petshop", "meta": "2,4 km, kurir instan ±1,5 jam", "cat": "litter", "sp": "cat", "pickup": false, "variants": [["5 L", 38000], ["10 L", 65000]], "dv": 1, "stock": 34, "desc": "Pasir bentonit yang menggumpal cepat sehingga mudah diserok. Aroma lavender ringan dan butiran rendah debu, nyaman untuk kucing dan ruangan.", "specs": [["Cocok untuk", "Semua kucing"], ["Bahan", "Bentonit alami, pewangi lavender"], ["Daya tahan", "10 L ±3–4 minggu untuk 1 kucing"], ["Cara pakai", "Isi bak 5–7 cm, serok gumpalan setiap hari"]]}, {"id": "p4", "brand": "FleaGone", "name": "FleaGone Tetes Anti Kutu Kucing", "partner": "Klinik Satwa Sehat", "meta": "3,1 km, ambil di klinik", "cat": "med", "sp": "cat", "pickup": false, "variants": [["1 pipet", 45000], ["3 pipet", 120000]], "dv": 1, "stock": 8, "desc": "Obat tetes kulit (spot-on) untuk membantu mengendalikan kutu dan caplak. Satu pipet untuk perlindungan sekitar satu bulan.", "specs": [["Cocok untuk", "Kucing di atas 8 minggu, 1–8 kg"], ["Cara pakai", "Teteskan di kulit tengkuk, jangan dimandikan 48 jam"], ["Frekuensi", "1 pipet setiap 4 minggu"], ["Peringatan", "Jangan dipakai untuk anjing. Hubungi dokter hewan bila muncul iritasi"]]}, {"id": "p5", "brand": "Barkley", "name": "Barkley Puppy Large Breed", "partner": "Doggo Mart Cipete", "meta": "2,8 km, kurir instan ±1,5 jam", "cat": "food", "sp": "dog", "pickup": false, "variants": [["1 kg", 149000], ["3 kg", 410000]], "dv": 1, "stock": 6, "desc": "Makanan kering untuk anak anjing ras besar sampai usia 15 bulan. Kalsium dan fosfor seimbang untuk pertumbuhan tulang yang bertahap, dengan DHA untuk perkembangan otak.", "specs": [["Cocok untuk", "Anak anjing ras besar (dewasa >25 kg), 2–15 bulan"], ["Kandungan utama", "Ayam, beras merah, minyak ikan, glukosamin"], ["Protein", "28%"], ["Takaran", "Lihat tabel di kemasan sesuai usia & berat"]]}, {"id": "p6", "brand": "ChewBright", "name": "ChewBright Snack Dental Anjing", "partner": "Doggo Mart Cipete", "meta": "2,8 km, kurir instan ±1,5 jam", "cat": "food", "sp": "dog", "pickup": false, "variants": [["7 pcs", 48000], ["14 pcs", 89000]], "dv": 0, "stock": 40, "desc": "Camilan kunyah bertekstur untuk membantu membersihkan plak dan menyegarkan napas. Satu stik sehari sebagai pelengkap sikat gigi.", "specs": [["Cocok untuk", "Anjing 10–25 kg, usia 6 bulan ke atas"], ["Kandungan utama", "Tepung beras, gliserin, daun mint, parsley"], ["Pemberian", "1 stik/hari, sediakan air minum"], ["Catatan", "Awasi anjing saat mengunyah"]]}, {"id": "p7", "brand": "Sudsy", "name": "Sudsy Shampoo Anti Kutu Anjing", "partner": "Doggo Mart Cipete", "meta": "2,8 km, kurir instan ±1,5 jam", "cat": "med", "sp": "dog", "pickup": false, "variants": [["250 ml", 79000], ["500 ml", 139000]], "dv": 0, "stock": 15, "desc": "Shampoo dengan ekstrak neem dan oatmeal untuk membantu mengusir kutu sambil menjaga kulit tetap lembap. Wangi segar, mudah dibilas.", "specs": [["Cocok untuk", "Anjing usia 3 bulan ke atas"], ["Kandungan utama", "Ekstrak neem, oatmeal, aloe vera"], ["Cara pakai", "Busakan, diamkan 5 menit, bilas bersih"], ["Frekuensi", "1–2 kali seminggu"]]}, {"id": "p8", "brand": "JointPup", "name": "JointPup Multivitamin Sendi", "partner": "Klinik Satwa Sehat", "meta": "3,1 km, ambil di klinik", "cat": "vit", "sp": "dog", "pickup": false, "variants": [["30 tab", 135000], ["60 tab", 249000]], "dv": 0, "stock": 11, "desc": "Tablet kunyah rasa ayam dengan glukosamin dan kondroitin untuk membantu menjaga kesehatan sendi, cocok untuk anjing ras besar atau senior.", "specs": [["Cocok untuk", "Anjing dewasa & senior, terutama ras besar"], ["Kandungan utama", "Glukosamin, kondroitin, MSM, omega-3"], ["Takaran", "1 tablet/hari per 20 kg berat badan"], ["Catatan", "Hasil biasanya terlihat setelah 4–6 minggu"]]}];
+    const priceOf = (key) => { const k = key.split(':'); return PRODUCTS.find((p) => p.id === k[0]).variants[+k[1]][1]; };
+    const sp = PETS[s.petId].sp;
+    const addKey = (p, vi, n) => { const key = p.id + ':' + vi; const c = Object.assign({}, this.state.cart); c[key] = (c[key] || 0) + n; this.setState({ cart: c }); this.say(p.brand + ' ' + p.variants[vi][0] + ' masuk keranjang'); };
+    const add = (p) => () => addKey(p, p.dv, 1);
+    const openP = (id) => () => { const p = PRODUCTS.find((x) => x.id === id); this.setState({ detail: id, vSel: p.dv, qty: 1, galIdx: 0, dragX: 0 }); };
+    const withAdd = (p) => ({ id: p.id, name: p.name + ' ' + p.variants[p.dv][0], partner: p.partner, price: p.variants[p.dv][1], image: IMG[p.id], pickup: p.pickup, add: add(p), open: openP(p.id) });
+    const q = s.query.trim().toLowerCase();
+    const shown = PRODUCTS.filter((p) => p.sp === sp && (s.shopCat === 'all' || p.cat === s.shopCat) && (!q || p.name.toLowerCase().indexOf(q) >= 0)).map(withAdd);
+    const ids = Object.keys(s.cart).filter((k) => s.cart[k] > 0);
+    const cartCount = ids.reduce((a, k) => a + s.cart[k], 0);
+    const cartSum = ids.reduce((a, k) => a + s.cart[k] * priceOf(k), 0);
+    const setQty = (k, n) => { const c = Object.assign({}, this.state.cart); c[k] = Math.max(0, n); this.setState({ cart: c }); };
+    const RESTOCK = { mochi: ['p1', 'Pakan Mochi tinggal 3 hari', 'Sisa sekitar 300 g dari 2 kg Meowra. Terakhir beli 25 Nov di Pawfect Kemang.', 15], bruno: ['p5', 'Pakan Bruno tinggal 5 hari', 'Sisa sekitar 650 g dari 3 kg Barkley. Terakhir beli 20 Nov di Doggo Mart Cipete.', 22] }[s.petId];
+    const rp0 = PRODUCTS.find((p) => p.id === RESTOCK[0]);
+    const goCat = (c) => () => this.goTab('marketplace', { shopCat: c, query: '' });
+    const goSvc = (c, pkIdx) => () => this.goTab('services', { cat: c, partner: 0, pkg: pkIdx });
+    const dprod = s.detail ? PRODUCTS.find((p) => p.id === s.detail) : null;
+    const dpv = dprod ? {
+      brand: dprod.brand, name: dprod.name, partner: dprod.partner, partnerInitial: dprod.partner[0], meta: dprod.meta, desc: dprod.desc, pickup: dprod.pickup,
+      priceLabel: rp(dprod.variants[s.vSel][1] * s.qty),
+      stockTone: dprod.stock < 10 ? 'warning' : 'success', stockLabel: dprod.stock < 10 ? 'Sisa ' + dprod.stock : 'Stok ' + dprod.stock,
+      variants: dprod.variants.map((v, i) => ({ label: v[0], priceLabel: rp(v[1]), on: s.vSel === i, pick: () => this.setState({ vSel: i }) })),
+      specs: dprod.specs.map((x, i) => ({ k: x[0], v: x[1], line: i === dprod.specs.length - 1 ? '0' : '1px solid var(--border)' }))
+    } : {};
+    const dots = (n, idx) => Array.from({ length: n }, (_, i) => ({ w: i === idx ? '18px' : '6px', bg: i === idx ? BR : BD }));
+    const PROMOS = [
+      { title: 'Ambil saat grooming, tanpa ongkir', sub: 'Belanja dari pet shop tempat Mochi dirawat', bg: SOFT, id: 'p1' },
+      { title: 'Stok pasir aman sebulan', sub: 'ClumpyCat 10 L mulai Rp 65.000', bg: 'var(--pastel-sky)', id: 'p3' },
+      { title: 'Bulu rontok musim hujan?', sub: 'FurGlow Omega-3 untuk bulu kucing', bg: 'var(--pastel-butter)', id: 'p2' }
+    ];
+    const STEPS = ['Check-in', 'Sedang dirawat', 'Siap dijemput'];
+    const qrBits = '101101011010110011010101001101101011'.split('').map((b) => b === '1' ? INK : W);
+    const TAB_TITLES = { home: 'Beranda', marketplace: 'Belanja', services: 'Layanan', passport: 'Passport' };
+    const ICON = {
+      groom: 'M6 3a3 3 0 1 0 0 6a3 3 0 1 0 0-6 M6 15a3 3 0 1 0 0 6a3 3 0 1 0 0-6 M20 4L8.1 15.9 M14.5 14.5L20 20 M8.1 8.1L12 12',
+      hotel: 'M3 19V7 M3 14h18v5 M21 14v-2a3 3 0 0 0-3-3h-7v5',
+      vet: 'M20.8 5.6a5 5 0 0 0-7.8 0L12 6.7l-1-1.1a5 5 0 0 0-7.8 6.2L12 21l8.8-9.2a5 5 0 0 0 0-6.2z'
+    };
+    return {
+      yes: true, tab: s.tab, mainRef: this.mainRef, rootRef: this.rootRef, promoRef: this.promoRef,
+      setTab: (t) => this.goTab(t),
+      onScroll: (e) => { const y = e.currentTarget.scrollTop > 56; if (y !== this.state.scrolled) this.setState({ scrolled: y }); },
+      navOpacity: s.scrolled ? 1 : 0, navHidden: !s.scrolled, tabTitle: TAB_TITLES[s.tab],
+      isHome: s.tab === 'home', isServices: s.tab === 'services', isShop: s.tab === 'marketplace', isPassport: s.tab === 'passport',
+      isMochi: s.petId === 'mochi', isBruno: s.petId === 'bruno',
+      badges: cartCount ? { marketplace: cartCount } : {},
+      pets: ['mochi', 'bruno'].map((id) => ({ name: PETS[id].name, sp: PETS[id].species, on: s.petId === id, bg: s.petId === id ? W : 'transparent', fg: s.petId === id ? INK : W, pick: () => this.setState({ petId: id }) })),
+      pet: pet,
+      restock: { headline: RESTOCK[1], sub: RESTOCK[2], pct: RESTOCK[3], width: RESTOCK[3] + '%', variant: rp0.variants[rp0.dv][0], priceLabel: rp(rp0.variants[rp0.dv][1]), add: add(rp0) },
+      promos: PROMOS.map((p) => ({ title: p.title, sub: p.sub, bg: p.bg, img: IMG[p.id], open: openP(p.id) })),
+      promoDots: dots(PROMOS.length, s.promoIdx),
+      onPromoScroll: (e) => { const i = Math.round(e.currentTarget.scrollLeft / 328); if (i !== this.state.promoIdx) this.setState({ promoIdx: i }); },
+      catTiles: [
+        { label: 'Makanan', bg: SOFT, icon: 'M4 11h16a8 8 0 0 1-16 0z M8 7c0-2 2-2 2-4 M12 7c0-2 2-2 2-4', go: goCat('food') },
+        { label: 'Pasir', bg: 'var(--pastel-sky)', icon: 'M4 18h16 M6 18l2-8h8l2 8 M9 6h6', go: goCat('litter') },
+        { label: 'Vitamin', bg: 'var(--pastel-butter)', icon: 'M8.5 15.5l7-7a3.5 3.5 0 0 0-5-5l-7 7a3.5 3.5 0 0 0 5 5z M7 7l5 5', go: goCat('vit') },
+        { label: 'Obat', bg: 'var(--pastel-mint)', icon: 'M12 5v14 M5 12h14', go: goCat('med') }
+      ],
+      careTiles: [
+        { label: 'Grooming', icon: ICON.groom, go: goSvc('grooming', 1) },
+        { label: 'Hotel', icon: ICON.hotel, go: goSvc('daycare', 0) },
+        { label: 'Vet', icon: ICON.vet, go: goSvc('vet', 0) }
+      ],
+      bestsellers: PRODUCTS.filter((p) => p.sp === sp).map(withAdd),
+      goShop: () => this.goTab('marketplace', { shopCat: 'all' }),
+      goShopSearch: () => this.goTab('marketplace', { shopCat: 'all', query: '' }),
+      cartCount: cartCount,
+      openCartAny: () => { if (cartCount) this.setState({ sheet: 'cart', sheetDrag: 0 }); else this.say('Keranjang masih kosong'); },
+      liveTone: ['neutral', 'progress', 'success'][s.stage], liveLabel: STEPS[s.stage],
+      steps: STEPS.map((l, i) => ({ bg: i <= s.stage ? (s.stage === 2 ? 'var(--success)' : BR) : BD })),
+      newBooking: !!s.newBooking, nb: s.newBooking || {},
+      categories: Object.keys(CATS).map((k) => ({ label: CATS[k].label, selected: s.cat === k, pick: () => this.setState({ cat: k, partner: 0, pkg: 0 }) })),
+      partners: cat.partners.map((p, i) => ({ name: p[0], meta: p[1], initial: p[0][0], on: s.partner === i, border: s.partner === i ? BR : BD, bg: s.partner === i ? SOFT : W, tint: i === 0 ? SOFT : 'var(--accent)', pick: () => this.setState({ partner: i }) })),
+      packages: cat.pk.map((p, i) => ({ name: p[0], desc: p[1], priceLabel: rp(p[2]), on: s.pkg === i, border: s.pkg === i ? BR : BD, bg: s.pkg === i ? SOFT : W, pick: () => this.setState({ pkg: i }) })),
+      dates: DOW.map((x, i) => ({ dow: x[0], day: x[1], on: s.date === i, bg: s.date === i ? BR : W, fg: s.date === i ? W : INK, border: s.date === i ? BR : BD, pick: () => this.setState({ date: i }) })),
+      slots: [
+        { time: '09.00', available: true }, { time: '10.00', available: s.date !== 1 },
+        { time: '11.00', available: true }, { time: '12.00', available: s.date === 3 },
+        { time: '13.00', available: true }, { time: '14.00', available: true },
+        { time: '15.00', available: s.date !== 0 }, { time: '16.00', available: false }
+      ],
+      slot: s.slot, pickSlot: (t) => this.setState({ slot: t }),
+      pickup: s.pickup, togglePickup: () => this.setState({ pickup: !s.pickup }),
+      pickupTrack: s.pickup ? BR : BD, pickupKnob: s.pickup ? '22px' : '2px',
+      summary: summary, partnerName: partnerName, totalLabel: rp(total),
+      showSummary: s.tab === 'services' && !s.detail,
+      sheetOpen: !!s.sheet, isPay: s.sheet === 'pay', isTicket: s.sheet === 'ticket', isCart: s.sheet === 'cart', isVax: s.sheet === 'vax',
+      sheetY: s.sheetDrag + 'px', sheetTransition: s.sheetDragging ? 'none' : 'transform .22s ease-out',
+      sheetDown: (e) => { e.currentTarget.setPointerCapture(e.pointerId); this.sy = e.clientY; this.setState({ sheetDragging: true }); },
+      sheetMove: (e) => { if (this.sy == null) return; this.setState({ sheetDrag: Math.max(0, e.clientY - this.sy) }); },
+      sheetUp: () => { if (this.sy == null) return; this.sy = null; if (this.state.sheetDrag > 110) this.setState({ sheet: null, sheetDrag: 0, sheetDragging: false }); else this.setState({ sheetDrag: 0, sheetDragging: false }); },
+      openPay: () => this.setState({ sheet: 'pay', sheetDrag: 0 }),
+      closeSheet: () => this.setState({ sheet: null, sheetDrag: 0 }),
+      qr: qrBits,
+      confirmPay: () => this.setState({ sheet: 'ticket', newBooking: { partner: partnerName, service: cat.label + ', ' + pk[0].toLowerCase(), pet: PETS[s.petId].name, date: d[1] + ' Des 2026', time: s.slot, price: total } }),
+      finish: () => { this.setState({ sheet: null }); this.goTab('home'); },
+      query: s.query, onSearch: (e) => this.setState({ query: e.target.value }),
+      shopCats: [['all', 'Semua'], ['food', 'Makanan'], ['litter', 'Pasir'], ['vit', 'Vitamin'], ['med', 'Obat']].map((c) => ({ label: c[1], selected: s.shopCat === c[0], pick: () => this.setState({ shopCat: c[0] }) })),
+      shown: shown, noResult: shown.length === 0,
+      showCartBar: (s.tab === 'marketplace' || s.tab === 'home') && cartCount > 0 && !s.detail,
+      cartTotal: rp(cartSum),
+      openCart: () => this.setState({ sheet: 'cart', sheetDrag: 0 }),
+      cartItems: ids.map((k) => { const p = PRODUCTS.find((x) => x.id === k.split(':')[0]); const vi = +k.split(':')[1]; return { name: p.name + ' ' + p.variants[vi][0], image: IMG[p.id], qty: s.cart[k], priceLabel: rp(priceOf(k) * s.cart[k]), inc: () => setQty(k, s.cart[k] + 1), dec: () => setQty(k, s.cart[k] - 1), remove: () => { setQty(k, 0); this.say(p.brand + ' dihapus dari keranjang'); } }; }),
+      checkout: () => { this.setState({ sheet: null, cart: {} }); this.say('Pesanan dibuat, kurir menuju pet shop'); },
+      toast: s.toast,
+      isDetail: !!s.detail,
+      gal: PRODUCTS.reduce((o, p) => { o[p.id] = s.detail === p.id; return o; }, {}),
+      galDots: dots(3, s.galIdx),
+      onGalScroll: (e) => { const i = Math.round(e.currentTarget.scrollLeft / 390); if (i !== this.state.galIdx) this.setState({ galIdx: i }); },
+      dp: dpv, qty: s.qty,
+      qtyInc: () => this.setState({ qty: s.qty + 1 }),
+      qtyDec: () => this.setState({ qty: Math.max(1, s.qty - 1) }),
+      closeDetail: () => this.setState({ detail: null, dragX: 0 }),
+      dragX: s.dragX + 'px', dragTransition: s.dragging ? 'none' : 'transform .25s ease-out',
+      backdropAlpha: s.detail ? String(Math.max(0, 0.3 - s.dragX / 1300)) : '0',
+      edgeDown: (e) => { e.currentTarget.setPointerCapture(e.pointerId); this.ex = e.clientX; this.setState({ dragging: true }); },
+      edgeMove: (e) => { if (this.ex == null) return; this.setState({ dragX: Math.max(0, e.clientX - this.ex) }); },
+      edgeUp: () => { if (this.ex == null) return; this.ex = null; if (this.state.dragX > 110) this.setState({ detail: null, dragX: 0, dragging: false }); else this.setState({ dragX: 0, dragging: false }); },
+      addDetail: () => { if (dprod) addKey(dprod, s.vSel, s.qty); },
+      buyNow: () => { if (dprod) { addKey(dprod, s.vSel, s.qty); this.setState({ sheet: 'cart', sheetDrag: 0 }); } },
+      similar: dprod ? PRODUCTS.filter((p) => p.sp === dprod.sp && p.id !== dprod.id).map(withAdd) : [],
+      openVax: () => this.setState({ sheet: 'vax', sheetDrag: 0, vaxName: '', vaxDate: '' }),
+      vaxName: s.vaxName, vaxDate: s.vaxDate,
+      onVaxName: (e) => this.setState({ vaxName: e.target.value }),
+      onVaxDate: (e) => this.setState({ vaxDate: e.target.value }),
+      saveVax: () => {
+        if (!s.vaxName.trim()) { this.say('Isi nama vaksin dulu'); return; }
+        const v = Object.assign({}, s.vax); v[s.petId] = v[s.petId].concat([{ name: s.vaxName.trim(), until: s.vaxDate.trim() || 'Belum diisi', status: 'valid' }]);
+        this.setState({ vax: v, sheet: null }); this.say('Tersimpan di Passport ' + PETS[s.petId].name);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

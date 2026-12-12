@@ -1,0 +1,19 @@
+<!-- @dsCard group="Status" height=64 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>StatusBadge preview</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="root" class="pc-demo"></div>
+<script>
+  var P = window.PetCommerce, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h(P.StatusBadge, { tone: 'success' }, 'Vaksin aktif'),
+    h(P.StatusBadge, { tone: 'warning' }, 'Jatuh tempo 7 hari'),
+    h(P.StatusBadge, { tone: 'danger' }, 'Kedaluwarsa'),
+    h(P.StatusBadge, { tone: 'progress' }, 'Sedang dirawat'),
+    h(P.StatusBadge, { tone: 'neutral' }, 'Selesai')));
+</script>
+</body>
+</html>
