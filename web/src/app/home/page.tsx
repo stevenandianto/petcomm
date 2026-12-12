@@ -39,6 +39,7 @@ export default function HomePage() {
   const [activePetId, setActivePetId] = useState<string | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   // Default to the first pet once the session arrives. FR-1.3: this is the value the
   // whole page personalises on — previously it was the literal string "cat".
@@ -60,10 +61,14 @@ export default function HomePage() {
     api
       .listProducts(params)
       .then(({ products }) => {
-        if (!cancelled) setProducts(products.map(enrichProduct));
+        if (!cancelled) {
+          setProducts(products.map(enrichProduct));
+          setLoadFailed(false);
+        }
       })
       .catch(() => {
-        if (!cancelled) setProducts([]);
+        // Was shown as "catalog is empty", which hid a backend outage.
+        if (!cancelled) setLoadFailed(true);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -266,6 +271,10 @@ export default function HomePage() {
                 <div key={i} className="h-64 animate-pulse rounded-md bg-cream" />
               ))}
             </div>
+          ) : loadFailed ? (
+            <p className="mt-5 rounded-sm bg-accent-coral/15 px-4 py-3 text-sm text-accent-coral">
+              Couldn&apos;t load products. Check your connection and refresh.
+            </p>
           ) : products.length > 0 ? (
             <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {products.map((p) => (
