@@ -158,7 +158,7 @@ struct CartScreen: View {
                 loading = false
                 return
             } catch {
-                error = "Couldn't refresh your cart."
+                self.error = "Couldn't refresh your cart."
                 loading = false
                 return
             }
@@ -437,7 +437,7 @@ struct CheckoutScreen: View {
         } catch let apiError as APIError {
             error = apiError.userMessage
         } catch {
-            error = "Couldn't load your delivery details."
+            self.error = "Couldn't load your delivery details."
         }
         loading = false
     }
@@ -497,7 +497,7 @@ struct CheckoutScreen: View {
                 error = apiError.userMessage
             }
         } catch {
-            error = "Couldn't place that order."
+            self.error = "Couldn't place that order."
         }
     }
 }
@@ -701,7 +701,7 @@ struct PaymentScreen: View {
         } catch let apiError as APIError {
             error = apiError.userMessage
         } catch {
-            error = "Couldn't start that payment."
+            self.error = "Couldn't start that payment."
         }
     }
 
@@ -809,7 +809,7 @@ struct OrderConfirmedScreen: View {
         } catch let apiError as APIError {
             error = apiError.userMessage
         } catch {
-            error = "Couldn't load that order."
+            self.error = "Couldn't load that order."
         }
     }
 }

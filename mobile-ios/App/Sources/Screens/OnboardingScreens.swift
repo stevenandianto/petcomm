@@ -153,7 +153,7 @@ struct PetProfileScreen: View {
                     TextField("Age in years (optional)", text: $age)
                         .textFieldStyle(.roundedBorder)
                         .keyboardType(.numberPad)
-                        .onChange(of: age) { _, newValue in
+                        .onChange(of: age) { newValue in
                             // The server rejects anything outside 0–40; two digits keeps
                             // the client inside that without inventing a different rule.
                             age = String(newValue.filter(\.isNumber).prefix(2))
@@ -176,7 +176,7 @@ struct PetProfileScreen: View {
         }
         .navigationTitle(existing == nil ? "Add your pet" : "Edit \(existing!.name)")
         .navigationBarTitleDisplayMode(.inline)
-        .onChange(of: pickedItem) { _, item in
+        .onChange(of: pickedItem) { item in
             Task { await load(item) }
         }
     }
@@ -215,7 +215,7 @@ struct PetProfileScreen: View {
         } catch let apiError as APIError {
             error = apiError.userMessage
         } catch {
-            error = "Couldn't upload that photo."
+            self.error = "Couldn't upload that photo."
         }
     }
 
@@ -252,7 +252,7 @@ struct PetProfileScreen: View {
                 } catch {
                     // The pet is saved; only the photo failed. Saying so beats discarding
                     // a successful save.
-                    error = "\(pet.name) was saved, but the photo didn't upload."
+                    self.error = "\(pet.name) was saved, but the photo didn't upload."
                     await store.refresh()
                     return
                 }
@@ -265,7 +265,7 @@ struct PetProfileScreen: View {
         } catch let apiError as APIError {
             error = apiError.userMessage
         } catch {
-            error = "Couldn't save that pet."
+            self.error = "Couldn't save that pet."
         }
     }
 
@@ -277,7 +277,7 @@ struct PetProfileScreen: View {
         } catch let apiError as APIError {
             error = apiError.userMessage
         } catch {
-            error = "Couldn't remove that pet."
+            self.error = "Couldn't remove that pet."
         }
     }
 }

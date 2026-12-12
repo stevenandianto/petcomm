@@ -192,7 +192,7 @@ struct HomeScreen: View {
         } catch let apiError as APIError {
             error = apiError.userMessage
         } catch {
-            error = "Couldn't load the catalog."
+            self.error = "Couldn't load the catalog."
         }
     }
 }
@@ -336,7 +336,7 @@ struct BrowseScreen: View {
         } catch let apiError as APIError {
             error = apiError.userMessage
         } catch {
-            error = "Couldn't load the catalog."
+            self.error = "Couldn't load the catalog."
         }
     }
 }
@@ -502,7 +502,7 @@ struct ProductDetailScreen: View {
         } catch let apiError as APIError {
             error = apiError.userMessage
         } catch {
-            error = "Couldn't load that product."
+            self.error = "Couldn't load that product."
         }
     }
 }

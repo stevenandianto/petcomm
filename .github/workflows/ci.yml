@@ -99,7 +99,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: npm
           cache-dependency-path: web/package-lock.json
 
@@ -133,7 +133,8 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - uses: android-actions/setup-android@v3
+      # The runner image already ships the Android SDK with ANDROID_HOME set;
+      # android-actions/setup-android@v3 fails on it (sdkmanager has no 'tools' package).
 
       # Gradle is invoked directly rather than through ./gradlew: gradle-wrapper.jar is a
       # binary and is not committed here, so there is no wrapper to run. Running
@@ -168,7 +169,8 @@ jobs:
     # its build and tests run on a cheap Linux runner. That is the point of the split:
     # the layer where the client's real bugs lived — URL building, decoding, token
     # handling, cart arithmetic — is verifiable without a simulator.
-    runs-on: ubuntu-latest
+    # Pinned: swift-actions/setup-swift@v2 does not support ubuntu-latest (26.04) yet.
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: mobile-ios
@@ -186,7 +188,8 @@ jobs:
 
   ios-app:
     name: iOS app
-    runs-on: macos-14
+    # macos-14 runners are retired; jobs on that label were cancelled before starting.
+    runs-on: macos-15
     defaults:
       run:
         working-directory: mobile-ios
