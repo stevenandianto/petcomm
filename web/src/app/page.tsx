@@ -151,12 +151,8 @@ export default function LandingPage() {
               <span className="grid h-7 w-7 place-items-center rounded-full bg-accent-mint text-mint-700"><Truck size={16} aria-hidden /></span>
               <div className="text-xs">
                 <p className="font-bold">Arrives tomorrow</p>
-                <p className="text-ink-400">Free over Rp250k · JNE YES</p>
+                <p className="text-ink-400">JNE, SiCepat &amp; GoSend</p>
               </div>
-            </div>
-            {/* discount pill */}
-            <div className="absolute right-10 top-1/2 rounded-full bg-accent-coral px-3 py-1.5 text-xs font-bold text-white">
-              10% off first order
             </div>
             {/* pets silhouette row */}
             <div className="absolute bottom-0 left-0 flex w-full justify-around pb-4 text-white opacity-90">
@@ -223,12 +219,12 @@ export default function LandingPage() {
       <section className="my-6 grid items-center gap-6 rounded-lg bg-ink p-8 text-white md:grid-cols-2 md:p-12">
         <div>
           <h2 className="font-display text-3xl font-extrabold leading-tight">
-            10% off your first order.
+            Build your pet&apos;s shelf.
             <br />
             Sign up takes 90 seconds.
           </h2>
           <p className="mt-3 text-sm text-white/60">
-            We&apos;ll email a one-time code — no password needed to start.
+            One free account, as many pets as you like.
           </p>
         </div>
         <div className="flex flex-col gap-3">

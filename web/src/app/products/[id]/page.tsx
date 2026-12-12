@@ -4,7 +4,7 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ProductVisual } from "@/components/ProductVisual";
 import { AddToCart } from "@/components/AddToCart";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { enrichProduct, isLowStock } from "@/lib/product-helpers";
 import { formatIDR, type Product } from "@/lib/types";
 
@@ -49,10 +49,9 @@ export default async function ProductDetail({ params }: { params: { id: string }
   try {
     const data = await api.getProduct(params.id);
     product = enrichProduct(data.product);
-  } catch {
-    // Note: this turns any failure — network, 500, malformed JSON — into a 404, not
-    // only a genuinely missing product.
-    notFound();
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) notFound();
+    throw err; // network or server failure: Next's error page, not a false "not found"
   }
 
   return (

@@ -12,7 +12,7 @@ import { ApiError } from "@/lib/api";
 const CITIES = ["Jakarta", "Bandung", "Surabaya", "Bali", "Yogyakarta", "Other"];
 const PERKS = [
   "Vet-curated catalog — no junk",
-  "Free shipping over Rp 250.000",
+  "JNE, SiCepat & GoSend delivery",
   "One profile per pet, as many as you like",
   "Re-tunes as your pet grows",
 ];
@@ -99,7 +99,6 @@ export default function SignUpPage() {
               <PetIcon type="bird" size={40} />
             </div>
           </div>
-          <span className="chip mt-6">10% off your first order</span>
           <h2 className="mt-4 font-display text-3xl font-extrabold leading-tight">
             Build your pet&apos;s shelf in 90 seconds.
           </h2>
