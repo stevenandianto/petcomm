@@ -26,7 +26,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     return (
       <div className="min-h-screen bg-cream">
         <div className="mx-auto max-w-6xl px-4 py-10">
-          <div className="h-32 animate-pulse rounded-3xl bg-white" />
+          <div className="h-32 animate-pulse rounded-lg bg-white" />
         </div>
       </div>
     );
@@ -103,7 +103,7 @@ function AdminMessage({
 }) {
   return (
     <div className="grid min-h-screen place-items-center bg-cream px-4">
-      <div className="max-w-md rounded-3xl bg-white p-10 text-center shadow-card">
+      <div className="max-w-md rounded-lg bg-white p-10 text-center shadow-card">
         <h1 className="font-display text-2xl font-extrabold">{title}</h1>
         <p className="mt-3 text-ink-500">{body}</p>
         <Link href={action.href} className="btn-primary mt-6 inline-flex">

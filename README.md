@@ -69,9 +69,8 @@ cp .env.example .env.local    # points at http://localhost:8080/api/v1
 npm install
 npm run dev                   # http://localhost:3000
 ```
-The web app ships with mock catalog data, so it runs and renders every screen
-**without** the backend. Swap `src/lib/mock-data.ts` usage for `src/lib/api.ts`
-calls once the API is up.
+The web app reads the catalog from the backend through `src/lib/api.ts`, so start
+the backend first (see above) or pages show their empty and error states.
 
 ### Mobile
 See `mobile-android/README.md` and `mobile-ios/README.md`.

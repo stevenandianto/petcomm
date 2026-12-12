@@ -3,18 +3,19 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SiteHeader } from "@/components/SiteHeader";
+import { PetIcon } from "@/components/PetIcon";
 import { useAuth } from "@/components/AuthProvider";
 import { api, ApiError, assetUrl, type PetInput } from "@/lib/api";
 import type { Pet, PetType } from "@/lib/types";
 
-/** Species options mirror the backend enum; the icons follow design slide 31. */
-const SPECIES: { key: PetType; label: string; icon: string }[] = [
-  { key: "cat", label: "Cat", icon: "🐈" },
-  { key: "dog", label: "Dog", icon: "🐕" },
-  { key: "rabbit", label: "Rabbit", icon: "🐇" },
-  { key: "bird", label: "Bird", icon: "🦜" },
-  { key: "fish", label: "Fish", icon: "🐠" },
-  { key: "other", label: "Other", icon: "🐾" },
+/** Species options mirror the backend enum. */
+const SPECIES: { key: PetType; label: string }[] = [
+  { key: "cat", label: "Cat" },
+  { key: "dog", label: "Dog" },
+  { key: "rabbit", label: "Rabbit" },
+  { key: "bird", label: "Bird" },
+  { key: "fish", label: "Fish" },
+  { key: "other", label: "Other" },
 ];
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
@@ -161,13 +162,12 @@ export default function PetProfilePage() {
   }
 
   const previewSrc = photoPreview ?? assetUrl(existingPhoto);
-  const speciesIcon = SPECIES.find((s) => s.key === petType)?.icon ?? "🐾";
 
   return (
     <div className="min-h-screen">
       <SiteHeader />
       <main className="mx-auto max-w-3xl px-4 py-8">
-        <span className="chip">★ Step 2 of 3 · Meet your pet</span>
+        <span className="chip">Step 2 of 3 · Meet your pet</span>
         <h1 className="mt-4 font-display text-4xl font-extrabold">
           Tell us who they are.
         </h1>
@@ -177,7 +177,7 @@ export default function PetProfilePage() {
         </p>
 
         {loading && status === "authenticated" && (
-          <div className="mt-8 h-64 animate-pulse rounded-3xl bg-cream" />
+          <div className="mt-8 h-64 animate-pulse rounded-lg bg-cream" />
         )}
 
         {!loading && pets.length > 0 && (
@@ -189,7 +189,7 @@ export default function PetProfilePage() {
               {pets.map((pet) => (
                 <li
                   key={pet.id}
-                  className={`flex items-center gap-3 rounded-2xl bg-white p-3 pr-4 shadow-card ${
+                  className={`flex items-center gap-3 rounded-md bg-white p-3 pr-4 shadow-card ${
                     editingId === pet.id ? "ring-2 ring-brand" : ""
                   }`}
                 >
@@ -202,7 +202,7 @@ export default function PetProfilePage() {
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      SPECIES.find((s) => s.key === pet.petType)?.icon ?? "🐾"
+                      <PetIcon type={pet.petType} size={20} />
                     )}
                   </span>
                   <span className="text-sm">
@@ -241,7 +241,7 @@ export default function PetProfilePage() {
 
         <form
           onSubmit={handleSubmit}
-          className="mt-8 rounded-3xl bg-white p-7 shadow-card"
+          className="mt-8 rounded-lg bg-white p-7 shadow-card"
         >
           <h2 className="font-display text-2xl font-extrabold">
             {editingId ? `Edit ${name || "pet"}` : "Add a pet"}
@@ -254,7 +254,7 @@ export default function PetProfilePage() {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={previewSrc} alt="" className="h-full w-full object-cover" />
               ) : (
-                speciesIcon
+                <PetIcon type={petType} size={40} />
               )}
             </span>
             <div>
@@ -268,7 +268,7 @@ export default function PetProfilePage() {
               <button
                 type="button"
                 onClick={() => fileInput.current?.click()}
-                className="btn-ghost px-4 py-2 text-sm"
+                className="btn-ghost btn-sm"
               >
                 {previewSrc ? "Change photo" : "Add a photo"}
               </button>
@@ -313,13 +313,13 @@ export default function PetProfilePage() {
                   type="button"
                   onClick={() => setPetType(s.key)}
                   aria-pressed={petType === s.key}
-                  className={`flex flex-col items-center gap-1 rounded-2xl border-2 py-3 text-xs font-semibold transition ${
+                  className={`flex flex-col items-center gap-1 rounded-md border-2 py-3 text-xs font-semibold transition ${
                     petType === s.key
                       ? "border-brand bg-brand-soft text-brand"
                       : "border-transparent bg-cream text-ink-700 hover:bg-cream-200"
                   }`}
                 >
-                  <span className="text-2xl">{s.icon}</span>
+                  <PetIcon type={s.key} size={24} />
                   {s.label}
                 </button>
               ))}
@@ -361,7 +361,7 @@ export default function PetProfilePage() {
           {error && (
             <p
               role="alert"
-              className="mt-5 rounded-xl bg-accent-coral/15 px-4 py-3 text-sm font-medium text-accent-coral"
+              className="mt-5 rounded-sm bg-accent-coral/15 px-4 py-3 text-sm font-medium text-accent-coral"
             >
               {error}
             </p>

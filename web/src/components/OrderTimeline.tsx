@@ -1,3 +1,4 @@
+import { Check, X } from "lucide-react";
 import type { Order } from "@/lib/types";
 
 /**
@@ -100,7 +101,7 @@ function TimelineRow({
     ? "border-2 border-cream-200 bg-white"
     : tone === "cancelled"
       ? "bg-ink-400"
-      : "bg-emerald-600";
+      : "bg-success";
 
   return (
     <li className="relative flex gap-4">
@@ -108,14 +109,14 @@ function TimelineRow({
         <span
           aria-hidden
           className={`absolute left-[11px] top-6 h-full w-0.5 ${
-            done ? "bg-emerald-600/30" : "bg-cream-200"
+            done ? "bg-success/30" : "bg-cream-200"
           }`}
         />
       )}
       <span
         className={`relative z-10 mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs text-white ${dot}`}
       >
-        {done ? (tone === "cancelled" ? "✕" : "✓") : ""}
+        {done && (tone === "cancelled" ? <X size={14} aria-hidden /> : <Check size={14} aria-hidden />)}
       </span>
       <span className="min-w-0 flex-1">
         <span className={`block font-semibold ${done ? "" : "text-ink-400"}`}>

@@ -161,13 +161,13 @@ export default function AdminProductsPage() {
             {products.length} in the catalog
           </p>
         </div>
-        <button onClick={startCreate} className="btn-primary px-5 py-2.5 text-sm">
+        <button onClick={startCreate} className="btn-primary btn-sm">
           + Add product
         </button>
       </div>
 
       {error && (
-        <p className="mt-5 rounded-xl bg-accent-coral/15 px-4 py-3 text-sm text-accent-coral">
+        <p className="mt-5 rounded-sm bg-accent-coral/15 px-4 py-3 text-sm text-accent-coral">
           {error}
         </p>
       )}
@@ -175,7 +175,7 @@ export default function AdminProductsPage() {
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="mt-6 rounded-3xl bg-white p-6 shadow-card"
+          className="mt-6 rounded-lg bg-white p-6 shadow-card"
         >
           <h2 className="font-display text-xl font-extrabold">
             {editingId ? "Edit product" : "New product"}
@@ -216,7 +216,7 @@ export default function AdminProductsPage() {
               maxLength={2000}
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
-              className="field mt-1.5"
+              className="field mt-1.5 h-auto py-3"
             />
           </label>
 
@@ -315,7 +315,7 @@ export default function AdminProductsPage() {
           {formError && (
             <p
               role="alert"
-              className="mt-4 rounded-xl bg-accent-coral/15 px-4 py-3 text-sm font-medium text-accent-coral"
+              className="mt-4 rounded-sm bg-accent-coral/15 px-4 py-3 text-sm font-medium text-accent-coral"
             >
               {formError}
             </p>
@@ -335,11 +335,11 @@ export default function AdminProductsPage() {
       {loading ? (
         <div className="mt-6 space-y-2">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-16 animate-pulse rounded-xl bg-white" />
+            <div key={i} className="h-16 animate-pulse rounded-sm bg-white" />
           ))}
         </div>
       ) : (
-        <div className="mt-6 overflow-x-auto rounded-3xl bg-white shadow-card">
+        <div className="mt-6 overflow-x-auto rounded-lg bg-white shadow-card">
           <table className="w-full min-w-[46rem] text-sm">
             <thead className="border-b border-cream-200 text-left text-xs uppercase tracking-wide text-ink-400">
               <tr>
@@ -370,7 +370,7 @@ export default function AdminProductsPage() {
                       <button
                         onClick={() => void adjustStock(product, -1)}
                         disabled={product.stock === 0}
-                        className="grid h-7 w-7 place-items-center rounded-lg bg-cream font-bold disabled:opacity-30"
+                        className="grid h-7 w-7 place-items-center rounded-sm bg-cream font-bold disabled:opacity-30"
                         aria-label={`Decrease stock of ${product.name}`}
                       >
                         −
@@ -384,7 +384,7 @@ export default function AdminProductsPage() {
                       </span>
                       <button
                         onClick={() => void adjustStock(product, 1)}
-                        className="grid h-7 w-7 place-items-center rounded-lg bg-cream font-bold"
+                        className="grid h-7 w-7 place-items-center rounded-sm bg-cream font-bold"
                         aria-label={`Increase stock of ${product.name}`}
                       >
                         +

@@ -600,7 +600,7 @@ pertama.
 Kerjaan yang belum di-commit adalah **mock → API real** untuk tiga surface katalog, plus font swap.
 
 - [ ] Commit kerjaan yang ada — sekarang 10 file dirty tanpa commit
-- [ ] Hapus `web/src/lib/mock-data.ts` (107 baris, **nol referensi** sekarang)
+- [x] Hapus `web/src/lib/mock-data.ts` (107 baris, **nol referensi** sekarang)
 - [ ] Kedua server page **menelan error fetch**: [home/page.tsx:24-26](../web/src/app/home/page.tsx#L24-L26)
       render grid kosong di bawah heading "View all 124 →"; [[id]/page.tsx:30-32](../web/src/app/products/[id]/page.tsx#L30-L32)
       mengubah **error apa pun** (network, 500, JSON rusak) jadi 404
@@ -612,7 +612,7 @@ Kerjaan yang belum di-commit adalah **mock → API real** untuk tiga surface kat
       `{product.petCategory} S` — ada literal `S` nyangkut
 - [ ] Nav di [SiteHeader.tsx:26-36](../web/src/components/SiteHeader.tsx#L26-L36) — 6 label
       berbeda semua melink ke `/products` yang sama tanpa filter param
-- [ ] Update README root + `web/README.md` (masih menyarankan mock-data, masih menyebut font
+- [x] Update README root + `web/README.md` (masih menyarankan mock-data, masih menyebut font
       Bricolage Grotesque yang sudah diganti Plus Jakarta Sans)
 - [x] ✅ Tambah `.gitattributes` sebelum commit berikutnya (selesai S1)
 - [ ] `web/public/` kosong — nol image, nol favicon. Semua "foto produk" adalah CSS gradient

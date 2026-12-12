@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
+import { PetIcon } from "@/components/PetIcon";
+import { ProductVisual } from "@/components/ProductVisual";
+import { Sparkles, Truck } from "lucide-react";
 
 const FEATURES = [
   {
@@ -59,7 +62,7 @@ const STEPS = [
   },
 ];
 
-const PETS = ["🐱", "🐶", "🐰", "🐦", "🐠"];
+const PETS = ["cat", "dog", "rabbit", "bird", "fish"] as const;
 
 export default function LandingPage() {
   return (
@@ -78,7 +81,7 @@ export default function LandingPage() {
           <Link href="/signin" className="text-sm font-medium">
             Sign in
           </Link>
-          <Link href="/signup" className="btn-dark px-5 py-2.5 text-sm">
+          <Link href="/signup" className="btn-dark btn-sm">
             Get started →
           </Link>
         </div>
@@ -87,7 +90,7 @@ export default function LandingPage() {
       {/* hero */}
       <section className="grid items-center gap-8 py-10 md:grid-cols-2 md:py-16">
         <div className="animate-fade-up">
-          <span className="chip">★ Personalised by pet, vet-curated</span>
+          <span className="chip"><Sparkles size={14} aria-hidden /> Personalised by pet, vet-curated</span>
           <h1 className="mt-5 font-display text-5xl font-extrabold leading-[1.05] tracking-tight md:text-6xl">
             The pet aisle,
             <br />
@@ -100,7 +103,7 @@ export default function LandingPage() {
           </p>
 
           {/* pet picker */}
-          <div className="mt-7 flex items-center gap-3 rounded-2xl border border-cream-200 bg-white p-3">
+          <div className="mt-7 flex items-center gap-3 rounded-md border border-cream-200 bg-white p-3">
             <span className="px-2 text-xs font-bold uppercase tracking-wide text-ink-400">
               Start
               <br />
@@ -114,11 +117,11 @@ export default function LandingPage() {
                     i === 0 ? "bg-brand-soft ring-2 ring-brand" : "bg-cream hover:bg-cream-200"
                   }`}
                 >
-                  {p}
+                  <PetIcon type={p} size={20} />
                 </button>
               ))}
             </div>
-            <Link href="/signup" className="btn-primary ml-auto px-5 py-2.5 text-sm">
+            <Link href="/signup" className="btn-primary ml-auto btn-sm">
               Continue →
             </Link>
           </div>
@@ -134,18 +137,18 @@ export default function LandingPage() {
 
         {/* hero visual */}
         <div className="relative animate-fade-up [animation-delay:80ms]">
-          <div className="relative aspect-[5/4] overflow-hidden rounded-3xl bg-brand">
+          <div className="relative aspect-[5/4] overflow-hidden rounded-lg bg-brand">
             <div className="absolute right-8 top-8 h-32 w-32 rounded-full bg-white/15" />
             <div className="absolute right-6 top-6 h-20 w-20 rounded-full bg-accent-gold/80" />
             {/* floating product card */}
-            <div className="absolute left-6 top-10 w-44 rotate-[-6deg] rounded-2xl bg-white p-3 shadow-lift">
-              <div className="aspect-square rounded-xl bg-gradient-to-br from-accent-gold to-accent-coral" />
+            <div className="absolute left-6 top-10 w-44 rotate-[-6deg] rounded-md bg-white p-3 shadow-lift">
+              <ProductVisual category="food" className="aspect-square" />
               <p className="mt-2 text-sm font-bold">Salmon &amp; Tuna Pâté</p>
               <p className="text-xs text-ink-400">Rp78.000 · 1.5kg</p>
             </div>
             {/* delivery chip */}
-            <div className="absolute bottom-10 right-6 flex items-center gap-2 rounded-xl bg-white px-3 py-2 shadow-lift">
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-accent-mint text-sm">🚚</span>
+            <div className="absolute bottom-10 right-6 flex items-center gap-2 rounded-sm bg-white px-3 py-2 shadow-lift">
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-accent-mint text-mint-700"><Truck size={16} aria-hidden /></span>
               <div className="text-xs">
                 <p className="font-bold">Arrives tomorrow</p>
                 <p className="text-ink-400">Free over Rp250k · JNE YES</p>
@@ -153,11 +156,11 @@ export default function LandingPage() {
             </div>
             {/* discount pill */}
             <div className="absolute right-10 top-1/2 rounded-full bg-accent-coral px-3 py-1.5 text-xs font-bold text-white">
-              ★ 10% off first order
+              10% off first order
             </div>
             {/* pets silhouette row */}
-            <div className="absolute bottom-0 left-0 flex w-full justify-around pb-4 text-4xl opacity-90">
-              <span>🐈</span><span>🐕</span><span>🐩</span>
+            <div className="absolute bottom-0 left-0 flex w-full justify-around pb-4 text-white opacity-90">
+              <PetIcon type="cat" size={40} /><PetIcon type="dog" size={40} /><PetIcon type="rabbit" size={40} />
             </div>
           </div>
         </div>
@@ -166,8 +169,8 @@ export default function LandingPage() {
       {/* feature row */}
       <section className="grid gap-4 py-6 sm:grid-cols-2 lg:grid-cols-4">
         {FEATURES.map((f) => (
-          <div key={f.title} className="rounded-2xl bg-white p-5 shadow-card">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-soft text-brand">
+          <div key={f.title} className="rounded-md bg-white p-5 shadow-card">
+            <span className="grid h-10 w-10 place-items-center rounded-sm bg-brand-soft text-brand">
               {f.icon}
             </span>
             <h3 className="mt-4 font-display font-bold">{f.title}</h3>
@@ -197,7 +200,7 @@ export default function LandingPage() {
           {STEPS.map((s, i) => (
             <div
               key={s.n}
-              className={`flex items-start gap-4 rounded-2xl p-5 ${
+              className={`flex items-start gap-4 rounded-md p-5 ${
                 i === 0 ? "bg-brand-soft" : "bg-white shadow-card"
               }`}
             >
@@ -217,7 +220,7 @@ export default function LandingPage() {
       </section>
 
       {/* CTA banner */}
-      <section className="my-6 grid items-center gap-6 rounded-3xl bg-ink p-8 text-white md:grid-cols-2 md:p-12">
+      <section className="my-6 grid items-center gap-6 rounded-lg bg-ink p-8 text-white md:grid-cols-2 md:p-12">
         <div>
           <h2 className="font-display text-3xl font-extrabold leading-tight">
             10% off your first order.
@@ -234,7 +237,7 @@ export default function LandingPage() {
           </Link>
           <Link
             href="/signin"
-            className="w-full rounded-xl border border-white/20 px-6 py-3.5 text-center font-semibold text-white transition hover:bg-white/10"
+            className="w-full rounded-sm border border-white/20 px-6 py-3.5 text-center font-semibold text-white transition hover:bg-white/10"
           >
             I already have one — sign in
           </Link>

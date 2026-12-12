@@ -1,5 +1,6 @@
 "use client";
 
+import { ShoppingCart, X } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -115,7 +116,7 @@ export default function CartPage() {
         {notices.length > 0 && (
           <div
             role="status"
-            className="mt-5 flex items-start gap-3 rounded-xl bg-accent-gold/25 px-4 py-3 text-sm"
+            className="mt-5 flex items-start gap-3 rounded-sm bg-accent-gold/25 px-4 py-3 text-sm"
           >
             <ul className="flex-1 space-y-1">
               {notices.map((n) => (
@@ -128,7 +129,7 @@ export default function CartPage() {
               className="shrink-0 font-semibold text-ink-500 hover:text-ink"
               aria-label="Dismiss notices"
             >
-              ✕
+              <X size={20} aria-hidden />
             </button>
           </div>
         )}
@@ -136,14 +137,14 @@ export default function CartPage() {
         {(!ready || loading) && (
           <div className="mt-6 space-y-3">
             {[0, 1].map((i) => (
-              <div key={i} className="h-24 animate-pulse rounded-2xl bg-cream" />
+              <div key={i} className="h-24 animate-pulse rounded-md bg-cream" />
             ))}
           </div>
         )}
 
         {ready && !loading && resolved.length === 0 && (
-          <div className="mt-8 rounded-3xl bg-white p-10 text-center shadow-card">
-            <p className="text-5xl">🛒</p>
+          <div className="mt-8 rounded-lg bg-white p-10 text-center shadow-card">
+            <ShoppingCart size={48} aria-hidden className="mx-auto text-brand" />
             <p className="mt-4 font-display text-2xl font-extrabold">
               Your cart is empty.
             </p>
@@ -162,12 +163,12 @@ export default function CartPage() {
               {resolved.map(({ product, quantity }) => (
                 <li
                   key={product.id}
-                  className="flex flex-wrap items-center gap-4 rounded-2xl bg-white p-4 shadow-card"
+                  className="flex flex-wrap items-center gap-4 rounded-md bg-white p-4 shadow-card"
                 >
                   <Link href={`/products/${product.id}`} className="shrink-0">
                     <ProductVisual
-                      gradient={product.gradient}
-                      className="h-20 w-20 rounded-xl"
+                      category={product.category}
+                      className="h-20 w-20 rounded-sm"
                     />
                   </Link>
 
@@ -191,7 +192,7 @@ export default function CartPage() {
                     )}
                   </div>
 
-                  <div className="flex items-center gap-3 rounded-xl bg-cream px-3 py-2">
+                  <div className="flex items-center gap-3 rounded-sm bg-cream px-3 py-2">
                     <button
                       type="button"
                       onClick={() =>
@@ -232,7 +233,7 @@ export default function CartPage() {
               ))}
             </ul>
 
-            <div className="mt-6 rounded-2xl bg-white p-6 shadow-card">
+            <div className="mt-6 rounded-md bg-white p-6 shadow-card">
               <div className="flex items-center justify-between">
                 <span className="text-ink-500">
                   Subtotal · {itemCount} {itemCount === 1 ? "item" : "items"}

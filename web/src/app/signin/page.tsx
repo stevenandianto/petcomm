@@ -1,5 +1,7 @@
 "use client";
 
+import { Heart } from "lucide-react";
+import { PetIcon } from "@/components/PetIcon";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -9,7 +11,7 @@ import { ApiError } from "@/lib/api";
 
 const STATS = [
   { value: "48k", label: "pet parents" },
-  { value: "4.9★", label: "avg rating" },
+  { value: "4.9", label: "avg rating" },
   { value: "24/7", label: "vet chat" },
 ];
 
@@ -65,12 +67,12 @@ function SignInForm() {
 
       <div className="mx-auto mt-6 grid max-w-6xl gap-6 md:grid-cols-2">
         {/* left: brand panel */}
-        <aside className="relative flex flex-col justify-between overflow-hidden rounded-3xl bg-brand p-8 text-white">
+        <aside className="relative flex flex-col justify-between overflow-hidden rounded-lg bg-brand p-8 text-white">
           <div className="absolute right-0 top-8 h-56 w-56 translate-x-1/4 rounded-full bg-white/15" />
           <div className="absolute right-6 top-12 h-28 w-28 rounded-full bg-accent-gold/70" />
           <div className="relative z-10">
             <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wide">
-              ♡ Welcome back
+              <Heart size={14} aria-hidden /> Welcome back
             </span>
             <h2 className="mt-5 font-display text-5xl font-extrabold leading-[1.02]">
               Welcome back to the aisle.
@@ -88,11 +90,11 @@ function SignInForm() {
               </div>
             ))}
           </div>
-          <span className="absolute bottom-2 right-6 text-7xl opacity-90">🐈</span>
+          <PetIcon type="cat" size={72} className="absolute bottom-2 right-6 opacity-90" />
         </aside>
 
         {/* right: form */}
-        <section className="rounded-3xl bg-white p-8 shadow-card">
+        <section className="rounded-lg bg-white p-8 shadow-card">
           <h1 className="font-display text-4xl font-extrabold">Sign in</h1>
           <p className="mt-1 text-ink-500">Use the email tied to your pet profile.</p>
 
@@ -181,7 +183,7 @@ function SignInForm() {
             {error && (
               <p
                 role="alert"
-                className="mt-4 rounded-xl bg-accent-coral/15 px-4 py-3 text-sm font-medium text-accent-coral"
+                className="mt-4 rounded-sm bg-accent-coral/15 px-4 py-3 text-sm font-medium text-accent-coral"
               >
                 {error}
               </p>

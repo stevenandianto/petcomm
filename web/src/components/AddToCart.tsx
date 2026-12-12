@@ -31,7 +31,7 @@ export function AddToCart({ product }: { product: Product }) {
 
   if (outOfStock) {
     return (
-      <div className="mt-5 rounded-xl bg-cream px-4 py-4 text-sm font-semibold text-ink-500">
+      <div className="mt-5 rounded-sm bg-cream px-4 py-4 text-sm font-semibold text-ink-500">
         Out of stock — we&apos;ll restock this soon.
       </div>
     );
@@ -40,7 +40,7 @@ export function AddToCart({ product }: { product: Product }) {
   return (
     <div className="mt-5">
       <div className="flex items-center gap-3">
-        <div className="flex items-center gap-3 rounded-xl bg-cream px-3 py-2.5">
+        <div className="flex items-center gap-3 rounded-sm bg-cream px-3 py-2.5">
           <button
             type="button"
             onClick={() => setQuantity((q) => Math.max(1, q - 1))}
@@ -84,7 +84,7 @@ export function AddToCart({ product }: { product: Product }) {
       {added && (
         <div
           role="status"
-          className="mt-3 flex items-center gap-3 rounded-xl bg-accent-mint px-4 py-3 text-sm font-semibold text-emerald-800"
+          className="mt-3 flex items-center gap-3 rounded-sm bg-accent-mint px-4 py-3 text-sm font-semibold text-mint-700"
         >
           Added to your cart.
           <Link href="/cart" className="ml-auto whitespace-nowrap underline">

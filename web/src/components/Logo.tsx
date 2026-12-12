@@ -2,7 +2,7 @@ export function Logo({ size = 28, withText = true }: { size?: number; withText?:
   return (
     <div className="flex items-center gap-2.5">
       <span
-        className="grid place-items-center rounded-xl bg-brand text-white"
+        className="grid place-items-center rounded-sm bg-brand text-white"
         style={{ width: size, height: size }}
         aria-hidden
       >

@@ -1,5 +1,6 @@
 "use client";
 
+import { Check, ShoppingCart } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -229,7 +230,7 @@ export default function CheckoutPage() {
       <div className="min-h-screen">
         <SiteHeader />
         <main className="mx-auto max-w-3xl px-4 py-16 text-center">
-          <p className="text-5xl">🛒</p>
+          <ShoppingCart size={48} aria-hidden className="mx-auto text-brand" />
           <h1 className="mt-4 font-display text-3xl font-extrabold">
             Nothing to check out.
           </h1>
@@ -249,8 +250,8 @@ export default function CheckoutPage() {
         {/* stepper (slide 36) */}
         <ol className="flex items-center gap-3 text-sm">
           <li className="flex items-center gap-2 text-ink-400">
-            <span className="grid h-6 w-6 place-items-center rounded-full bg-accent-mint text-xs font-bold text-emerald-700">
-              ✓
+            <span className="grid h-6 w-6 place-items-center rounded-full bg-accent-mint text-xs font-bold text-mint-700">
+              <Check size={14} aria-hidden />
             </span>
             <Link href="/cart" className="hover:underline">
               Cart
@@ -277,7 +278,7 @@ export default function CheckoutPage() {
         <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_20rem]">
           <div className="space-y-6">
             {/* address */}
-            <section className="rounded-3xl bg-white p-6 shadow-card">
+            <section className="rounded-lg bg-white p-6 shadow-card">
               <div className="flex items-center justify-between">
                 <h2 className="font-display text-xl font-extrabold">Deliver to</h2>
                 {addresses.length > 0 && !showForm && (
@@ -295,7 +296,7 @@ export default function CheckoutPage() {
                   {addresses.map((a) => (
                     <li key={a.id}>
                       <label
-                        className={`flex cursor-pointer gap-3 rounded-2xl border-2 p-4 transition ${
+                        className={`flex cursor-pointer gap-3 rounded-md border-2 p-4 transition ${
                           selectedAddressId === a.id
                             ? "border-brand bg-brand-soft"
                             : "border-cream-200 hover:border-ink-400"
@@ -443,7 +444,7 @@ export default function CheckoutPage() {
             </section>
 
             {/* courier */}
-            <section className="rounded-3xl bg-white p-6 shadow-card">
+            <section className="rounded-lg bg-white p-6 shadow-card">
               <div className="flex items-baseline justify-between">
                 <h2 className="font-display text-xl font-extrabold">Shipping</h2>
                 <span className="text-sm text-ink-400">
@@ -458,11 +459,11 @@ export default function CheckoutPage() {
               ) : loadingQuotes ? (
                 <div className="mt-4 space-y-2">
                   {[0, 1, 2].map((i) => (
-                    <div key={i} className="h-14 animate-pulse rounded-2xl bg-cream" />
+                    <div key={i} className="h-14 animate-pulse rounded-md bg-cream" />
                   ))}
                 </div>
               ) : quoteError ? (
-                <p className="mt-4 rounded-xl bg-accent-coral/15 px-4 py-3 text-sm text-accent-coral">
+                <p className="mt-4 rounded-sm bg-accent-coral/15 px-4 py-3 text-sm text-accent-coral">
                   {quoteError}
                 </p>
               ) : (
@@ -470,7 +471,7 @@ export default function CheckoutPage() {
                   {quotes.map((q) => (
                     <li key={q.courier}>
                       <label
-                        className={`flex cursor-pointer items-center gap-3 rounded-2xl border-2 p-3 transition ${
+                        className={`flex cursor-pointer items-center gap-3 rounded-md border-2 p-3 transition ${
                           courier === q.courier
                             ? "border-brand bg-brand-soft"
                             : "border-cream-200 hover:border-ink-400"
@@ -498,7 +499,7 @@ export default function CheckoutPage() {
 
           {/* summary */}
           <aside className="lg:sticky lg:top-24 lg:self-start">
-            <div className="rounded-3xl bg-white p-6 shadow-card">
+            <div className="rounded-lg bg-white p-6 shadow-card">
               <h2 className="font-display text-xl font-extrabold">Order summary</h2>
 
               <ul className="mt-4 space-y-2 text-sm">
@@ -540,7 +541,7 @@ export default function CheckoutPage() {
               {error && (
                 <p
                   role="alert"
-                  className="mt-4 rounded-xl bg-accent-coral/15 px-4 py-3 text-sm font-medium text-accent-coral"
+                  className="mt-4 rounded-sm bg-accent-coral/15 px-4 py-3 text-sm font-medium text-accent-coral"
                 >
                   {error}
                 </p>
