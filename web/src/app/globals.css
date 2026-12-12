@@ -10,8 +10,8 @@
 
 html,
 body {
-  background: #f2efe9;
-  color: #121212;
+  background: #faf8fc; /* neutral/25 */
+  color: #1e1a2b; /* neutral/900 */
   -webkit-font-smoothing: antialiased;
 }
 
