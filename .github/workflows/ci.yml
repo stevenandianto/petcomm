@@ -188,7 +188,8 @@ jobs:
 
   ios-app:
     name: iOS app
-    runs-on: macos-14
+    # macos-14 runners are retired; jobs on that label were cancelled before starting.
+    runs-on: macos-15
     defaults:
       run:
         working-directory: mobile-ios

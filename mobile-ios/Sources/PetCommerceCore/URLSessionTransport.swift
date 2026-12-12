@@ -36,7 +36,7 @@ public struct URLSessionTransport: HTTPTransport {
             urlRequest.setValue(value, forHTTPHeaderField: name)
         }
 
-        let (data, response) = try await session.data(for: urlRequest)
+        let (data, response) = try await data(for: urlRequest)
 
         guard let http = response as? HTTPURLResponse else {
             throw APIError.unreadable
@@ -50,6 +50,25 @@ public struct URLSessionTransport: HTTPTransport {
         }
 
         return HTTPResponse(status: http.statusCode, headers: headers, body: data)
+    }
+
+    private func data(for request: URLRequest) async throws -> (Data, URLResponse) {
+        #if canImport(FoundationNetworking)
+        // Linux Foundation (Swift 5.10) has no async URLSession.data(for:).
+        return try await withCheckedThrowingContinuation { continuation in
+            session.dataTask(with: request) { data, response, error in
+                if let error {
+                    continuation.resume(throwing: error)
+                } else if let data, let response {
+                    continuation.resume(returning: (data, response))
+                } else {
+                    continuation.resume(throwing: APIError.unreadable)
+                }
+            }.resume()
+        }
+        #else
+        return try await session.data(for: request)
+        #endif
     }
 }
 #endif
