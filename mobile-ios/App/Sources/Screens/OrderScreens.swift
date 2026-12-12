@@ -119,7 +119,7 @@ struct OrdersScreen: View {
         } catch let apiError as APIError {
             error = apiError.userMessage
         } catch {
-            error = "Couldn't load your orders."
+            self.error = "Couldn't load your orders."
         }
     }
 }
@@ -275,7 +275,7 @@ struct OrderDetailScreen: View {
         } catch let apiError as APIError {
             error = apiError.userMessage
         } catch {
-            error = "Couldn't load that order."
+            self.error = "Couldn't load that order."
         }
     }
 
@@ -288,7 +288,7 @@ struct OrderDetailScreen: View {
         } catch let apiError as APIError {
             error = apiError.userMessage
         } catch {
-            error = "Couldn't confirm that order."
+            self.error = "Couldn't confirm that order."
         }
     }
 }
