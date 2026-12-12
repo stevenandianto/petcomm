@@ -170,7 +170,7 @@ struct SignInScreen: View {
                 error = apiError.userMessage
             }
         } catch {
-            error = "Something went wrong. Try again."
+            self.error = "Something went wrong. Try again."
         }
     }
 }
@@ -306,7 +306,7 @@ struct SignUpScreen: View {
         } catch let apiError as APIError {
             error = apiError.userMessage
         } catch {
-            error = "Something went wrong. Try again."
+            self.error = "Something went wrong. Try again."
         }
     }
 }
