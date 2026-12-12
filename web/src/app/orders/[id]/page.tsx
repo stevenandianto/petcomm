@@ -23,7 +23,7 @@ const STATUS: Record<OrderStatus, { label: string; tone: string; blurb: string }
   },
   paid: {
     label: "Paid",
-    tone: "bg-accent-mint text-emerald-800",
+    tone: "bg-accent-mint text-mint-700",
     blurb: "Payment received. We're preparing your parcel.",
   },
   shipped: {
@@ -33,7 +33,7 @@ const STATUS: Record<OrderStatus, { label: string; tone: string; blurb: string }
   },
   completed: {
     label: "Completed",
-    tone: "bg-accent-mint text-emerald-800",
+    tone: "bg-accent-mint text-mint-700",
     blurb: "Delivered. Thanks for shopping with us.",
   },
   cancelled: {
@@ -177,10 +177,10 @@ function OrderDetail({ params }: { params: { id: string } }) {
     <div className="min-h-screen">
       <SiteHeader />
       <main className="mx-auto max-w-3xl px-4 py-8">
-        {loading && <div className="h-72 animate-pulse rounded-3xl bg-cream" />}
+        {loading && <div className="h-72 animate-pulse rounded-lg bg-cream" />}
 
         {!loading && error && (
-          <div className="rounded-3xl bg-white p-10 text-center shadow-card">
+          <div className="rounded-lg bg-white p-10 text-center shadow-card">
             <p className="font-display text-2xl font-extrabold">{error}</p>
             <Link href="/products" className="btn-primary mt-6 inline-flex">
               Back to the catalog
@@ -190,7 +190,7 @@ function OrderDetail({ params }: { params: { id: string } }) {
 
         {!loading && order && status && (
           <>
-            <div className="rounded-3xl bg-white p-7 shadow-card">
+            <div className="rounded-lg bg-white p-7 shadow-card">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-mono text-xs uppercase tracking-widest text-ink-400">
@@ -234,7 +234,7 @@ function OrderDetail({ params }: { params: { id: string } }) {
                   {payError && (
                     <p
                       role="alert"
-                      className="mt-3 rounded-xl bg-accent-coral/15 px-4 py-3 text-sm font-medium text-accent-coral"
+                      className="mt-3 rounded-sm bg-accent-coral/15 px-4 py-3 text-sm font-medium text-accent-coral"
                     >
                       {payError}
                     </p>
@@ -243,8 +243,8 @@ function OrderDetail({ params }: { params: { id: string } }) {
               )}
 
               {order.trackingNumber && (
-                <div className="mt-4 rounded-2xl bg-accent-mint/60 px-4 py-3 text-sm">
-                  <span className="font-mono text-xs font-bold uppercase tracking-wide text-emerald-800">
+                <div className="mt-4 rounded-md bg-accent-mint/60 px-4 py-3 text-sm">
+                  <span className="font-mono text-xs font-bold uppercase tracking-wide text-mint-700">
                     {order.courier} · tracking number
                   </span>
                   <span className="mt-1 block font-mono font-bold">
@@ -269,7 +269,7 @@ function OrderDetail({ params }: { params: { id: string } }) {
                   {receiptError && (
                     <p
                       role="alert"
-                      className="mt-3 rounded-xl bg-accent-coral/15 px-4 py-3 text-sm font-medium text-accent-coral"
+                      className="mt-3 rounded-sm bg-accent-coral/15 px-4 py-3 text-sm font-medium text-accent-coral"
                     >
                       {receiptError}
                     </p>
@@ -278,12 +278,12 @@ function OrderDetail({ params }: { params: { id: string } }) {
               )}
             </div>
 
-            <section className="mt-5 rounded-3xl bg-white p-7 shadow-card">
+            <section className="mt-5 rounded-lg bg-white p-7 shadow-card">
               <h2 className="font-display text-xl font-extrabold">Progress</h2>
               <OrderTimeline order={order} />
             </section>
 
-            <section className="mt-5 rounded-3xl bg-white p-7 shadow-card">
+            <section className="mt-5 rounded-lg bg-white p-7 shadow-card">
               <h2 className="font-display text-xl font-extrabold">Items</h2>
               <ul className="mt-4 divide-y divide-cream-200 text-sm">
                 {(order.items ?? []).map((item) => (
@@ -324,7 +324,7 @@ function OrderDetail({ params }: { params: { id: string } }) {
               </dl>
             </section>
 
-            <section className="mt-5 rounded-3xl bg-white p-7 shadow-card">
+            <section className="mt-5 rounded-lg bg-white p-7 shadow-card">
               <h2 className="font-display text-xl font-extrabold">Shipping to</h2>
               <p className="mt-3 text-sm">
                 <strong>{order.recipientName}</strong> · {order.phone}
@@ -359,7 +359,7 @@ export default function OrderDetailPage({ params }: { params: { id: string } }) 
         <div className="min-h-screen">
           <SiteHeader />
           <main className="mx-auto max-w-3xl px-4 py-8">
-            <div className="h-72 animate-pulse rounded-3xl bg-cream" />
+            <div className="h-72 animate-pulse rounded-lg bg-cream" />
           </main>
         </div>
       }

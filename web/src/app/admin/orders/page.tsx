@@ -24,9 +24,9 @@ const FILTERS: { key: OrderStatus | "all"; label: string }[] = [
 
 const STATUS_TONE: Record<OrderStatus, string> = {
   waiting_for_payment: "bg-accent-gold/30 text-ink",
-  paid: "bg-accent-mint text-emerald-800",
+  paid: "bg-accent-mint text-mint-700",
   shipped: "bg-brand-soft text-brand",
-  completed: "bg-accent-mint text-emerald-800",
+  completed: "bg-accent-mint text-mint-700",
   cancelled: "bg-cream-200 text-ink-500",
 };
 
@@ -107,7 +107,7 @@ export default function AdminOrdersPage() {
             Enter a courier tracking number to move a paid order to shipped.
           </p>
         </div>
-        <button onClick={() => void load()} className="btn-ghost px-4 py-2 text-sm">
+        <button onClick={() => void load()} className="btn-ghost btn-sm">
           Refresh
         </button>
       </div>
@@ -129,19 +129,19 @@ export default function AdminOrdersPage() {
       {loading && (
         <div className="mt-6 space-y-3">
           {[0, 1].map((i) => (
-            <div key={i} className="h-28 animate-pulse rounded-2xl bg-white" />
+            <div key={i} className="h-28 animate-pulse rounded-md bg-white" />
           ))}
         </div>
       )}
 
       {!loading && error && (
-        <p className="mt-6 rounded-xl bg-accent-coral/15 px-4 py-3 text-sm text-accent-coral">
+        <p className="mt-6 rounded-sm bg-accent-coral/15 px-4 py-3 text-sm text-accent-coral">
           {error}
         </p>
       )}
 
       {!loading && !error && orders.length === 0 && (
-        <p className="mt-10 rounded-3xl bg-white p-10 text-center text-ink-400 shadow-card">
+        <p className="mt-10 rounded-lg bg-white p-10 text-center text-ink-400 shadow-card">
           {filter === "paid"
             ? "Nothing waiting to ship."
             : "No orders with that status."}
@@ -153,7 +153,7 @@ export default function AdminOrdersPage() {
           {orders.map((order) => {
             const itemCount = (order.items ?? []).reduce((n, i) => n + i.quantity, 0);
             return (
-              <li key={order.id} className="rounded-2xl bg-white p-5 shadow-card">
+              <li key={order.id} className="rounded-md bg-white p-5 shadow-card">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0">
                     <p className="font-mono text-xs uppercase tracking-widest text-ink-400">
@@ -199,7 +199,7 @@ export default function AdminOrdersPage() {
                     {order.status === "paid" && openId !== order.id && (
                       <button
                         onClick={() => openShipForm(order)}
-                        className="btn-primary px-4 py-2 text-sm"
+                        className="btn-primary btn-sm"
                       >
                         Mark shipped
                       </button>
@@ -262,7 +262,7 @@ export default function AdminOrdersPage() {
                     {shipError && (
                       <p
                         role="alert"
-                        className="mt-3 rounded-xl bg-accent-coral/15 px-4 py-3 text-sm font-medium text-accent-coral"
+                        className="mt-3 rounded-sm bg-accent-coral/15 px-4 py-3 text-sm font-medium text-accent-coral"
                       >
                         {shipError}
                       </p>

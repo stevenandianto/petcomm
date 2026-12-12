@@ -2,30 +2,25 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import {
+  Bone, HeartPulse, PawPrint, Ribbon, Scissors, Soup, Sparkles, ToyBrick, type LucideIcon,
+} from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
+import { PetIcon } from "@/components/PetIcon";
 import { ProductCard } from "@/components/ProductCard";
 import { useAuth } from "@/components/AuthProvider";
 import { api, assetUrl } from "@/lib/api";
 import { enrichProduct } from "@/lib/product-helpers";
 import type { Pet, PetType, Product, ProductCategory } from "@/lib/types";
 
-const CATEGORIES: { name: string; key: ProductCategory; icon: string }[] = [
-  { name: "Food", key: "food", icon: "🥣" },
-  { name: "Treats", key: "treats", icon: "🦴" },
-  { name: "Toys", key: "toys", icon: "🧶" },
-  { name: "Health", key: "health", icon: "➕" },
-  { name: "Accessories", key: "accessories", icon: "🎀" },
-  { name: "Grooming", key: "grooming", icon: "🪮" },
+const CATEGORIES: { name: string; key: ProductCategory; Icon: LucideIcon }[] = [
+  { name: "Food", key: "food", Icon: Soup },
+  { name: "Treats", key: "treats", Icon: Bone },
+  { name: "Toys", key: "toys", Icon: ToyBrick },
+  { name: "Health", key: "health", Icon: HeartPulse },
+  { name: "Accessories", key: "accessories", Icon: Ribbon },
+  { name: "Grooming", key: "grooming", Icon: Scissors },
 ];
-
-const SPECIES_ICON: Record<PetType, string> = {
-  cat: "🐈",
-  dog: "🐕",
-  rabbit: "🐇",
-  bird: "🦜",
-  fish: "🐠",
-  other: "🐾",
-};
 
 /** Plural noun for a species, for headings like "What cats reach for first". */
 const SPECIES_PLURAL: Record<PetType, string> = {
@@ -88,13 +83,13 @@ export default function HomePage() {
       <main className="mx-auto max-w-6xl px-4 py-6">
         <section className="grid gap-4 lg:grid-cols-3">
           {/* personalised banner */}
-          <div className="relative overflow-hidden rounded-3xl bg-brand p-7 text-white lg:col-span-2">
+          <div className="relative overflow-hidden rounded-lg bg-brand p-7 text-white lg:col-span-2">
             <div className="absolute right-6 top-1/2 h-48 w-48 -translate-y-1/2 rounded-full bg-white/10" />
 
             {activePet ? (
               <>
                 <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wide">
-                  ★ Personalised for
+                  <Sparkles size={14} aria-hidden /> Personalised for
                   <span className="rounded-full bg-white px-2 py-0.5 text-brand">
                     {activePet.name}
                   </span>
@@ -112,25 +107,23 @@ export default function HomePage() {
                 <div className="mt-6 flex flex-wrap gap-3">
                   <Link
                     href={shopHref}
-                    className="rounded-xl bg-white px-5 py-3 text-sm font-semibold text-ink"
+                    className="rounded-sm bg-white px-5 py-3 text-sm font-semibold text-ink"
                   >
                     Shop the {activePet.petType} edit
                   </Link>
                   <Link
                     href="/pet-profile"
-                    className="rounded-xl bg-white/15 px-5 py-3 text-sm font-semibold backdrop-blur"
+                    className="rounded-sm bg-white/15 px-5 py-3 text-sm font-semibold backdrop-blur"
                   >
                     Edit {activePet.name}&apos;s profile
                   </Link>
                 </div>
-                <span className="absolute bottom-4 right-10 text-7xl">
-                  {SPECIES_ICON[activePet.petType]}
-                </span>
+                <PetIcon type={activePet.petType} size={72} className="absolute bottom-4 right-10 text-white/90" />
               </>
             ) : (
               <>
                 <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wide">
-                  ★ One step left
+                  <Sparkles size={14} aria-hidden /> One step left
                 </span>
                 <h1 className="mt-4 max-w-md font-display text-4xl font-extrabold leading-tight">
                   {firstName ? `${firstName}, tell us about your pet.` : "Tell us about your pet."}
@@ -142,25 +135,25 @@ export default function HomePage() {
                 <div className="mt-6 flex flex-wrap gap-3">
                   <Link
                     href="/pet-profile"
-                    className="rounded-xl bg-white px-5 py-3 text-sm font-semibold text-ink"
+                    className="rounded-sm bg-white px-5 py-3 text-sm font-semibold text-ink"
                   >
                     Add your pet
                   </Link>
                   <Link
                     href="/products"
-                    className="rounded-xl bg-white/15 px-5 py-3 text-sm font-semibold backdrop-blur"
+                    className="rounded-sm bg-white/15 px-5 py-3 text-sm font-semibold backdrop-blur"
                   >
                     Browse everything
                   </Link>
                 </div>
-                <span className="absolute bottom-4 right-10 text-7xl">🐾</span>
+                <PawPrint size={72} aria-hidden className="absolute bottom-4 right-10 text-white/90" />
               </>
             )}
           </div>
 
           {/* pets side panel */}
           <div className="flex flex-col gap-4">
-            <div className="rounded-3xl bg-white p-6 shadow-card">
+            <div className="rounded-lg bg-white p-6 shadow-card">
               <p className="font-mono text-xs font-bold uppercase tracking-wide text-brand">
                 Your pets
               </p>
@@ -172,7 +165,7 @@ export default function HomePage() {
                         <button
                           onClick={() => setActivePetId(pet.id)}
                           aria-pressed={pet.id === activePet?.id}
-                          className={`flex w-full items-center gap-3 rounded-2xl p-2 text-left transition ${
+                          className={`flex w-full items-center gap-3 rounded-md p-2 text-left transition ${
                             pet.id === activePet?.id
                               ? "bg-brand-soft"
                               : "hover:bg-cream"
@@ -187,7 +180,7 @@ export default function HomePage() {
                                 className="h-full w-full object-cover"
                               />
                             ) : (
-                              SPECIES_ICON[pet.petType]
+                              <PetIcon type={pet.petType} size={20} />
                             )}
                           </span>
                           <span className="text-sm">
@@ -215,7 +208,7 @@ export default function HomePage() {
                   </p>
                   <Link
                     href="/pet-profile"
-                    className="mt-4 inline-block rounded-xl bg-ink px-4 py-2 text-sm font-semibold text-white"
+                    className="mt-4 inline-block rounded-sm bg-ink px-4 py-2 text-sm font-semibold text-white"
                   >
                     Add a pet
                   </Link>
@@ -235,10 +228,10 @@ export default function HomePage() {
                   ? `/products?pet=${activePet.petType}&category=${c.key}`
                   : `/products?category=${c.key}`
               }
-              className="flex flex-col items-center gap-3 rounded-2xl bg-white p-5 shadow-card transition hover:shadow-lift"
+              className="flex flex-col items-center gap-3 rounded-md bg-white p-5 shadow-card transition hover:shadow-lift"
             >
-              <span className="grid h-12 w-12 place-items-center rounded-xl bg-brand-soft text-xl">
-                {c.icon}
+              <span className="grid h-12 w-12 place-items-center rounded-sm bg-brand-soft text-xl">
+                <c.Icon size={24} aria-hidden />
               </span>
               <span className="text-sm font-semibold">{c.name}</span>
             </Link>
@@ -250,7 +243,7 @@ export default function HomePage() {
           <div className="flex items-end justify-between gap-4">
             <div>
               <p className="font-mono text-xs font-bold uppercase tracking-widest text-brand">
-                {activePet ? `★ Picked for ${activePet.name}` : "★ From the catalog"}
+                {activePet ? `Picked for ${activePet.name}` : "From the catalog"}
               </p>
               <h2 className="mt-1 font-display text-3xl font-extrabold">
                 {activePet
@@ -270,7 +263,7 @@ export default function HomePage() {
           {loading ? (
             <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {[0, 1, 2, 3].map((i) => (
-                <div key={i} className="h-64 animate-pulse rounded-2xl bg-cream" />
+                <div key={i} className="h-64 animate-pulse rounded-md bg-cream" />
               ))}
             </div>
           ) : products.length > 0 ? (

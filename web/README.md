@@ -25,12 +25,11 @@ npm run build    # production build (verified passing)
 - `src/components/` — Logo, SiteHeader, ProductCard, ProductVisual
 - `src/lib/types.ts` — shared types mirroring the backend
 - `src/lib/api.ts` — REST client for the Go backend
-- `src/lib/mock-data.ts` — demo catalog so the UI runs standalone
 
 ## Design system
-Tokens in `tailwind.config.ts`: brand blue `#3B30F0`, cream `#F2EFE9`, ink `#121212`,
-accent gold/coral/mint/peach. Fonts: Bricolage Grotesque (display) + Plus Jakarta Sans.
+Tokens in `tailwind.config.ts` follow `design/design-system/README.md`: brand purple
+`#7B3FE4` (50–900 scale), neutrals, mint and cream pastels, semantic colours, radius
+xs–xl and the type scale. Font: Plus Jakarta Sans. Icons: `lucide-react`, 2px stroke.
 
 ## Wiring to the backend
-Replace mock-data imports with `api.listProducts()` / `api.getProduct(id)` etc.
-The client sends credentials (httpOnly JWT cookie) and reads `NEXT_PUBLIC_API_URL`.
+Pages call `api.listProducts()` / `api.getProduct(id)` etc. The client sends credentials (httpOnly JWT cookie) and reads `NEXT_PUBLIC_API_URL`.

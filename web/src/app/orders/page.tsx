@@ -1,5 +1,6 @@
 "use client";
 
+import { Package } from "lucide-react";
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -22,9 +23,9 @@ type TabKey = keyof typeof TABS;
 
 const STATUS_TONE: Record<OrderStatus, string> = {
   waiting_for_payment: "bg-accent-gold/30 text-ink",
-  paid: "bg-accent-mint text-emerald-800",
+  paid: "bg-accent-mint text-mint-700",
   shipped: "bg-brand-soft text-brand",
-  completed: "bg-accent-mint text-emerald-800",
+  completed: "bg-accent-mint text-mint-700",
   cancelled: "bg-cream-200 text-ink-500",
 };
 
@@ -100,20 +101,20 @@ function OrdersList() {
         {loading && (
           <div className="mt-6 space-y-3">
             {[0, 1].map((i) => (
-              <div key={i} className="h-28 animate-pulse rounded-2xl bg-cream" />
+              <div key={i} className="h-28 animate-pulse rounded-md bg-cream" />
             ))}
           </div>
         )}
 
         {!loading && error && (
-          <p className="mt-6 rounded-xl bg-accent-coral/15 px-4 py-3 text-sm text-accent-coral">
+          <p className="mt-6 rounded-sm bg-accent-coral/15 px-4 py-3 text-sm text-accent-coral">
             {error}
           </p>
         )}
 
         {!loading && !error && visible.length === 0 && (
-          <div className="mt-8 rounded-3xl bg-white p-10 text-center shadow-card">
-            <p className="text-5xl">📦</p>
+          <div className="mt-8 rounded-lg bg-white p-10 text-center shadow-card">
+            <Package size={48} aria-hidden className="mx-auto text-brand" />
             <p className="mt-4 font-display text-2xl font-extrabold">
               {orders.length === 0
                 ? "No orders yet."
@@ -138,7 +139,7 @@ function OrdersList() {
                 <li key={order.id}>
                   <Link
                     href={`/orders/${order.id}`}
-                    className="block rounded-2xl bg-white p-5 shadow-card transition hover:shadow-lift"
+                    className="block rounded-md bg-white p-5 shadow-card transition hover:shadow-lift"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
@@ -194,7 +195,7 @@ export default function OrdersPage() {
         <div className="min-h-screen">
           <SiteHeader />
           <main className="mx-auto max-w-3xl px-4 py-8">
-            <div className="h-40 animate-pulse rounded-3xl bg-cream" />
+            <div className="h-40 animate-pulse rounded-lg bg-cream" />
           </main>
         </div>
       }

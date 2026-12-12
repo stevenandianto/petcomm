@@ -63,15 +63,26 @@ const config: Config = {
           peach: "#FFF5E1", // cream/50
         },
       },
+      fontSize: {
+        // Design system type scale, [size, line height]. Only the steps in use so far;
+        // the full scale is in design/design-system/README.md.
+        "body-md": ["14px", "20px"],
+        caption: ["12px", "16px"],
+        micro: ["10px", "14px"],
+        "price-md": ["15px", "20px"],
+      },
       fontFamily: {
         display: ["var(--font-display)", "system-ui", "sans-serif"],
         body: ["var(--font-body)", "system-ui", "sans-serif"],
         mono: ["var(--font-mono)", "ui-monospace", "monospace"],
       },
       borderRadius: {
-        xl: "1rem",
-        "2xl": "1.5rem",
-        "3xl": "2rem",
+        // Design system radius scale (dp = px on web)
+        xs: "4px", // badges, discount tags
+        sm: "8px", // inputs, thumbnails, stepper
+        md: "12px", // product and service cards
+        lg: "16px", // banners, Pet Passport card, large tiles
+        xl: "24px", // bottom sheets (top corners)
       },
       boxShadow: {
         card: "0 2px 8px rgba(45,17,92,0.08)", // elevation/1

@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "lucide-react";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -10,9 +11,9 @@ import { Product, ProductCategory, PetType } from "@/lib/types";
 
 const PETS: { key: PetType | "all"; label: string }[] = [
   { key: "all", label: "All pets" },
-  { key: "cat", label: "🐱 Cat" },
-  { key: "dog", label: "🐶 Dog" },
-  { key: "rabbit", label: "🐰 Rabbit" },
+  { key: "cat", label: "Cat" },
+  { key: "dog", label: "Dog" },
+  { key: "rabbit", label: "Rabbit" },
 ];
 
 const CATS: (ProductCategory | "all")[] = [
@@ -108,9 +109,9 @@ function ProductsBrowser() {
             </p>
             <button
               onClick={() => setParam("q", null)}
-              className="rounded-full bg-white px-3 py-1 text-xs font-semibold shadow-card"
+              className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-semibold shadow-card"
             >
-              Clear ✕
+              Clear <X size={14} aria-hidden />
             </button>
           </div>
         )}
@@ -177,7 +178,7 @@ function ProductsBrowser() {
         </div>
 
         {error && (
-          <div className="mt-5 rounded-xl bg-accent-coral/15 px-4 py-3 text-sm text-accent-coral">
+          <div className="mt-5 rounded-sm bg-accent-coral/15 px-4 py-3 text-sm text-accent-coral">
             Could not load products. Please try again.
           </div>
         )}
@@ -185,7 +186,7 @@ function ProductsBrowser() {
         {loading && (
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="h-64 animate-pulse rounded-2xl bg-cream" />
+              <div key={i} className="h-64 animate-pulse rounded-md bg-cream" />
             ))}
           </div>
         )}

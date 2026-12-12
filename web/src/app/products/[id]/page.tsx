@@ -1,10 +1,11 @@
+import { Star } from "lucide-react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ProductVisual } from "@/components/ProductVisual";
 import { AddToCart } from "@/components/AddToCart";
 import { api } from "@/lib/api";
-import { enrichProduct } from "@/lib/product-helpers";
+import { enrichProduct, isLowStock } from "@/lib/product-helpers";
 import { formatIDR, type Product } from "@/lib/types";
 
 export const revalidate = 300;
@@ -30,9 +31,15 @@ export const revalidate = 300;
 function Stars({ rating }: { rating: number }) {
   const rounded = Math.round(rating);
   return (
-    <span className="text-accent-gold" aria-label={`${rating} out of 5`}>
-      {"★".repeat(rounded)}
-      <span className="text-cream-200">{"★".repeat(5 - rounded)}</span>
+    <span className="inline-flex" role="img" aria-label={`${rating} out of 5`}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <Star
+          key={n}
+          size={16}
+          aria-hidden
+          className={n <= rounded ? "fill-cream-300 text-cream-700" : "text-neutral-200"}
+        />
+      ))}
     </span>
   );
 }
@@ -68,13 +75,13 @@ export default async function ProductDetail({ params }: { params: { id: string }
         </nav>
 
         <div className="mt-5 grid gap-8 lg:grid-cols-2">
-          <ProductVisual gradient={product.gradient} className="aspect-square w-full" />
+          <ProductVisual category={product.category} className="aspect-square w-full" />
 
           <div>
             <div className="flex flex-wrap items-center gap-2">
               {product.badge && (
-                <span className="rounded-full bg-accent-mint px-3 py-1 text-xs font-bold text-emerald-700">
-                  ★ {product.badge}
+                <span className={`rounded-xs px-2 py-0.5 text-micro font-bold text-white ${isLowStock(product) ? "bg-warning" : "bg-brand"}`}>
+                  {product.badge}
                 </span>
               )}
               <span className="rounded-full bg-cream px-3 py-1 text-xs font-bold uppercase text-ink-500">
@@ -110,7 +117,7 @@ export default async function ProductDetail({ params }: { params: { id: string }
         </div>
 
         <div className="mt-10 grid gap-6 lg:grid-cols-2">
-          <div className="rounded-2xl bg-white p-6 shadow-card">
+          <div className="rounded-md bg-white p-6 shadow-card">
             <h2 className="font-display text-2xl font-extrabold">Specs</h2>
             <dl className="mt-4 divide-y divide-cream-200 text-sm">
               {[
@@ -128,7 +135,7 @@ export default async function ProductDetail({ params }: { params: { id: string }
             </dl>
           </div>
 
-          <div className="rounded-2xl bg-white p-6 shadow-card">
+          <div className="rounded-md bg-white p-6 shadow-card">
             <h2 className="font-display text-2xl font-extrabold">Rating</h2>
             <div className="mt-4 flex items-center gap-6">
               <div className="text-center">

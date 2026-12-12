@@ -16,22 +16,28 @@ body {
 }
 
 @layer components {
+  /* Buttons: 48px tall, pill shaped, one primary per screen. */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-6 py-3.5 font-semibold text-white transition hover:bg-brand-600 active:scale-[0.99];
+    @apply inline-flex h-12 items-center justify-center gap-2 rounded-full bg-brand px-6 text-body-md font-semibold text-white transition hover:bg-brand-600 active:bg-brand-600 disabled:bg-neutral-100 disabled:text-neutral-400;
   }
   .btn-dark {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-ink px-6 py-3.5 font-semibold text-white transition hover:bg-ink-700 active:scale-[0.99];
+    @apply inline-flex h-12 items-center justify-center gap-2 rounded-full bg-ink px-6 text-body-md font-semibold text-white transition hover:bg-ink-700;
   }
+  /* Secondary: white with a 1.5px purple border. */
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-cream-200 bg-white px-6 py-3.5 font-semibold text-ink transition hover:bg-cream;
+    @apply inline-flex h-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-brand bg-white px-6 text-body-md font-semibold text-brand transition hover:bg-brand-50;
+  }
+  .btn-sm {
+    @apply h-10 px-4 text-sm;
   }
   .chip {
-    @apply inline-flex items-center gap-1 rounded-full bg-brand-soft px-3 py-1 text-xs font-bold uppercase tracking-wide text-brand;
+    @apply inline-flex items-center gap-1 rounded-full bg-brand-50 px-3 py-1 text-caption font-semibold text-brand-600;
   }
+  /* Cards float on the app background with elevation/1 and no border. */
   .card {
-    @apply rounded-2xl bg-cream-card shadow-card;
+    @apply rounded-md bg-white shadow-card;
   }
   .field {
-    @apply w-full rounded-xl border border-cream-200 bg-cream px-4 py-3.5 text-ink outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20;
+    @apply h-12 w-full rounded-sm border border-neutral-200 bg-white px-4 text-body-md text-ink outline-none transition placeholder:text-neutral-400 focus:border-brand focus:ring-1 focus:ring-brand;
   }
 }

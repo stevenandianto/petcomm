@@ -1,5 +1,7 @@
 "use client";
 
+import { Check } from "lucide-react";
+import { PetIcon } from "@/components/PetIcon";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -87,17 +89,17 @@ export default function SignUpPage() {
 
       <div className="mx-auto mt-6 grid max-w-6xl gap-6 md:grid-cols-2">
         {/* left: marketing card */}
-        <aside className="rounded-3xl bg-white p-7 shadow-card">
-          <div className="relative aspect-[5/3] overflow-hidden rounded-2xl bg-brand">
+        <aside className="rounded-lg bg-white p-7 shadow-card">
+          <div className="relative aspect-[5/3] overflow-hidden rounded-md bg-brand">
             <div className="absolute right-8 top-6 h-20 w-20 rounded-full bg-accent-gold/80" />
-            <div className="absolute bottom-0 left-0 flex w-full justify-around pb-3 text-4xl">
-              <span>🐕</span>
-              <span>🐈</span>
-              <span>🐇</span>
-              <span>🦜</span>
+            <div className="absolute bottom-0 left-0 flex w-full justify-around pb-3 text-white">
+              <PetIcon type="dog" size={40} />
+              <PetIcon type="cat" size={40} />
+              <PetIcon type="rabbit" size={40} />
+              <PetIcon type="bird" size={40} />
             </div>
           </div>
-          <span className="chip mt-6">★ 10% off your first order</span>
+          <span className="chip mt-6">10% off your first order</span>
           <h2 className="mt-4 font-display text-3xl font-extrabold leading-tight">
             Build your pet&apos;s shelf in 90 seconds.
           </h2>
@@ -109,7 +111,7 @@ export default function SignUpPage() {
             {PERKS.map((perk) => (
               <li key={perk} className="flex items-center gap-3 text-sm">
                 <span className="grid h-6 w-6 place-items-center rounded-full bg-brand-soft text-brand">
-                  ✓
+                  <Check size={14} aria-hidden />
                 </span>
                 {perk}
               </li>
@@ -118,7 +120,7 @@ export default function SignUpPage() {
         </aside>
 
         {/* right: form */}
-        <section className="rounded-3xl bg-white p-7 shadow-card">
+        <section className="rounded-lg bg-white p-7 shadow-card">
           <ol className="flex items-center gap-2 text-sm">
             {[
               { n: 1, label: "Your account", active: true },
@@ -238,7 +240,7 @@ export default function SignUpPage() {
                     <span
                       key={i}
                       className={`h-1.5 flex-1 rounded-full ${
-                        i < score ? "bg-emerald-500" : "bg-cream-200"
+                        i < score ? "bg-success" : "bg-cream-200"
                       }`}
                     />
                   ))}
@@ -301,7 +303,7 @@ export default function SignUpPage() {
             {error && (
               <p
                 role="alert"
-                className="mt-4 rounded-xl bg-accent-coral/15 px-4 py-3 text-sm font-medium text-accent-coral"
+                className="mt-4 rounded-sm bg-accent-coral/15 px-4 py-3 text-sm font-medium text-accent-coral"
               >
                 {error}
               </p>

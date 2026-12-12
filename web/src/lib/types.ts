@@ -48,7 +48,6 @@ export interface Product {
   rating: number;
   reviewCount: number;
   soldCount?: number;
-  gradient?: string; // tailwind gradient classes for the placeholder visual
   badge?: string;
 }
 

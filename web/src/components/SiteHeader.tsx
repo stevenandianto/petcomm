@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Search, ShoppingCart, Truck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Logo } from "./Logo";
@@ -37,7 +38,9 @@ export function SiteHeader() {
           promise in the header is worse than a shorter header. */}
       <div className="bg-ink text-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-6 gap-y-1 px-4 py-2 text-xs">
-          <span>🚚 JNE, SiCepat &amp; GoSend instant</span>
+          <span className="flex items-center gap-1.5">
+            <Truck size={16} aria-hidden /> JNE, SiCepat &amp; GoSend instant
+          </span>
           <span className="opacity-40">·</span>
           <span>Vet-curated catalog</span>
         </div>
@@ -64,22 +67,13 @@ export function SiteHeader() {
 
           <form
             onSubmit={handleSearch}
-            className="ml-auto hidden max-w-sm flex-1 items-center gap-2 rounded-full border border-cream-200 bg-white px-4 py-2 lg:flex"
+            className="ml-auto hidden h-11 max-w-sm flex-1 items-center gap-2 rounded-full bg-brand-50 px-4 lg:flex"
           >
-            <svg
-              viewBox="0 0 24 24"
-              className="h-4 w-4 shrink-0 text-ink-400"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3-3" />
-            </svg>
+            <Search size={20} className="shrink-0 text-ink-500" aria-hidden />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="w-full bg-transparent text-sm outline-none placeholder:text-ink-400"
+              className="w-full bg-transparent text-sm outline-none placeholder:text-neutral-400"
               placeholder='Search "salmon kibble", "feather wand"…'
               aria-label="Search products"
             />
@@ -95,7 +89,7 @@ export function SiteHeader() {
                 {user.role === "admin" && (
                   <Link
                     href="/admin/orders"
-                    className="rounded-full bg-ink px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white"
+                    className="rounded-full bg-ink px-2.5 py-1 text-micro text-white"
                   >
                     Admin
                   </Link>
@@ -129,24 +123,14 @@ export function SiteHeader() {
             )}
             <Link
               href="/cart"
-              className="flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white"
+              className="flex h-11 items-center gap-2 rounded-full bg-brand px-4 text-body-md font-semibold text-white hover:bg-brand-600"
             >
-              <svg
-                viewBox="0 0 24 24"
-                className="h-4 w-4"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <circle cx="9" cy="20" r="1" />
-                <circle cx="18" cy="20" r="1" />
-                <path d="M2 3h3l2.4 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L22 7H6" />
-              </svg>
+              <ShoppingCart size={20} aria-hidden />
               Cart
               {/* Rendered only once localStorage has been read, so the server and
                   client markup agree. */}
               {cartReady && count > 0 && (
-                <span className="grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-xs font-bold">
+                <span className="grid h-5 min-w-5 place-items-center rounded-full bg-error px-1 text-micro text-white">
                   {count}
                 </span>
               )}

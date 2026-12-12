@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { Check, Star } from "lucide-react";
 import { useState } from "react";
 import { Product, formatIDR } from "@/lib/types";
+import { isLowStock } from "@/lib/product-helpers";
 import { ProductVisual } from "./ProductVisual";
 import { useCart } from "./CartProvider";
 
@@ -29,41 +31,33 @@ export function ProductCard({ product }: { product: Product }) {
   }
 
   return (
-    <div className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-card transition hover:shadow-lift">
+    <div className="flex flex-col overflow-hidden rounded-md bg-white shadow-card transition hover:shadow-raised active:shadow-none">
       <Link href={`/products/${product.id}`} className="relative block">
-        <ProductVisual
-          gradient={product.gradient}
-          className="aspect-[4/3] w-full rounded-none"
-          label={`${product.category}/${product.id}`}
-        />
+        <ProductVisual category={product.category} className="aspect-square w-full rounded-none" />
         {product.badge && (
-          <span className="absolute left-3 top-3 rounded-full bg-brand px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white">
+          <span className={`absolute left-2 top-2 rounded-xs px-1.5 py-0.5 text-micro text-white ${isLowStock(product) ? "bg-warning" : "bg-brand"}`}>
             {product.badge}
           </span>
         )}
         {soldOut && (
-          <span className="absolute right-3 top-3 rounded-full bg-ink px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white">
+          <span className="absolute right-2 top-2 rounded-xs bg-error px-1.5 py-0.5 text-micro text-white">
             Sold out
           </span>
         )}
       </Link>
 
-      <div className="flex flex-1 flex-col p-4">
-        <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-400">
-          {product.brand}
-        </p>
+      <div className="flex flex-1 flex-col p-3">
+        <p className="text-caption text-ink-500">{product.brand}</p>
         <Link href={`/products/${product.id}`}>
-          <h3 className="mt-0.5 font-display font-bold leading-tight text-ink hover:underline">
+          <h3 className="mt-0.5 line-clamp-2 text-body-md font-semibold text-ink hover:underline">
             {product.name}
           </h3>
         </Link>
 
-        <div className="mt-3 flex items-center justify-between">
-          <span className="font-display text-lg font-extrabold">
-            {formatIDR(product.price)}
-          </span>
-          <span className="flex items-center gap-1 text-sm text-ink-500">
-            <span className="text-accent-gold">★</span>
+        <div className="mt-2 flex items-center justify-between">
+          <span className="text-price-md font-bold tabular-nums">{formatIDR(product.price)}</span>
+          <span className="flex items-center gap-1 text-caption text-ink-500">
+            <Star size={16} strokeWidth={2} className="fill-cream-300 text-cream-700" aria-hidden />
             {product.rating}
           </span>
         </div>
@@ -72,14 +66,14 @@ export function ProductCard({ product }: { product: Product }) {
           type="button"
           onClick={handleAdd}
           disabled={!ready || soldOut || headroom <= 0}
-          className="btn-ghost mt-3 w-full py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-50"
+          className="btn-ghost mt-3 w-full btn-sm disabled:cursor-not-allowed disabled:opacity-50"
         >
           {soldOut
             ? "Sold out"
             : headroom <= 0
               ? `All ${product.stock} in your cart`
               : justAdded
-                ? "Added ✓"
+                ? <><Check size={20} aria-hidden /> Added</>
                 : inCart > 0
                   ? `Add another (${inCart} in cart)`
                   : "Add to cart"}
