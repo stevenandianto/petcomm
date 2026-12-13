@@ -34,7 +34,7 @@ func (h *PetHandler) Create(c *gin.Context) {
 
 	var req petReq
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": msgBadInput})
 		return
 	}
 
@@ -46,7 +46,7 @@ func (h *PetHandler) Create(c *gin.Context) {
 		AgeYears: int(req.AgeYears),
 	}
 	if err := h.DB.Create(&pet).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not create pet"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Data hewan gagal disimpan."})
 		return
 	}
 	c.JSON(http.StatusCreated, gin.H{"pet": pet})
@@ -56,7 +56,7 @@ func (h *PetHandler) List(c *gin.Context) {
 	userID := c.MustGet("userID").(uuid.UUID)
 	var pets []models.Pet
 	if err := h.DB.Where("user_id = ?", userID).Order("id").Find(&pets).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not fetch pets"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Data hewan gagal dimuat."})
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"pets": pets})
@@ -72,7 +72,7 @@ func (h *PetHandler) Update(c *gin.Context) {
 
 	var req petReq
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": msgBadInput})
 		return
 	}
 
@@ -85,7 +85,7 @@ func (h *PetHandler) Update(c *gin.Context) {
 	pet.AgeYears = int(req.AgeYears)
 
 	if err := h.DB.Save(&pet).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not update pet"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Data hewan gagal diperbarui."})
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"pet": pet})
@@ -100,7 +100,7 @@ func (h *PetHandler) Delete(c *gin.Context) {
 	}
 
 	if err := h.DB.Delete(&models.Pet{}, "id = ?", pet.ID).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not delete pet"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Data hewan gagal dihapus."})
 		return
 	}
 	// Best-effort: an orphaned file is untidy, not a failure worth reporting.
@@ -115,7 +115,7 @@ func (h *PetHandler) UploadPhoto(c *gin.Context) {
 	userID := c.MustGet("userID").(uuid.UUID)
 
 	if h.Uploads == nil {
-		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "photo uploads are not configured"})
+		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "Unggah foto belum diatur di server ini."})
 		return
 	}
 
@@ -126,7 +126,7 @@ func (h *PetHandler) UploadPhoto(c *gin.Context) {
 
 	file, err := c.FormFile("photo")
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "expected a file in the 'photo' field"})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Pilih foto dulu, ya."})
 		return
 	}
 
@@ -134,17 +134,17 @@ func (h *PetHandler) UploadPhoto(c *gin.Context) {
 	switch {
 	case errors.Is(err, services.ErrPhotoTooLarge):
 		c.JSON(http.StatusRequestEntityTooLarge, gin.H{
-			"error":   "that image is too large",
+			"error":   "Gambar ini terlalu besar.",
 			"maxSize": h.Uploads.MaxBytes,
 		})
 		return
 	case errors.Is(err, services.ErrPhotoUnsupported):
 		c.JSON(http.StatusUnsupportedMediaType, gin.H{
-			"error": "only JPEG, PNG and WebP images are accepted",
+			"error": "Hanya gambar JPEG, PNG, dan WebP yang bisa diunggah.",
 		})
 		return
 	case err != nil:
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not store the image"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gambar gagal disimpan."})
 		return
 	}
 
@@ -153,7 +153,7 @@ func (h *PetHandler) UploadPhoto(c *gin.Context) {
 	if err := h.DB.Save(&pet).Error; err != nil {
 		// Don't leave a file behind that no row points at.
 		_ = h.Uploads.Remove(url)
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not update pet"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Data hewan gagal diperbarui."})
 		return
 	}
 	if previous != "" && previous != url {
@@ -169,13 +169,13 @@ func (h *PetHandler) UploadPhoto(c *gin.Context) {
 func (h *PetHandler) ownedPet(c *gin.Context, userID uuid.UUID) (models.Pet, bool) {
 	petID, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid pet id"})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "ID hewan tidak valid."})
 		return models.Pet{}, false
 	}
 
 	var pet models.Pet
 	if err := h.DB.Where("id = ? AND user_id = ?", petID, userID).First(&pet).Error; err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "pet not found"})
+		c.JSON(http.StatusNotFound, gin.H{"error": "Data hewan tidak ditemukan."})
 		return models.Pet{}, false
 	}
 	return pet, true

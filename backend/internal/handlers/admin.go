@@ -42,7 +42,7 @@ type productReq struct {
 func (h *AdminHandler) CreateProduct(c *gin.Context) {
 	var req productReq
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": msgBadInput})
 		return
 	}
 
@@ -59,7 +59,7 @@ func (h *AdminHandler) CreateProduct(c *gin.Context) {
 		// real reviews, and there is no review system to derive them from.
 	}
 	if err := h.DB.Create(&product).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not create product"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Produk gagal dibuat."})
 		return
 	}
 	c.JSON(http.StatusCreated, gin.H{"product": product})
@@ -68,19 +68,19 @@ func (h *AdminHandler) CreateProduct(c *gin.Context) {
 func (h *AdminHandler) UpdateProduct(c *gin.Context) {
 	id, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid product id"})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "ID produk tidak valid."})
 		return
 	}
 
 	var product models.Product
 	if err := h.DB.First(&product, "id = ?", id).Error; err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "product not found"})
+		c.JSON(http.StatusNotFound, gin.H{"error": "Produk tidak ditemukan."})
 		return
 	}
 
 	var req productReq
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": msgBadInput})
 		return
 	}
 
@@ -94,7 +94,7 @@ func (h *AdminHandler) UpdateProduct(c *gin.Context) {
 	product.PetCategory = req.PetCategory
 
 	if err := h.DB.Save(&product).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not update product"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Produk gagal diperbarui."})
 		return
 	}
 	// Returns the row as saved, rather than the pre-update copy the map-based version
@@ -105,19 +105,19 @@ func (h *AdminHandler) UpdateProduct(c *gin.Context) {
 func (h *AdminHandler) DeleteProduct(c *gin.Context) {
 	id, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid product id"})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "ID produk tidak valid."})
 		return
 	}
 
 	res := h.DB.Delete(&models.Product{}, "id = ?", id)
 	if res.Error != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not delete product"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Produk gagal dihapus."})
 		return
 	}
 	// Previously this reported success for a product that never existed, so a typo in
 	// the id looked like a completed deletion.
 	if res.RowsAffected == 0 {
-		c.JSON(http.StatusNotFound, gin.H{"error": "product not found"})
+		c.JSON(http.StatusNotFound, gin.H{"error": "Produk tidak ditemukan."})
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"ok": true})
@@ -140,7 +140,7 @@ func (h *AdminHandler) ListOrders(c *gin.Context) {
 			string(models.StatusCancelled):         true,
 		}
 		if !valid[status] {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "unknown status"})
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Status tidak dikenal."})
 			return
 		}
 		query = query.Where("status = ?", status)
@@ -151,7 +151,7 @@ func (h *AdminHandler) ListOrders(c *gin.Context) {
 	const limit = 200
 	var orders []models.Order
 	if err := query.Limit(limit).Find(&orders).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not fetch orders"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Pesanan gagal dimuat."})
 		return
 	}
 
@@ -162,7 +162,7 @@ func (h *AdminHandler) ListPaidOrders(c *gin.Context) {
 	var orders []models.Order
 	if err := h.DB.Preload("Items").Where("status = ?", models.StatusPaid).
 		Order("created_at asc").Find(&orders).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not fetch orders"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Pesanan gagal dimuat."})
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"orders": orders})
@@ -177,13 +177,13 @@ type shipReq struct {
 func (h *AdminHandler) ShipOrder(c *gin.Context) {
 	id, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid order id"})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "ID pesanan tidak valid."})
 		return
 	}
 
 	var req shipReq
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": msgBadInput})
 		return
 	}
 	updates := map[string]interface{}{
@@ -198,11 +198,11 @@ func (h *AdminHandler) ShipOrder(c *gin.Context) {
 		Where("id = ? AND status = ?", id, models.StatusPaid).
 		Updates(updates)
 	if res.Error != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not update order"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Pesanan gagal diperbarui."})
 		return
 	}
 	if res.RowsAffected == 0 {
-		c.JSON(http.StatusConflict, gin.H{"error": "order not found or not in paid state"})
+		c.JSON(http.StatusConflict, gin.H{"error": "Pesanan tidak ditemukan atau belum dibayar."})
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"ok": true})
