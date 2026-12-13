@@ -62,14 +62,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   } catch {
     // fetch only rejects on network-level failure, which is worth distinguishing
     // from an HTTP error the server chose to send.
-    throw new ApiError(0, "Cannot reach the server. Check your connection.");
+    throw new ApiError(0, "Server tidak bisa dihubungi. Cek koneksimu.");
   }
 
   if (!res.ok) {
     const body = await res.json().catch(() => null);
     throw new ApiError(
       res.status,
-      body?.error || res.statusText || "Something went wrong",
+      body?.error || res.statusText || "Ada yang salah",
       body?.retryAfter
     );
   }
@@ -187,11 +187,11 @@ export const api = {
         credentials: "include",
       });
     } catch {
-      throw new ApiError(0, "Cannot reach the server. Check your connection.");
+      throw new ApiError(0, "Server tidak bisa dihubungi. Cek koneksimu.");
     }
     if (!res.ok) {
       const body = await res.json().catch(() => null);
-      throw new ApiError(res.status, body?.error || "Could not upload that photo");
+      throw new ApiError(res.status, body?.error || "Foto gagal diunggah");
     }
     return (await res.json()) as { pet: Pet };
   },

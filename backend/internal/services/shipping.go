@@ -40,10 +40,10 @@ type Courier struct {
 // couriers are the options in the checkout design (slide 36), in display order.
 // Rates are Jakarta-to-Jakarta per billed kilogram.
 var couriers = []Courier{
-	{Name: "JNE REG", RatePerKg: 9000, ETA: "2–3 days"},
-	{Name: "JNE YES", RatePerKg: 18000, ETA: "Next day"},
-	{Name: "SiCepat BEST", RatePerKg: 10000, ETA: "1–2 days"},
-	{Name: gosendCourier, RatePerKg: 30000, ETA: "Within 90 minutes"},
+	{Name: "JNE REG", RatePerKg: 9000, ETA: "2–3 hari"},
+	{Name: "JNE YES", RatePerKg: 18000, ETA: "Sampai besok"},
+	{Name: "SiCepat BEST", RatePerKg: 10000, ETA: "1–2 hari"},
+	{Name: gosendCourier, RatePerKg: 30000, ETA: "Maks. 90 menit"},
 }
 
 func courierByName(name string) (Courier, bool) {

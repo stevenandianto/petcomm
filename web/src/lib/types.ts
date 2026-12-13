@@ -10,6 +10,25 @@ export type ProductCategory =
   | "accessories"
   | "grooming";
 
+/** Indonesian UI labels. Indonesian has no plural, so one label serves "cat" and "cats". */
+export const PET_TYPE_LABEL: Record<PetType, string> = {
+  cat: "Kucing",
+  dog: "Anjing",
+  rabbit: "Kelinci",
+  bird: "Burung",
+  fish: "Ikan",
+  other: "Lainnya",
+};
+
+export const CATEGORY_LABEL: Record<ProductCategory, string> = {
+  food: "Makanan",
+  treats: "Camilan",
+  toys: "Mainan",
+  health: "Kesehatan",
+  accessories: "Aksesoris",
+  grooming: "Grooming",
+};
+
 export interface Pet {
   id: string;
   userId: string;
@@ -63,6 +82,14 @@ export type OrderStatus =
   | "completed"
   /** Set when the gateway reports deny/expire/cancel; reserved stock is returned. */
   | "cancelled";
+
+export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
+  waiting_for_payment: "Menunggu pembayaran",
+  paid: "Dibayar",
+  shipped: "Dikirim",
+  completed: "Selesai",
+  cancelled: "Dibatalkan",
+};
 
 /**
  * Mirrors the Go model exactly. The previous shape invented a `productName` on each

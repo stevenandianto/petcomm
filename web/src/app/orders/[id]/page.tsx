@@ -16,30 +16,30 @@ import { formatIDR, type Order, type OrderStatus } from "@/lib/types";
  */
 const STATUS: Record<OrderStatus, { label: string; tone: string; blurb: string }> = {
   waiting_for_payment: {
-    label: "Waiting for payment",
+    label: "Menunggu pembayaran",
     tone: "bg-accent-gold/30 text-ink",
     blurb:
-      "Your items are reserved until this is paid. Unpaid orders expire and the stock is released.",
+      "Barangmu ditahan sampai pesanan dibayar. Pesanan yang tidak dibayar akan kedaluwarsa dan stoknya dilepas.",
   },
   paid: {
-    label: "Paid",
+    label: "Dibayar",
     tone: "bg-accent-mint text-mint-700",
-    blurb: "Payment received. We're preparing your parcel.",
+    blurb: "Pembayaran diterima. Paketmu sedang kami siapkan.",
   },
   shipped: {
-    label: "Shipped",
+    label: "Dikirim",
     tone: "bg-brand-soft text-brand",
-    blurb: "On its way. Use the tracking number below with your courier.",
+    blurb: "Paket sedang dalam perjalanan. Lacak pakai nomor resi di bawah di situs kurirnya.",
   },
   completed: {
-    label: "Completed",
+    label: "Selesai",
     tone: "bg-accent-mint text-mint-700",
-    blurb: "Delivered. Thanks for shopping with us.",
+    blurb: "Paket sudah diterima. Terima kasih sudah belanja di sini.",
   },
   cancelled: {
-    label: "Cancelled",
+    label: "Dibatalkan",
     tone: "bg-cream-200 text-ink-500",
-    blurb: "This order was cancelled and the stock returned to inventory.",
+    blurb: "Pesanan ini dibatalkan dan stoknya sudah dikembalikan.",
   },
 };
 
@@ -86,7 +86,7 @@ function OrderDetail({ params }: { params: { id: string } }) {
               const { product } = await api.getProduct(item.productId);
               resolved[item.productId] = product.name;
             } catch {
-              resolved[item.productId] = "Item no longer in the catalog";
+              resolved[item.productId] = "Produk sudah tidak ada di katalog";
             }
           })
         );
@@ -96,8 +96,8 @@ function OrderDetail({ params }: { params: { id: string } }) {
         if (cancelled) return;
         setError(
           err instanceof ApiError && err.status === 404
-            ? "We couldn't find that order."
-            : "Could not load this order."
+            ? "Pesanan itu tidak ditemukan."
+            : "Pesanan ini gagal dimuat."
         );
       })
       .finally(() => {
@@ -140,12 +140,12 @@ function OrderDetail({ params }: { params: { id: string } }) {
     } catch (err) {
       if (err instanceof ApiError && err.status === 503) {
         setPayError(
-          "Payments aren't configured on this deployment yet. No gateway key is set."
+          "Pembayaran belum diatur di server ini. Kunci payment gateway belum diisi."
         );
       } else if (err instanceof ApiError && err.status === 502) {
-        setPayError("The payment gateway didn't respond. Please try again.");
+        setPayError("Payment gateway tidak merespons. Coba lagi, ya.");
       } else {
-        setPayError(err instanceof Error ? err.message : "Could not start payment.");
+        setPayError(err instanceof Error ? err.message : "Pembayaran gagal dimulai.");
       }
       setPaying(false);
     }
@@ -160,8 +160,8 @@ function OrderDetail({ params }: { params: { id: string } }) {
     } catch (err) {
       setReceiptError(
         err instanceof ApiError && err.status === 409
-          ? "This order can't be confirmed yet — it hasn't shipped."
-          : "Could not confirm delivery. Please try again."
+          ? "Pesanan ini belum bisa dikonfirmasi karena belum dikirim."
+          : "Konfirmasi gagal. Coba lagi, ya."
       );
     } finally {
       setConfirmingReceipt(false);
@@ -183,7 +183,7 @@ function OrderDetail({ params }: { params: { id: string } }) {
           <div className="rounded-lg bg-white p-10 text-center shadow-card">
             <p className="font-display text-2xl font-extrabold">{error}</p>
             <Link href="/products" className="btn-primary mt-6 inline-flex">
-              Back to the catalog
+              Kembali ke katalog
             </Link>
           </div>
         )}
@@ -194,7 +194,7 @@ function OrderDetail({ params }: { params: { id: string } }) {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-mono text-xs uppercase tracking-widest text-ink-400">
-                    Order {order.id.slice(0, 8)}
+                    Pesanan {order.id.slice(0, 8)}
                   </p>
                   <h1 className="mt-1 font-display text-3xl font-extrabold">
                     {status.label}
@@ -208,7 +208,7 @@ function OrderDetail({ params }: { params: { id: string } }) {
               </div>
               <p className="mt-3 text-ink-500">
                 {confirming
-                  ? "Confirming your payment with the gateway… this usually takes a few seconds."
+                  ? "Sedang mengecek pembayaranmu… biasanya cuma beberapa detik."
                   : status.blurb}
               </p>
 
@@ -220,16 +220,16 @@ function OrderDetail({ params }: { params: { id: string } }) {
                     className="btn-primary w-full disabled:opacity-60 sm:w-auto"
                   >
                     {paying
-                      ? "Opening payment…"
+                      ? "Membuka pembayaran…"
                       : confirming
-                        ? "Checking…"
+                        ? "Mengecek…"
                         : order.paymentRedirectUrl
-                          ? "Continue payment →"
-                          : `Pay ${formatIDR(order.totalAmount)} →`}
+                          ? "Lanjutkan pembayaran →"
+                          : `Bayar ${formatIDR(order.totalAmount)} →`}
                   </button>
                   <p className="mt-2 text-xs text-ink-400">
-                    You&apos;ll be taken to Midtrans to choose how to pay. Card details
-                    never reach PetCommerce.
+                    Kamu akan diarahkan ke Midtrans untuk memilih cara bayar. Data kartu
+                    tidak pernah sampai ke PetCommerce.
                   </p>
                   {payError && (
                     <p
@@ -260,11 +260,11 @@ function OrderDetail({ params }: { params: { id: string } }) {
                     disabled={confirmingReceipt}
                     className="btn-dark w-full disabled:opacity-60 sm:w-auto"
                   >
-                    {confirmingReceipt ? "Confirming…" : "I received it"}
+                    {confirmingReceipt ? "Mengonfirmasi…" : "Pesanan sudah diterima"}
                   </button>
                   <p className="mt-2 text-xs text-ink-400">
-                    Confirming closes the order. Only you can do this — we have no
-                    courier feed telling us it arrived.
+                    Konfirmasi akan menutup pesanan. Cuma kamu yang bisa melakukannya, karena
+                    kami tidak menerima data pelacakan dari kurir.
                   </p>
                   {receiptError && (
                     <p
@@ -279,12 +279,12 @@ function OrderDetail({ params }: { params: { id: string } }) {
             </div>
 
             <section className="mt-5 rounded-lg bg-white p-7 shadow-card">
-              <h2 className="font-display text-xl font-extrabold">Progress</h2>
+              <h2 className="font-display text-xl font-extrabold">Status</h2>
               <OrderTimeline order={order} />
             </section>
 
             <section className="mt-5 rounded-lg bg-white p-7 shadow-card">
-              <h2 className="font-display text-xl font-extrabold">Items</h2>
+              <h2 className="font-display text-xl font-extrabold">Barang</h2>
               <ul className="mt-4 divide-y divide-cream-200 text-sm">
                 {(order.items ?? []).map((item) => (
                   <li key={item.id} className="flex justify-between gap-3 py-3">
@@ -308,11 +308,11 @@ function OrderDetail({ params }: { params: { id: string } }) {
 
               <dl className="mt-4 space-y-2 border-t border-cream-200 pt-4 text-sm">
                 <div className="flex justify-between">
-                  <dt className="text-ink-500">Products</dt>
+                  <dt className="text-ink-500">Produk</dt>
                   <dd className="font-semibold">{formatIDR(itemsTotal)}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-ink-500">Shipping · {order.courier}</dt>
+                  <dt className="text-ink-500">Ongkir · {order.courier}</dt>
                   <dd className="font-semibold">{formatIDR(order.shippingCost)}</dd>
                 </div>
                 <div className="flex items-baseline justify-between border-t border-cream-200 pt-3">
@@ -325,7 +325,7 @@ function OrderDetail({ params }: { params: { id: string } }) {
             </section>
 
             <section className="mt-5 rounded-lg bg-white p-7 shadow-card">
-              <h2 className="font-display text-xl font-extrabold">Shipping to</h2>
+              <h2 className="font-display text-xl font-extrabold">Dikirim ke</h2>
               <p className="mt-3 text-sm">
                 <strong>{order.recipientName}</strong> · {order.phone}
                 <span className="mt-1 block text-ink-500">
@@ -337,10 +337,10 @@ function OrderDetail({ params }: { params: { id: string } }) {
 
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/orders" className="btn-ghost">
-                ← All orders
+                ← Semua pesanan
               </Link>
               <Link href="/products" className="btn-ghost">
-                Keep shopping
+                Lanjut belanja
               </Link>
             </div>
           </>

@@ -24,20 +24,20 @@ describe("order timeline (FR-4.2)", () => {
   it("shows only the steps this system can actually record", () => {
     render(<OrderTimeline order={makeOrder()} />);
 
-    for (const step of ["Order placed", "Payment received", "Shipped", "Delivered"]) {
+    for (const step of ["Pesanan dibuat", "Pembayaran diterima", "Dikirim", "Diterima"]) {
       expect(screen.getByText(step)).toBeInTheDocument();
     }
 
     // The design also shows these two, but there is no warehouse integration and no
     // courier tracking feed — they would be steps that can never light up.
-    expect(screen.queryByText(/packed by warehouse/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/out for delivery/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/dikemas/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/sedang diantar/i)).not.toBeInTheDocument();
   });
 
   it("marks unreached steps as not yet rather than inventing a time", () => {
     render(<OrderTimeline order={makeOrder()} />);
     // Only the order itself has happened, so three steps are outstanding.
-    expect(screen.getAllByText("Not yet")).toHaveLength(3);
+    expect(screen.getAllByText("Belum")).toHaveLength(3);
   });
 
   it("renders a time for every transition that happened", () => {
@@ -52,7 +52,7 @@ describe("order timeline (FR-4.2)", () => {
       />
     );
 
-    expect(screen.queryByText("Not yet")).not.toBeInTheDocument();
+    expect(screen.queryByText("Belum")).not.toBeInTheDocument();
     // Four distinct timestamps, one per step.
     const times = screen.getAllByText(/\d{1,2}[.:]\d{2}/);
     expect(times.length).toBeGreaterThanOrEqual(4);
@@ -87,13 +87,13 @@ describe("order timeline (FR-4.2)", () => {
       />
     );
 
-    expect(screen.getByText("Order placed")).toBeInTheDocument();
-    expect(screen.getByText("Cancelled")).toBeInTheDocument();
-    expect(screen.getByText(/stock was released/i)).toBeInTheDocument();
+    expect(screen.getByText("Pesanan dibuat")).toBeInTheDocument();
+    expect(screen.getByText("Dibatalkan")).toBeInTheDocument();
+    expect(screen.getByText(/stok yang ditahan sudah dilepas/i)).toBeInTheDocument();
 
-    expect(screen.queryByText("Payment received")).not.toBeInTheDocument();
-    expect(screen.queryByText("Shipped")).not.toBeInTheDocument();
-    expect(screen.queryByText("Delivered")).not.toBeInTheDocument();
+    expect(screen.queryByText("Pembayaran diterima")).not.toBeInTheDocument();
+    expect(screen.queryByText("Dikirim")).not.toBeInTheDocument();
+    expect(screen.queryByText("Diterima")).not.toBeInTheDocument();
   });
 
   // A malformed timestamp from the API must not render "Invalid Date".

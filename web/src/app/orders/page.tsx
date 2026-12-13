@@ -6,17 +6,17 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { SiteHeader } from "@/components/SiteHeader";
 import { api } from "@/lib/api";
-import { formatIDR, type Order, type OrderStatus } from "@/lib/types";
+import { ORDER_STATUS_LABEL, formatIDR, type Order, type OrderStatus } from "@/lib/types";
 
 /** Tabs from design slide 39. "Active" is anything not yet finished either way. */
 const TABS = {
   active: {
-    label: "Active",
+    label: "Aktif",
     matches: (s: OrderStatus) =>
       s === "waiting_for_payment" || s === "paid" || s === "shipped",
   },
-  completed: { label: "Completed", matches: (s: OrderStatus) => s === "completed" },
-  cancelled: { label: "Cancelled", matches: (s: OrderStatus) => s === "cancelled" },
+  completed: { label: "Selesai", matches: (s: OrderStatus) => s === "completed" },
+  cancelled: { label: "Dibatalkan", matches: (s: OrderStatus) => s === "cancelled" },
 } as const;
 
 type TabKey = keyof typeof TABS;
@@ -29,13 +29,6 @@ const STATUS_TONE: Record<OrderStatus, string> = {
   cancelled: "bg-cream-200 text-ink-500",
 };
 
-const STATUS_LABEL: Record<OrderStatus, string> = {
-  waiting_for_payment: "Waiting for payment",
-  paid: "Paid",
-  shipped: "Shipped",
-  completed: "Completed",
-  cancelled: "Cancelled",
-};
 
 function OrdersList() {
   const router = useRouter();
@@ -54,7 +47,7 @@ function OrdersList() {
         if (!cancelled) setOrders(orders);
       })
       .catch(() => {
-        if (!cancelled) setError("Could not load your orders.");
+        if (!cancelled) setError("Pesananmu gagal dimuat.");
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -81,7 +74,7 @@ function OrdersList() {
     <div className="min-h-screen">
       <SiteHeader />
       <main className="mx-auto max-w-3xl px-4 py-8">
-        <h1 className="font-display text-4xl font-extrabold">Your orders</h1>
+        <h1 className="font-display text-4xl font-extrabold">Pesananmu</h1>
 
         <div className="mt-5 flex flex-wrap gap-2">
           {(Object.keys(TABS) as TabKey[]).map((key) => (
@@ -117,12 +110,12 @@ function OrdersList() {
             <Package size={48} aria-hidden className="mx-auto text-brand" />
             <p className="mt-4 font-display text-2xl font-extrabold">
               {orders.length === 0
-                ? "No orders yet."
-                : `Nothing ${TABS[tab]?.label.toLowerCase() ?? "here"}.`}
+                ? "Belum ada pesanan."
+                : `Belum ada pesanan ${TABS[tab]?.label.toLowerCase() ?? ""}.`}
             </p>
             {orders.length === 0 && (
               <Link href="/products" className="btn-primary mt-6 inline-flex">
-                Browse the catalog
+                Lihat katalog
               </Link>
             )}
           </div>
@@ -147,7 +140,7 @@ function OrdersList() {
                           {order.id.slice(0, 8)}
                         </p>
                         <p className="mt-1 font-display text-lg font-extrabold">
-                          {itemCount} {itemCount === 1 ? "item" : "items"} ·{" "}
+                          {itemCount} barang ·{" "}
                           {formatIDR(order.totalAmount)}
                         </p>
                       </div>
@@ -156,7 +149,7 @@ function OrdersList() {
                           STATUS_TONE[order.status]
                         }`}
                       >
-                        {STATUS_LABEL[order.status]}
+                        {ORDER_STATUS_LABEL[order.status]}
                       </span>
                     </div>
 
@@ -168,12 +161,12 @@ function OrdersList() {
 
                     {order.status === "waiting_for_payment" && (
                       <p className="mt-3 text-sm font-semibold text-brand">
-                        Pay now →
+                        Bayar sekarang →
                       </p>
                     )}
                     {order.status === "shipped" && (
                       <p className="mt-3 text-sm font-semibold text-brand">
-                        Confirm delivery →
+                        Konfirmasi diterima →
                       </p>
                     )}
                   </Link>

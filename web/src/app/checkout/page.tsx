@@ -22,7 +22,7 @@ interface Line {
 }
 
 const EMPTY_FORM: AddressInput = {
-  label: "Home",
+  label: "Rumah",
   recipientName: "",
   phone: "",
   addressLine: "",
@@ -147,7 +147,7 @@ export default function CheckoutPage() {
         );
       } catch {
         setQuotes([]);
-        setQuoteError("Could not price shipping right now.");
+        setQuoteError("Ongkir belum bisa dihitung sekarang.");
       } finally {
         setLoadingQuotes(false);
       }
@@ -178,7 +178,7 @@ export default function CheckoutPage() {
       setForm(EMPTY_FORM);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Could not save that address."
+        err instanceof Error ? err.message : "Alamat gagal disimpan."
       );
     } finally {
       setSavingAddress(false);
@@ -211,12 +211,12 @@ export default function CheckoutPage() {
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
         setError(
-          "Someone bought the last of an item while you were checking out. Please review your cart."
+          "Ada produk yang keburu habis dibeli orang lain saat kamu checkout. Cek lagi keranjangmu, ya."
         );
       } else if (err instanceof ApiError && err.status === 502) {
-        setError("We couldn't get a shipping price for that address. Try another courier or address.");
+        setError("Ongkir ke alamat ini belum bisa dihitung. Coba kurir atau alamat lain.");
       } else {
-        setError(err instanceof Error ? err.message : "Could not place the order.");
+        setError(err instanceof Error ? err.message : "Pesanan gagal dibuat.");
       }
       setPlacing(false);
     }
@@ -232,11 +232,11 @@ export default function CheckoutPage() {
         <main className="mx-auto max-w-3xl px-4 py-16 text-center">
           <ShoppingCart size={48} aria-hidden className="mx-auto text-brand" />
           <h1 className="mt-4 font-display text-3xl font-extrabold">
-            Nothing to check out.
+            Belum ada yang bisa di-checkout.
           </h1>
-          <p className="mt-2 text-ink-500">Your cart is empty.</p>
+          <p className="mt-2 text-ink-500">Keranjangmu masih kosong.</p>
           <Link href="/products" className="btn-primary mt-6 inline-flex">
-            Browse the catalog
+            Lihat katalog
           </Link>
         </main>
       </div>
@@ -254,7 +254,7 @@ export default function CheckoutPage() {
               <Check size={14} aria-hidden />
             </span>
             <Link href="/cart" className="hover:underline">
-              Cart
+              Keranjang
             </Link>
           </li>
           <span className="h-px w-8 bg-cream-200" />
@@ -262,14 +262,14 @@ export default function CheckoutPage() {
             <span className="grid h-6 w-6 place-items-center rounded-full bg-brand text-xs font-bold text-white">
               2
             </span>
-            Shipping
+            Pengiriman
           </li>
           <span className="h-px w-8 bg-cream-200" />
           <li className="flex items-center gap-2 text-ink-400">
             <span className="grid h-6 w-6 place-items-center rounded-full bg-cream text-xs font-bold">
               3
             </span>
-            Payment
+            Pembayaran
           </li>
         </ol>
 
@@ -280,13 +280,13 @@ export default function CheckoutPage() {
             {/* address */}
             <section className="rounded-lg bg-white p-6 shadow-card">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-xl font-extrabold">Deliver to</h2>
+                <h2 className="font-display text-xl font-extrabold">Kirim ke</h2>
                 {addresses.length > 0 && !showForm && (
                   <button
                     onClick={() => setShowForm(true)}
                     className="text-sm font-semibold text-brand"
                   >
-                    + Add new
+                    + Tambah baru
                   </button>
                 )}
               </div>
@@ -313,7 +313,7 @@ export default function CheckoutPage() {
                           <strong className="mr-2">{a.label}</strong>
                           {a.isDefault && (
                             <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold uppercase text-ink-500">
-                              Default
+                              Utama
                             </span>
                           )}
                           <span className="mt-1 block">
@@ -342,12 +342,12 @@ export default function CheckoutPage() {
                         value={form.label}
                         onChange={(e) => setForm({ ...form, label: e.target.value })}
                         className="field mt-1.5"
-                        placeholder="Home"
+                        placeholder="Rumah"
                       />
                     </label>
                     <label className="block">
                       <span className="text-xs font-bold uppercase tracking-wide text-ink-500">
-                        Recipient
+                        Penerima
                       </span>
                       <input
                         required
@@ -362,7 +362,7 @@ export default function CheckoutPage() {
                   <div className="grid gap-4 sm:grid-cols-2">
                     <label className="block">
                       <span className="text-xs font-bold uppercase tracking-wide text-ink-500">
-                        Phone
+                        No. HP
                       </span>
                       <input
                         required
@@ -375,7 +375,7 @@ export default function CheckoutPage() {
                     </label>
                     <label className="block">
                       <span className="text-xs font-bold uppercase tracking-wide text-ink-500">
-                        City
+                        Kota
                       </span>
                       {/* A select, not a free-text field: only these cities can be
                           priced, and typing anything else would fail at checkout. */}
@@ -385,7 +385,7 @@ export default function CheckoutPage() {
                         onChange={(e) => setForm({ ...form, city: e.target.value })}
                         className="field mt-1.5 capitalize"
                       >
-                        <option value="">Choose a city…</option>
+                        <option value="">Pilih kota…</option>
                         {cities.map((c) => (
                           <option key={c} value={c} className="capitalize">
                             {c}
@@ -396,7 +396,7 @@ export default function CheckoutPage() {
                   </div>
                   <label className="block">
                     <span className="text-xs font-bold uppercase tracking-wide text-ink-500">
-                      Address
+                      Alamat
                     </span>
                     <input
                       required
@@ -410,7 +410,7 @@ export default function CheckoutPage() {
                   </label>
                   <label className="block sm:w-40">
                     <span className="text-xs font-bold uppercase tracking-wide text-ink-500">
-                      Postcode
+                      Kode pos
                     </span>
                     <input
                       value={form.postalCode}
@@ -427,7 +427,7 @@ export default function CheckoutPage() {
                       disabled={savingAddress}
                       className="btn-primary disabled:opacity-60"
                     >
-                      {savingAddress ? "Saving…" : "Save address"}
+                      {savingAddress ? "Menyimpan…" : "Simpan alamat"}
                     </button>
                     {addresses.length > 0 && (
                       <button
@@ -435,7 +435,7 @@ export default function CheckoutPage() {
                         onClick={() => setShowForm(false)}
                         className="btn-ghost"
                       >
-                        Cancel
+                        Batal
                       </button>
                     )}
                   </div>
@@ -446,15 +446,15 @@ export default function CheckoutPage() {
             {/* courier */}
             <section className="rounded-lg bg-white p-6 shadow-card">
               <div className="flex items-baseline justify-between">
-                <h2 className="font-display text-xl font-extrabold">Shipping</h2>
+                <h2 className="font-display text-xl font-extrabold">Pengiriman</h2>
                 <span className="text-sm text-ink-400">
-                  {(totalWeight / 1000).toFixed(1)} kg total
+                  Total {(totalWeight / 1000).toFixed(1)} kg
                 </span>
               </div>
 
               {!selectedAddress ? (
                 <p className="mt-4 text-sm text-ink-400">
-                  Choose an address to see courier options.
+                  Pilih alamat untuk melihat pilihan kurir.
                 </p>
               ) : loadingQuotes ? (
                 <div className="mt-4 space-y-2">
@@ -500,7 +500,7 @@ export default function CheckoutPage() {
           {/* summary */}
           <aside className="lg:sticky lg:top-24 lg:self-start">
             <div className="rounded-lg bg-white p-6 shadow-card">
-              <h2 className="font-display text-xl font-extrabold">Order summary</h2>
+              <h2 className="font-display text-xl font-extrabold">Ringkasan pesanan</h2>
 
               <ul className="mt-4 space-y-2 text-sm">
                 {lines.map((l) => (
@@ -518,12 +518,12 @@ export default function CheckoutPage() {
 
               <dl className="mt-4 space-y-2 border-t border-cream-200 pt-4 text-sm">
                 <div className="flex justify-between">
-                  <dt className="text-ink-500">Products</dt>
+                  <dt className="text-ink-500">Produk</dt>
                   <dd className="font-semibold">{formatIDR(productsTotal)}</dd>
                 </div>
                 <div className="flex justify-between">
                   <dt className="text-ink-500">
-                    Shipping{courier ? ` · ${courier}` : ""}
+                    Ongkir{courier ? ` · ${courier}` : ""}
                   </dt>
                   <dd className="font-semibold">
                     {courier ? formatIDR(shippingCost) : "—"}
@@ -552,10 +552,10 @@ export default function CheckoutPage() {
                 disabled={!canPlace}
                 className="btn-primary mt-5 w-full disabled:opacity-60"
               >
-                {placing ? "Placing order…" : "Continue to payment →"}
+                {placing ? "Membuat pesanan…" : "Lanjut ke pembayaran →"}
               </button>
               <p className="mt-2 text-center text-xs text-ink-400">
-                Stock is reserved when the order is created.
+                Stok ditahan untukmu begitu pesanan dibuat.
               </p>
             </div>
           </aside>

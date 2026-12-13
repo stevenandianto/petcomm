@@ -11,10 +11,10 @@ import { useCart } from "./CartProvider";
 /** Each nav label maps to the filter it actually applies, so they stop all
  *  pointing at the same unfiltered /products. */
 const NAV: { label: string; href: string }[] = [
-  { label: "Shop", href: "/products" },
-  { label: "Cat", href: "/products?pet=cat" },
-  { label: "Dog", href: "/products?pet=dog" },
-  { label: "Small pets", href: "/products?pet=rabbit" },
+  { label: "Belanja", href: "/products" },
+  { label: "Kucing", href: "/products?pet=cat" },
+  { label: "Anjing", href: "/products?pet=dog" },
+  { label: "Hewan kecil", href: "/products?pet=rabbit" },
 ];
 
 export function SiteHeader() {
@@ -39,10 +39,10 @@ export function SiteHeader() {
       <div className="bg-ink text-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-6 gap-y-1 px-4 py-2 text-xs">
           <span className="flex items-center gap-1.5">
-            <Truck size={16} aria-hidden /> JNE, SiCepat &amp; GoSend instant
+            <Truck size={16} aria-hidden /> JNE, SiCepat &amp; GoSend Instan
           </span>
           <span className="opacity-40">·</span>
-          <span>Vet-curated catalog</span>
+          <span>Katalog pilihan dokter hewan</span>
         </div>
       </div>
 
@@ -74,8 +74,8 @@ export function SiteHeader() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               className="w-full bg-transparent text-sm outline-none placeholder:text-neutral-400"
-              placeholder='Search "salmon kibble", "feather wand"…'
-              aria-label="Search products"
+              placeholder='Cari "kibble salmon", "stik bulu"…'
+              aria-label="Cari produk"
             />
           </form>
 
@@ -98,19 +98,19 @@ export function SiteHeader() {
                   href="/orders"
                   className="hidden text-sm font-medium text-ink-700 hover:text-ink sm:block"
                 >
-                  Orders
+                  Pesanan
                 </Link>
                 <Link
                   href="/pet-profile"
                   className="text-sm font-medium text-ink-700 hover:text-ink"
                 >
-                  Hi {user.name.split(" ")[0]}
+                  Hai, {user.name.split(" ")[0]}
                 </Link>
                 <button
                   onClick={() => void signOut()}
                   className="text-sm font-medium text-ink-400 hover:text-ink"
                 >
-                  Sign out
+                  Keluar
                 </button>
               </>
             ) : (
@@ -118,7 +118,7 @@ export function SiteHeader() {
                 href="/signin"
                 className="text-sm font-medium text-ink-700 hover:text-ink"
               >
-                Sign in
+                Masuk
               </Link>
             )}
             <Link
@@ -126,7 +126,7 @@ export function SiteHeader() {
               className="flex h-11 items-center gap-2 rounded-full bg-brand px-4 text-body-md font-semibold text-white hover:bg-brand-600"
             >
               <ShoppingCart size={20} aria-hidden />
-              Cart
+              Keranjang
               {/* Rendered only once localStorage has been read, so the server and
                   client markup agree. */}
               {cartReady && count > 0 && (

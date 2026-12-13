@@ -6,7 +6,7 @@ import { ProductVisual } from "@/components/ProductVisual";
 import { AddToCart } from "@/components/AddToCart";
 import { api, ApiError } from "@/lib/api";
 import { enrichProduct, isLowStock } from "@/lib/product-helpers";
-import { formatIDR, type Product } from "@/lib/types";
+import { CATEGORY_LABEL, PET_TYPE_LABEL, formatIDR, type Product } from "@/lib/types";
 
 export const revalidate = 300;
 
@@ -31,7 +31,7 @@ export const revalidate = 300;
 function Stars({ rating }: { rating: number }) {
   const rounded = Math.round(rating);
   return (
-    <span className="inline-flex" role="img" aria-label={`${rating} out of 5`}>
+    <span className="inline-flex" role="img" aria-label={`${rating} dari 5`}>
       {[1, 2, 3, 4, 5].map((n) => (
         <Star
           key={n}
@@ -54,21 +54,23 @@ export default async function ProductDetail({ params }: { params: { id: string }
     throw err; // network or server failure: Next's error page, not a false "not found"
   }
 
+  const species = PET_TYPE_LABEL[product.petCategory] ?? product.petCategory;
+  const category = CATEGORY_LABEL[product.category] ?? product.category;
+
   return (
     <div className="min-h-screen">
       <SiteHeader />
       <main className="mx-auto max-w-6xl px-4 py-6">
         <nav className="flex flex-wrap items-center gap-2 text-sm text-ink-400">
-          <Link href="/home">Shop</Link> ›{" "}
-          <Link href={`/products?pet=${product.petCategory}`} className="capitalize">
-            {product.petCategory}
+          <Link href="/home">Belanja</Link> ›{" "}
+          <Link href={`/products?pet=${product.petCategory}`}>
+            {species}
           </Link>{" "}
           ›{" "}
           <Link
             href={`/products?pet=${product.petCategory}&category=${product.category}`}
-            className="capitalize"
           >
-            {product.category}
+            {category}
           </Link>{" "}
           › <span className="text-ink">{product.name}</span>
         </nav>
@@ -84,7 +86,7 @@ export default async function ProductDetail({ params }: { params: { id: string }
                 </span>
               )}
               <span className="rounded-full bg-cream px-3 py-1 text-xs font-bold uppercase text-ink-500">
-                For {product.petCategory}s
+                Untuk {species}
               </span>
             </div>
             <p className="mt-3 font-mono text-xs font-bold uppercase tracking-wider text-ink-400">
@@ -97,7 +99,7 @@ export default async function ProductDetail({ params }: { params: { id: string }
             <div className="mt-3 flex items-center gap-2 text-sm">
               <Stars rating={product.rating} />
               <strong>{product.rating}</strong>
-              <span className="text-ink-400">· {product.reviewCount} reviews</span>
+              <span className="text-ink-400">· {product.reviewCount} ulasan</span>
             </div>
 
             <div className="mt-4 flex items-end gap-3">
@@ -105,7 +107,7 @@ export default async function ProductDetail({ params }: { params: { id: string }
                 {formatIDR(product.price)}
               </span>
               <span className="pb-1 text-sm text-ink-400">
-                per {product.weightGrams / 1000}kg
+                per {product.weightGrams / 1000} kg
               </span>
             </div>
 
@@ -117,18 +119,18 @@ export default async function ProductDetail({ params }: { params: { id: string }
 
         <div className="mt-10 grid gap-6 lg:grid-cols-2">
           <div className="rounded-md bg-white p-6 shadow-card">
-            <h2 className="font-display text-2xl font-extrabold">Specs</h2>
+            <h2 className="font-display text-2xl font-extrabold">Spesifikasi</h2>
             <dl className="mt-4 divide-y divide-cream-200 text-sm">
               {[
-                ["Weight", `${product.weightGrams / 1000} kg`],
-                ["Brand", product.brand],
-                ["Category", product.category],
-                ["For", `${product.petCategory}s`],
-                ["In stock", `${product.stock} units`],
+                ["Berat", `${product.weightGrams / 1000} kg`],
+                ["Merek", product.brand],
+                ["Kategori", category],
+                ["Untuk", species],
+                ["Stok", `${product.stock} unit`],
               ].map(([k, v]) => (
                 <div key={k} className="flex justify-between py-2.5">
-                  <dt className="capitalize text-ink-500">{k}</dt>
-                  <dd className="font-semibold capitalize">{v}</dd>
+                  <dt className="text-ink-500">{k}</dt>
+                  <dd className="font-semibold">{v}</dd>
                 </div>
               ))}
             </dl>
@@ -141,12 +143,12 @@ export default async function ProductDetail({ params }: { params: { id: string }
                 <p className="font-display text-5xl font-extrabold">{product.rating}</p>
                 <Stars rating={product.rating} />
                 <p className="mt-1 text-xs text-ink-400">
-                  {product.reviewCount} reviews
+                  {product.reviewCount} ulasan
                 </p>
               </div>
               <p className="flex-1 text-sm text-ink-500">
-                Average across {product.reviewCount} verified purchases. Individual
-                reviews aren&apos;t published yet.
+                Rata-rata dari {product.reviewCount} pembelian terverifikasi. Ulasan
+                satu per satu belum ditampilkan.
               </p>
             </div>
           </div>

@@ -14,8 +14,8 @@ import { Logo } from "./Logo";
  * keeping customers out.
  */
 const TABS = [
-  { href: "/admin/orders", label: "Orders" },
-  { href: "/admin/products", label: "Products" },
+  { href: "/admin/orders", label: "Pesanan" },
+  { href: "/admin/products", label: "Produk" },
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
@@ -35,9 +35,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   if (!user) {
     return (
       <AdminMessage
-        title="Sign in to continue"
-        body="The admin panel needs an account with the admin role."
-        action={{ href: "/signin?next=/admin/orders", label: "Sign in" }}
+        title="Masuk untuk lanjut"
+        body="Panel admin butuh akun dengan peran admin."
+        action={{ href: "/signin?next=/admin/orders", label: "Masuk" }}
       />
     );
   }
@@ -45,9 +45,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   if (user.role !== "admin") {
     return (
       <AdminMessage
-        title="Not an admin account"
-        body={`${user.email} is a customer account. Ask whoever runs this deployment to grant the admin role — it is set out-of-band at boot, never through the app.`}
-        action={{ href: "/home", label: "Back to the shop" }}
+        title="Bukan akun admin"
+        body={`${user.email} adalah akun pelanggan. Minta pengelola server ini memberi peran admin. Peran ini diatur saat server dijalankan, bukan lewat aplikasi.`}
+        action={{ href: "/home", label: "Kembali ke toko" }}
       />
     );
   }
@@ -83,7 +83,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
           <span className="ml-auto text-sm text-ink-500">{user.email}</span>
           <Link href="/home" className="text-sm font-semibold text-brand">
-            Exit admin
+            Keluar dari admin
           </Link>
         </div>
       </header>
