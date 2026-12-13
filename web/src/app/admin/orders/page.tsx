@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { AdminShell } from "@/components/AdminShell";
 import { api, ApiError } from "@/lib/api";
-import { ORDER_STATUS_LABEL, formatIDR, type Order, type OrderStatus } from "@/lib/types";
+import { OrderStatusPill } from "@/components/OrderStatusPill";
+import { formatIDR, type Order, type OrderStatus } from "@/lib/types";
 
 /**
  * Order management (PRD §4): see paid orders, enter a tracking number to mark them
@@ -21,14 +22,6 @@ const FILTERS: { key: OrderStatus | "all"; label: string }[] = [
   { key: "cancelled", label: "Dibatalkan" },
   { key: "all", label: "Semua" },
 ];
-
-const STATUS_TONE: Record<OrderStatus, string> = {
-  waiting_for_payment: "bg-accent-gold/30 text-ink",
-  paid: "bg-accent-mint text-mint-700",
-  shipped: "bg-brand-soft text-brand",
-  completed: "bg-accent-mint text-mint-700",
-  cancelled: "bg-cream-200 text-ink-500",
-};
 
 export default function AdminOrdersPage() {
   const [filter, setFilter] = useState<OrderStatus | "all">("paid");
@@ -135,13 +128,13 @@ export default function AdminOrdersPage() {
       )}
 
       {!loading && error && (
-        <p className="mt-6 rounded-sm bg-accent-coral/15 px-4 py-3 text-sm text-accent-coral">
+        <p className="mt-6 alert-error">
           {error}
         </p>
       )}
 
       {!loading && !error && orders.length === 0 && (
-        <p className="mt-10 rounded-lg bg-white p-10 text-center text-ink-400 shadow-card">
+        <p className="mt-10 card rounded-lg p-10 text-center text-ink-400">
           {filter === "paid"
             ? "Tidak ada pesanan yang menunggu dikirim."
             : "Tidak ada pesanan dengan status ini."}
@@ -153,7 +146,7 @@ export default function AdminOrdersPage() {
           {orders.map((order) => {
             const itemCount = (order.items ?? []).reduce((n, i) => n + i.quantity, 0);
             return (
-              <li key={order.id} className="rounded-md bg-white p-5 shadow-card">
+              <li key={order.id} className="card p-5">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0">
                     <p className="font-mono text-xs uppercase tracking-widest text-ink-400">
@@ -189,13 +182,7 @@ export default function AdminOrdersPage() {
                   </div>
 
                   <div className="flex shrink-0 flex-col items-end gap-2">
-                    <span
-                      className={`rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide ${
-                        STATUS_TONE[order.status]
-                      }`}
-                    >
-                      {ORDER_STATUS_LABEL[order.status]}
-                    </span>
+                    <OrderStatusPill status={order.status} />
                     {order.status === "paid" && openId !== order.id && (
                       <button
                         onClick={() => openShipForm(order)}
@@ -262,7 +249,7 @@ export default function AdminOrdersPage() {
                     {shipError && (
                       <p
                         role="alert"
-                        className="mt-3 rounded-sm bg-accent-coral/15 px-4 py-3 text-sm font-medium text-accent-coral"
+                        className="mt-3 alert-error"
                       >
                         {shipError}
                       </p>

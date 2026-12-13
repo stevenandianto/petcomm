@@ -278,7 +278,7 @@ export default function CheckoutPage() {
         <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_20rem]">
           <div className="space-y-6">
             {/* address */}
-            <section className="rounded-lg bg-white p-6 shadow-card">
+            <section className="card rounded-lg p-6">
               <div className="flex items-center justify-between">
                 <h2 className="font-display text-xl font-extrabold">Kirim ke</h2>
                 {addresses.length > 0 && !showForm && (
@@ -444,7 +444,7 @@ export default function CheckoutPage() {
             </section>
 
             {/* courier */}
-            <section className="rounded-lg bg-white p-6 shadow-card">
+            <section className="card rounded-lg p-6">
               <div className="flex items-baseline justify-between">
                 <h2 className="font-display text-xl font-extrabold">Pengiriman</h2>
                 <span className="text-sm text-ink-400">
@@ -463,7 +463,7 @@ export default function CheckoutPage() {
                   ))}
                 </div>
               ) : quoteError ? (
-                <p className="mt-4 rounded-sm bg-accent-coral/15 px-4 py-3 text-sm text-accent-coral">
+                <p className="mt-4 alert-error">
                   {quoteError}
                 </p>
               ) : (
@@ -499,7 +499,7 @@ export default function CheckoutPage() {
 
           {/* summary */}
           <aside className="lg:sticky lg:top-24 lg:self-start">
-            <div className="rounded-lg bg-white p-6 shadow-card">
+            <div className="card rounded-lg p-6">
               <h2 className="font-display text-xl font-extrabold">Ringkasan pesanan</h2>
 
               <ul className="mt-4 space-y-2 text-sm">
@@ -541,7 +541,7 @@ export default function CheckoutPage() {
               {error && (
                 <p
                   role="alert"
-                  className="mt-4 rounded-sm bg-accent-coral/15 px-4 py-3 text-sm font-medium text-accent-coral"
+                  className="mt-4 alert-error"
                 >
                   {error}
                 </p>

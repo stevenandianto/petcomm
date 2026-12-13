@@ -103,7 +103,7 @@ function AdminMessage({
 }) {
   return (
     <div className="grid min-h-screen place-items-center bg-cream px-4">
-      <div className="max-w-md rounded-lg bg-white p-10 text-center shadow-card">
+      <div className="max-w-md card rounded-lg p-10 text-center">
         <h1 className="font-display text-2xl font-extrabold">{title}</h1>
         <p className="mt-3 text-ink-500">{body}</p>
         <Link href={action.href} className="btn-primary mt-6 inline-flex">

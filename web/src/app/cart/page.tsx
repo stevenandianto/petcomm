@@ -143,7 +143,7 @@ export default function CartPage() {
         )}
 
         {ready && !loading && resolved.length === 0 && (
-          <div className="mt-8 rounded-lg bg-white p-10 text-center shadow-card">
+          <div className="mt-8 card rounded-lg p-10 text-center">
             <ShoppingCart size={48} aria-hidden className="mx-auto text-brand" />
             <p className="mt-4 font-display text-2xl font-extrabold">
               Keranjangmu masih kosong.
@@ -163,7 +163,7 @@ export default function CartPage() {
               {resolved.map(({ product, quantity }) => (
                 <li
                   key={product.id}
-                  className="flex flex-wrap items-center gap-4 rounded-md bg-white p-4 shadow-card"
+                  className="flex flex-wrap items-center gap-4 card p-4"
                 >
                   <Link href={`/products/${product.id}`} className="shrink-0">
                     <ProductVisual
@@ -233,7 +233,7 @@ export default function CartPage() {
               ))}
             </ul>
 
-            <div className="mt-6 rounded-md bg-white p-6 shadow-card">
+            <div className="mt-6 card p-6">
               <div className="flex items-center justify-between">
                 <span className="text-ink-500">
                   Subtotal · {itemCount} barang

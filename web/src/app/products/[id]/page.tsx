@@ -118,7 +118,7 @@ export default async function ProductDetail({ params }: { params: { id: string }
         </div>
 
         <div className="mt-10 grid gap-6 lg:grid-cols-2">
-          <div className="rounded-md bg-white p-6 shadow-card">
+          <div className="card p-6">
             <h2 className="font-display text-2xl font-extrabold">Spesifikasi</h2>
             <dl className="mt-4 divide-y divide-cream-200 text-sm">
               {[
@@ -136,7 +136,7 @@ export default async function ProductDetail({ params }: { params: { id: string }
             </dl>
           </div>
 
-          <div className="rounded-md bg-white p-6 shadow-card">
+          <div className="card p-6">
             <h2 className="font-display text-2xl font-extrabold">Rating</h2>
             <div className="mt-4 flex items-center gap-6">
               <div className="text-center">

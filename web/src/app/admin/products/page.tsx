@@ -161,7 +161,7 @@ export default function AdminProductsPage() {
       </div>
 
       {error && (
-        <p className="mt-5 rounded-sm bg-accent-coral/15 px-4 py-3 text-sm text-accent-coral">
+        <p className="mt-5 alert-error">
           {error}
         </p>
       )}
@@ -169,7 +169,7 @@ export default function AdminProductsPage() {
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="mt-6 rounded-lg bg-white p-6 shadow-card"
+          className="mt-6 card rounded-lg p-6"
         >
           <h2 className="font-display text-xl font-extrabold">
             {editingId ? "Ubah produk" : "Produk baru"}
@@ -309,7 +309,7 @@ export default function AdminProductsPage() {
           {formError && (
             <p
               role="alert"
-              className="mt-4 rounded-sm bg-accent-coral/15 px-4 py-3 text-sm font-medium text-accent-coral"
+              className="mt-4 alert-error"
             >
               {formError}
             </p>
@@ -333,7 +333,7 @@ export default function AdminProductsPage() {
           ))}
         </div>
       ) : (
-        <div className="mt-6 overflow-x-auto rounded-lg bg-white shadow-card">
+        <div className="mt-6 overflow-x-auto card rounded-lg">
           <table className="w-full min-w-[46rem] text-sm">
             <thead className="border-b border-cream-200 text-left text-xs uppercase tracking-wide text-ink-400">
               <tr>

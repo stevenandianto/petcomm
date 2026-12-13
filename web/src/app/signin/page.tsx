@@ -94,7 +94,7 @@ function SignInForm() {
         </aside>
 
         {/* right: form */}
-        <section className="rounded-lg bg-white p-8 shadow-card">
+        <section className="card rounded-lg p-8">
           <h1 className="font-display text-4xl font-extrabold">Masuk</h1>
           <p className="mt-1 text-ink-500">Pakai email yang terhubung dengan profil hewanmu.</p>
 
@@ -183,7 +183,7 @@ function SignInForm() {
             {error && (
               <p
                 role="alert"
-                className="mt-4 rounded-sm bg-accent-coral/15 px-4 py-3 text-sm font-medium text-accent-coral"
+                className="mt-4 alert-error"
               >
                 {error}
               </p>

@@ -6,7 +6,8 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { SiteHeader } from "@/components/SiteHeader";
 import { api } from "@/lib/api";
-import { ORDER_STATUS_LABEL, formatIDR, type Order, type OrderStatus } from "@/lib/types";
+import { OrderStatusPill } from "@/components/OrderStatusPill";
+import { formatIDR, type Order, type OrderStatus } from "@/lib/types";
 
 /** Tabs from design slide 39. "Active" is anything not yet finished either way. */
 const TABS = {
@@ -20,14 +21,6 @@ const TABS = {
 } as const;
 
 type TabKey = keyof typeof TABS;
-
-const STATUS_TONE: Record<OrderStatus, string> = {
-  waiting_for_payment: "bg-accent-gold/30 text-ink",
-  paid: "bg-accent-mint text-mint-700",
-  shipped: "bg-brand-soft text-brand",
-  completed: "bg-accent-mint text-mint-700",
-  cancelled: "bg-cream-200 text-ink-500",
-};
 
 
 function OrdersList() {
@@ -100,13 +93,13 @@ function OrdersList() {
         )}
 
         {!loading && error && (
-          <p className="mt-6 rounded-sm bg-accent-coral/15 px-4 py-3 text-sm text-accent-coral">
+          <p className="mt-6 alert-error">
             {error}
           </p>
         )}
 
         {!loading && !error && visible.length === 0 && (
-          <div className="mt-8 rounded-lg bg-white p-10 text-center shadow-card">
+          <div className="mt-8 card rounded-lg p-10 text-center">
             <Package size={48} aria-hidden className="mx-auto text-brand" />
             <p className="mt-4 font-display text-2xl font-extrabold">
               {orders.length === 0
@@ -132,7 +125,7 @@ function OrdersList() {
                 <li key={order.id}>
                   <Link
                     href={`/orders/${order.id}`}
-                    className="block rounded-md bg-white p-5 shadow-card transition hover:shadow-lift"
+                    className="block card p-5 transition hover:shadow-lift"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
@@ -144,13 +137,7 @@ function OrdersList() {
                           {formatIDR(order.totalAmount)}
                         </p>
                       </div>
-                      <span
-                        className={`rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide ${
-                          STATUS_TONE[order.status]
-                        }`}
-                      >
-                        {ORDER_STATUS_LABEL[order.status]}
-                      </span>
+                      <OrderStatusPill status={order.status} />
                     </div>
 
                     {order.trackingNumber && (

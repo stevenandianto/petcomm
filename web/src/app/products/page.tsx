@@ -176,7 +176,7 @@ function ProductsBrowser() {
         </div>
 
         {error && (
-          <div className="mt-5 rounded-sm bg-accent-coral/15 px-4 py-3 text-sm text-accent-coral">
+          <div className="mt-5 alert-error">
             Produk gagal dimuat. Coba lagi, ya.
           </div>
         )}
