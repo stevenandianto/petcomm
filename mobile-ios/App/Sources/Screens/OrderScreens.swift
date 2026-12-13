@@ -89,20 +89,20 @@ struct OrdersScreen: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
                 Text("#" + order.id.prefix(8).uppercased())
-                    .font(.system(size: 14, weight: .bold))
+                    .font(.pc(14, weight: .bold))
                     .foregroundColor(PcColor.ink)
                 Spacer()
                 StatusBadge(status: order.status)
             }
             if let created = formatShortDateTime(order.createdAt) {
-                Text(created).font(.system(size: 12)).foregroundColor(PcColor.inkMuted)
+                Text(created).font(.pc(12)).foregroundColor(PcColor.inkMuted)
             }
             Text("\(order.items.reduce(0) { $0 + $1.quantity }) items · \(formatIDR(order.totalAmount))")
-                .font(.system(size: 13))
+                .font(.pc(13))
                 .foregroundColor(PcColor.ink)
             if !order.trackingNumber.isEmpty {
                 Text("\(order.courier) · \(order.trackingNumber)")
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.pc(12, weight: .bold))
                     .foregroundColor(PcColor.brand)
             }
         }
@@ -163,15 +163,15 @@ struct OrderDetailScreen: View {
 
                             section("Delivery") {
                                 Text(order.recipientName)
-                                    .font(.system(size: 13))
+                                    .font(.pc(13))
                                     .foregroundColor(PcColor.ink)
                                 Text([order.addressLine, order.city, order.postalCode]
                                     .filter { !$0.isEmpty }
                                     .joined(separator: ", "))
-                                    .font(.system(size: 13))
+                                    .font(.pc(13))
                                     .foregroundColor(PcColor.inkMuted)
                                 Text(order.phone)
-                                    .font(.system(size: 13))
+                                    .font(.pc(13))
                                     .foregroundColor(PcColor.inkMuted)
                             }
 
@@ -180,11 +180,11 @@ struct OrderDetailScreen: View {
                                 line("Shipping", formatIDR(order.shippingCost))
                                 HStack {
                                     Text("Total")
-                                        .font(.system(size: 15, weight: .heavy))
+                                        .font(.pc(15, weight: .heavy))
                                         .foregroundColor(PcColor.ink)
                                     Spacer()
                                     Text(formatIDR(order.totalAmount))
-                                        .font(.system(size: 15, weight: .heavy))
+                                        .font(.pc(15, weight: .heavy))
                                         .foregroundColor(PcColor.ink)
                                 }
                             }
@@ -205,7 +205,7 @@ struct OrderDetailScreen: View {
                         .background(PcColor.card)
                     } else if order.status == .waitingForPayment {
                         Text("This order is still awaiting payment.")
-                            .font(.system(size: 13))
+                            .font(.pc(13))
                             .foregroundColor(PcColor.inkMuted)
                             .frame(maxWidth: .infinity)
                             .padding(16)
@@ -231,15 +231,15 @@ struct OrderDetailScreen: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(order.courier.isEmpty ? "Courier" : order.courier)
-                        .font(.system(size: 12))
+                        .font(.pc(12))
                         .foregroundColor(PcColor.inkMuted)
                     Text(order.trackingNumber)
-                        .font(.system(size: 15, weight: .bold))
+                        .font(.pc(15, weight: .bold))
                         .foregroundColor(PcColor.ink)
                 }
                 Spacer()
                 Text(copied ? "Copied" : "Copy")
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.pc(13, weight: .bold))
                     .foregroundColor(PcColor.brand)
             }
             .padding(14)
@@ -255,16 +255,16 @@ struct OrderDetailScreen: View {
         @ViewBuilder content: () -> Content
     ) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.system(size: 15, weight: .bold)).foregroundColor(PcColor.ink)
+            Text(title).font(.pc(15, weight: .bold)).foregroundColor(PcColor.ink)
             content()
         }
     }
 
     private func line(_ label: String, _ value: String) -> some View {
         HStack {
-            Text(label).font(.system(size: 13)).foregroundColor(PcColor.inkMuted)
+            Text(label).font(.pc(13)).foregroundColor(PcColor.inkMuted)
             Spacer()
-            Text(value).font(.system(size: 13)).foregroundColor(PcColor.ink)
+            Text(value).font(.pc(13)).foregroundColor(PcColor.ink)
         }
     }
 
@@ -349,11 +349,11 @@ private struct Timeline: View {
                     }
                     VStack(alignment: .leading, spacing: 1) {
                         Text(step.label)
-                            .font(.system(size: 14, weight: step.done ? .bold : .regular))
+                            .font(.pc(14, weight: step.done ? .bold : .regular))
                             .foregroundColor(step.done ? PcColor.ink : PcColor.inkMuted)
                         // Blank rather than a guess when the transition has not happened.
                         if let at = step.at {
-                            Text(at).font(.system(size: 12)).foregroundColor(PcColor.inkMuted)
+                            Text(at).font(.pc(12)).foregroundColor(PcColor.inkMuted)
                         }
                     }
                     Spacer()
@@ -387,19 +387,19 @@ struct ProfileScreen: View {
                     if let user = store.user {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(user.name)
-                                .font(.system(size: 20, weight: .heavy))
+                                .font(.pc(20, weight: .heavy))
                                 .foregroundColor(PcColor.ink)
                             Text(user.email)
-                                .font(.system(size: 13))
+                                .font(.pc(13))
                                 .foregroundColor(PcColor.inkMuted)
                             if !user.phone.isEmpty {
                                 Text(user.phone)
-                                    .font(.system(size: 13))
+                                    .font(.pc(13))
                                     .foregroundColor(PcColor.inkMuted)
                             }
                             if !user.city.isEmpty {
                                 Text(user.city)
-                                    .font(.system(size: 13))
+                                    .font(.pc(13))
                                     .foregroundColor(PcColor.inkMuted)
                             }
                         }
@@ -411,17 +411,17 @@ struct ProfileScreen: View {
 
                     HStack {
                         Text("Your pets")
-                            .font(.system(size: 16, weight: .bold))
+                            .font(.pc(16, weight: .bold))
                             .foregroundColor(PcColor.ink)
                         Spacer()
                         Button("+ Add", action: onAddPet)
-                            .font(.system(size: 14, weight: .bold))
+                            .font(.pc(14, weight: .bold))
                             .foregroundColor(PcColor.brand)
                     }
 
                     if store.pets.isEmpty {
                         Text("No pets yet. Adding one is what makes the catalog personal.")
-                            .font(.system(size: 13))
+                            .font(.pc(13))
                             .foregroundColor(PcColor.inkMuted)
                     } else {
                         ForEach(store.pets) { pet in
@@ -433,7 +433,7 @@ struct ProfileScreen: View {
                                     )
                                     VStack(alignment: .leading, spacing: 1) {
                                         Text(pet.name)
-                                            .font(.system(size: 15, weight: .bold))
+                                            .font(.pc(15, weight: .bold))
                                             .foregroundColor(PcColor.ink)
                                         Text([
                                             pet.type?.label,
@@ -442,7 +442,7 @@ struct ProfileScreen: View {
                                         ]
                                         .compactMap { $0 }
                                         .joined(separator: " · "))
-                                            .font(.system(size: 12))
+                                            .font(.pc(12))
                                             .foregroundColor(PcColor.inkMuted)
                                     }
                                     Spacer()
@@ -463,7 +463,7 @@ struct ProfileScreen: View {
                     // Honest about what signing out does and does not do: the JWT stays
                     // valid server-side until it expires — there is no denylist yet.
                     Text("Signs you out on this device. Your cart stays.")
-                        .font(.system(size: 11))
+                        .font(.pc(11))
                         .foregroundColor(PcColor.inkMuted)
                 }
                 .padding(20)

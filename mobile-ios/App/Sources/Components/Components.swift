@@ -10,13 +10,11 @@ struct ProductVisual: View {
     let seed: String
     var label: String?
 
+    // Pastel tile gradients from the design system: cream, mint and purple.
     private static let palettes: [[Color]] = [
-        [Color(red: 0.97, green: 0.65, blue: 0.36), Color(red: 0.95, green: 0.41, blue: 0.24)],
-        [Color(red: 0.85, green: 0.73, blue: 0.55), Color(red: 0.73, green: 0.54, blue: 0.31)],
-        [Color(red: 0.81, green: 0.91, blue: 0.85), Color(red: 0.56, green: 0.78, blue: 0.65)],
-        [Color(red: 0.98, green: 0.87, blue: 0.83), Color(red: 0.95, green: 0.71, blue: 0.60)],
-        [Color(red: 0.75, green: 0.75, blue: 1.00), Color(red: 0.54, green: 0.55, blue: 0.94)],
-        [Color(red: 0.96, green: 0.77, blue: 0.19), Color(red: 0.88, green: 0.63, blue: 0.02)],
+        [PcColor.peach, PcColor.gold],
+        [PcColor.mint, PcColor.mintTint],
+        [PcColor.brandSoft, PcColor.brandTint],
     ]
 
     private var palette: [Color] {
@@ -32,8 +30,8 @@ struct ProductVisual: View {
             LinearGradient(colors: palette, startPoint: .topLeading, endPoint: .bottomTrailing)
             if let label, !label.isEmpty {
                 Text(label.uppercased())
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundColor(.white.opacity(0.85))
+                    .font(.pc(10, weight: .bold))
+                    .foregroundColor(PcColor.ink.opacity(0.7))
                     .padding(10)
             }
         }
@@ -86,24 +84,24 @@ struct ProductCardView: View {
                 .aspectRatio(1, contentMode: .fit)
 
             Text(product.brand.uppercased())
-                .font(.system(size: 10, weight: .bold))
+                .font(.pc(10, weight: .bold))
                 .foregroundColor(PcColor.inkMuted)
 
             Text(product.name)
-                .font(.system(size: 14, weight: .bold))
+                .font(.pc(14, weight: .bold))
                 .foregroundColor(PcColor.ink)
                 .lineLimit(2)
 
             HStack(alignment: .bottom) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(formatIDR(product.price))
-                        .font(.system(size: 15, weight: .heavy))
+                        .font(.pc(15, weight: .heavy))
                         .foregroundColor(PcColor.ink)
                     // Shown only when the API returned one; a hardcoded five stars was
                     // among the fake-data problems cleaned out of the web PDP.
                     if product.rating > 0 {
                         Text(String(format: "★ %.1f · %d", product.rating, product.reviewCount))
-                            .font(.system(size: 11))
+                            .font(.pc(11))
                             .foregroundColor(PcColor.inkMuted)
                     }
                 }
@@ -111,7 +109,7 @@ struct ProductCardView: View {
                 if let onAdd {
                     Button(action: onAdd) {
                         Image(systemName: "plus")
-                            .font(.system(size: 14, weight: .bold))
+                            .font(.pc(14, weight: .bold))
                             .foregroundColor(soldOut || maxed ? PcColor.brand : .white)
                             .frame(width: 34, height: 34)
                             .background(soldOut || maxed ? PcColor.brandSoft : PcColor.brand)
@@ -124,11 +122,11 @@ struct ProductCardView: View {
 
             if soldOut {
                 Text("Sold out")
-                    .font(.system(size: 11, weight: .bold))
+                    .font(.pc(11, weight: .bold))
                     .foregroundColor(PcColor.coral)
             } else if product.stock <= 5 {
                 Text("Only \(product.stock) left")
-                    .font(.system(size: 11))
+                    .font(.pc(11))
                     .foregroundColor(PcColor.coral)
             }
         }
@@ -150,14 +148,14 @@ struct QtyStepper: View {
                 onChange(quantity - 1)
             } label: {
                 Image(systemName: quantity <= 1 ? "trash" : "minus")
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.pc(13, weight: .bold))
                     .foregroundColor(PcColor.ink)
                     .frame(width: 30, height: 30)
             }
             .accessibilityLabel(quantity <= 1 ? "Remove item" : "Decrease quantity")
 
             Text("\(quantity)")
-                .font(.system(size: 14, weight: .bold))
+                .font(.pc(14, weight: .bold))
                 .foregroundColor(PcColor.ink)
                 .frame(minWidth: 20)
 
@@ -165,7 +163,7 @@ struct QtyStepper: View {
                 onChange(quantity + 1)
             } label: {
                 Image(systemName: "plus")
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.pc(13, weight: .bold))
                     .foregroundColor(quantity < max ? PcColor.ink : PcColor.inkMuted)
                     .frame(width: 30, height: 30)
             }
@@ -184,10 +182,11 @@ struct StatusBadge: View {
     private var appearance: (String, Color, Color) {
         switch status {
         case .waitingForPayment: return ("AWAITING PAYMENT", PcColor.gold, PcColor.ink)
-        case .paid: return ("PAID · PROCESSING", PcColor.brandSoft, PcColor.brand)
-        case .shipped: return ("SHIPPED", PcColor.mint, Color(red: 0.08, green: 0.32, blue: 0.18))
-        case .completed: return ("COMPLETED", PcColor.mint, Color(red: 0.08, green: 0.32, blue: 0.18))
-        case .cancelled: return ("CANCELLED", PcColor.peach, PcColor.coral)
+        // Same tones as the web OrderStatusPill.
+        case .paid: return ("PAID · PROCESSING", PcColor.mint, PcColor.mintInk)
+        case .shipped: return ("SHIPPED", PcColor.brandSoft, PcColor.brand)
+        case .completed: return ("COMPLETED", PcColor.mint, PcColor.mintInk)
+        case .cancelled: return ("CANCELLED", PcColor.border, PcColor.inkMuted)
         // A status this build does not know. Showing the raw value would leak an
         // internal name; "processing" is honest and non-committal.
         case .unknown: return ("PROCESSING", PcColor.cream, PcColor.inkMuted)
@@ -197,7 +196,7 @@ struct StatusBadge: View {
     var body: some View {
         let (label, background, foreground) = appearance
         Text(label)
-            .font(.system(size: 10, weight: .bold))
+            .font(.pc(10, weight: .bold))
             .foregroundColor(foreground)
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
@@ -215,7 +214,7 @@ struct PcChip: View {
     var body: some View {
         Button(action: action) {
             Text(label)
-                .font(.system(size: 13, weight: .bold))
+                .font(.pc(13, weight: .bold))
                 .foregroundColor(active ? .white : PcColor.ink)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
@@ -235,12 +234,12 @@ struct PcEmptyState: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            Text("🐾").font(.system(size: 40))
+            Text("🐾").font(.pc(40))
             Text(title)
-                .font(.system(size: 18, weight: .bold))
+                .font(.pc(18, weight: .bold))
                 .foregroundColor(PcColor.ink)
             Text(message)
-                .font(.system(size: 14))
+                .font(.pc(14))
                 .foregroundColor(PcColor.inkMuted)
                 .multilineTextAlignment(.center)
             if let actionLabel, let onAction {
@@ -270,7 +269,7 @@ struct PcSearchBar: View {
         HStack {
             Image(systemName: "magnifyingglass").foregroundColor(PcColor.inkMuted)
             TextField("Search \"salmon kibble\", \"feather wand\"…", text: $query)
-                .font(.system(size: 14))
+                .font(.pc(14))
                 .submitLabel(.search)
                 .onSubmit { onSubmit(query.trimmingCharacters(in: .whitespaces)) }
                 .autocorrectionDisabled()

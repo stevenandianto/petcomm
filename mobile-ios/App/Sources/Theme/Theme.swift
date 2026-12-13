@@ -1,25 +1,55 @@
 import SwiftUI
 
-/// Direction B · Pounce tokens, matching web `tailwind.config.ts` and Android `PcColors`.
+/// PetCommerce design system foundations (confirmed 13 Dec 2026), the same palette as
+/// web `tailwind.config.ts` and Android `PcColors`. The old names are kept so screens
+/// pick up the new palette without changes; each comment names the design system token.
 enum PcColor {
-    static let brand = Color(red: 0.231, green: 0.188, blue: 0.941)   // #3B30F0
-    static let brandSoft = Color(red: 0.909, green: 0.902, blue: 1.0) // #E8E6FF
-    static let ink = Color(red: 0.071, green: 0.071, blue: 0.071)     // #121212
-    static let inkMuted = Color(red: 0.42, green: 0.42, blue: 0.42)   // #6B6B6B
-    static let cream = Color(red: 0.949, green: 0.937, blue: 0.914)   // #F2EFE9
-    static let card = Color.white
-    static let gold = Color(red: 0.957, green: 0.769, blue: 0.188)    // #F4C430
-    static let coral = Color(red: 0.949, green: 0.408, blue: 0.235)   // #F2683C
-    static let mint = Color(red: 0.812, green: 0.914, blue: 0.847)    // #CFE9D8
-    static let peach = Color(red: 0.984, green: 0.875, blue: 0.827)   // #FBDFD3
+    static let brand = Color(hex: 0x7B3FE4)      // brand/500
+    static let brandSoft = Color(hex: 0xF4EEFF)  // brand/50
+    static let brandTint = Color(hex: 0xB9A0F0)  // brand/300, decorative only, never text
+    static let ink = Color(hex: 0x1E1A2B)        // neutral/900
+    static let inkMuted = Color(hex: 0x6E6880)   // neutral/600, secondary text (AA)
+    static let cream = Color(hex: 0xFAF8FC)      // neutral/25, app background
+    static let card = Color.white                // neutral/0
+    static let border = Color(hex: 0xD9D4E2)     // neutral/200
+    static let gold = Color(hex: 0xFFD98F)       // cream/300
+    static let coral = Color(hex: 0xC62F2F)      // error red, also used for low stock
+    static let mint = Color(hex: 0xE3F6EA)       // mint/50
+    static let mintTint = Color(hex: 0x9EDDB8)   // mint/300
+    static let mintInk = Color(hex: 0x1E6B45)    // mint/700, text on mint
+    static let peach = Color(hex: 0xFFF5E1)      // cream/50
+}
+
+extension Color {
+    init(hex: UInt32) {
+        self.init(
+            red: Double((hex >> 16) & 0xFF) / 255,
+            green: Double((hex >> 8) & 0xFF) / 255,
+            blue: Double(hex & 0xFF) / 255
+        )
+    }
 }
 
 extension Font {
-    static func pcDisplay(_ size: CGFloat) -> Font { .system(size: size, weight: .heavy) }
-    static func pcTitle(_ size: CGFloat) -> Font { .system(size: size, weight: .bold) }
+    /// Plus Jakarta Sans, bundled in App/Fonts and registered with UIAppFonts. Fixed size,
+    /// like the `.system(size:)` calls it replaces, so no layout moves.
+    static func pc(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
+        let face: String
+        switch weight {
+        case .heavy, .black: face = "ExtraBold"
+        case .bold: face = "Bold"
+        case .semibold: face = "SemiBold"
+        case .medium: face = "Medium"
+        default: face = "Regular"
+        }
+        return .custom("PlusJakartaSans-\(face)", fixedSize: size)
+    }
+
+    static func pcDisplay(_ size: CGFloat) -> Font { .pc(size, weight: .heavy) }
+    static func pcTitle(_ size: CGFloat) -> Font { .pc(size, weight: .bold) }
 }
 
-/// The slides' filled blue CTA, with the loading and disabled states the real flows need.
+/// The filled purple CTA, with the loading and disabled states the real flows need.
 struct PcPrimaryButton: View {
     let title: String
     var loading: Bool = false
@@ -32,7 +62,7 @@ struct PcPrimaryButton: View {
                 if loading {
                     ProgressView().tint(.white)
                 } else {
-                    Text(title).font(.system(size: 17, weight: .bold))
+                    Text(title).font(.pc(17, weight: .bold))
                 }
             }
             .foregroundColor(.white)
@@ -52,7 +82,7 @@ struct PcSecondaryButton: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 17, weight: .bold))
+                .font(.pc(17, weight: .bold))
                 .foregroundColor(PcColor.brand)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 16)
@@ -72,12 +102,12 @@ struct PcErrorBanner: View {
     var body: some View {
         HStack {
             Text(message)
-                .font(.system(size: 13))
+                .font(.pc(13))
                 .foregroundColor(PcColor.ink)
             Spacer()
             if let onRetry {
                 Button("Retry", action: onRetry)
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.pc(13, weight: .bold))
                     .foregroundColor(PcColor.brand)
             }
         }

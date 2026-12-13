@@ -12,10 +12,10 @@ struct WelcomeScreen: View {
                 ZStack(alignment: .topLeading) {
                     RoundedRectangle(cornerRadius: 28).fill(PcColor.brand)
                     Text("🐾")
-                        .font(.system(size: 96))
+                        .font(.pc(96))
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     Text("PetCommerce")
-                        .font(.system(size: 20, weight: .heavy))
+                        .font(.pc(20, weight: .heavy))
                         .foregroundColor(.white)
                         .padding(20)
                 }
@@ -27,7 +27,7 @@ struct WelcomeScreen: View {
                     .padding(.top, 24)
 
                 Text("Curated food, treats, and gear — picked for the pet you have, not just the species.")
-                    .font(.system(size: 14))
+                    .font(.pc(14))
                     .foregroundColor(PcColor.inkMuted)
                     .padding(.top, 8)
 
@@ -55,7 +55,7 @@ struct SocialSignInPlaceholder: View {
             HStack(spacing: 8) {
                 ForEach(["Google", "Apple", "Facebook"], id: \.self) { provider in
                     Text(provider)
-                        .font(.system(size: 13))
+                        .font(.pc(13))
                         .foregroundColor(PcColor.inkMuted)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
@@ -64,7 +64,7 @@ struct SocialSignInPlaceholder: View {
                 }
             }
             Text("Social sign-in isn't connected yet — use your email for now.")
-                .font(.system(size: 11))
+                .font(.pc(11))
                 .foregroundColor(PcColor.inkMuted)
         }
     }
@@ -99,7 +99,7 @@ struct SignInScreen: View {
                         .font(.pcDisplay(32))
                         .foregroundColor(PcColor.ink)
                     Text("Sign in to pick up where you left off.")
-                        .font(.system(size: 14))
+                        .font(.pc(14))
                         .foregroundColor(PcColor.inkMuted)
 
                     if let error {
@@ -120,7 +120,7 @@ struct SignInScreen: View {
                     // Genuinely wired: unchecked keeps the token in memory only, so it
                     // dies with the process, mirroring the browser's session cookie.
                     Toggle("Keep me signed in", isOn: $keepSignedIn)
-                        .font(.system(size: 14))
+                        .font(.pc(14))
                         .tint(PcColor.brand)
 
                     PcPrimaryButton(title: "Sign in", loading: busy, enabled: canSubmit) {
@@ -132,10 +132,10 @@ struct SignInScreen: View {
                     HStack {
                         Spacer()
                         Text("New here?")
-                            .font(.system(size: 14))
+                            .font(.pc(14))
                             .foregroundColor(PcColor.inkMuted)
                         Button("Create an account", action: onSignUp)
-                            .font(.system(size: 14, weight: .bold))
+                            .font(.pc(14, weight: .bold))
                             .foregroundColor(PcColor.brand)
                         Spacer()
                     }
@@ -207,7 +207,7 @@ struct SignUpScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Step 1 of 2")
-                        .font(.system(size: 12, weight: .bold))
+                        .font(.pc(12, weight: .bold))
                         .foregroundColor(PcColor.brand)
                     Text("Build your account.")
                         .font(.pcDisplay(32))
@@ -243,17 +243,17 @@ struct SignUpScreen: View {
                     Text(password.isEmpty || password.count >= 8
                          ? "At least 8 characters."
                          : "Too short — at least 8 characters.")
-                        .font(.system(size: 11))
+                        .font(.pc(11))
                         .foregroundColor(
                             password.isEmpty || password.count >= 8 ? PcColor.inkMuted : PcColor.coral
                         )
 
                     // Actually gates submission rather than being decorative.
                     Toggle("I agree to the Terms and Privacy Policy", isOn: $acceptedTerms)
-                        .font(.system(size: 13))
+                        .font(.pc(13))
                         .tint(PcColor.brand)
                     Toggle("Send me pet care tips and offers", isOn: $newsletter)
-                        .font(.system(size: 13))
+                        .font(.pc(13))
                         .tint(PcColor.brand)
 
                     PcPrimaryButton(
@@ -269,10 +269,10 @@ struct SignUpScreen: View {
                     HStack {
                         Spacer()
                         Text("Already with us?")
-                            .font(.system(size: 14))
+                            .font(.pc(14))
                             .foregroundColor(PcColor.inkMuted)
                         Button("Sign in", action: onSignIn)
-                            .font(.system(size: 14, weight: .bold))
+                            .font(.pc(14, weight: .bold))
                             .foregroundColor(PcColor.brand)
                         Spacer()
                     }
