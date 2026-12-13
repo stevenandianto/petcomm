@@ -144,13 +144,11 @@ fun PcField(
  */
 @Composable
 fun ProductVisual(seed: String, modifier: Modifier = Modifier, label: String? = null) {
+    // Pastel tile gradients from the design system: cream, mint and purple.
     val palettes = listOf(
-        listOf(Color(0xFFF7A65B), Color(0xFFF2683C)),
-        listOf(Color(0xFFD8B98C), Color(0xFFB98A50)),
-        listOf(Color(0xFFCFE9D8), Color(0xFF8FC7A6)),
-        listOf(Color(0xFFFBDFD3), Color(0xFFF3B49A)),
-        listOf(Color(0xFFBFC0FF), Color(0xFF8A8BF0)),
-        listOf(Color(0xFFF4C430), Color(0xFFE0A106)),
+        listOf(PcColors.Peach, PcColors.Gold),
+        listOf(PcColors.Mint, PcColors.MintTint),
+        listOf(PcColors.BrandSoft, PcColors.BrandTint),
     )
     // Absolute value guards against Int.MIN_VALUE, whose abs() is still negative and
     // would throw on the modulo.
@@ -164,7 +162,7 @@ fun ProductVisual(seed: String, modifier: Modifier = Modifier, label: String? = 
         if (label != null) {
             Text(
                 label.uppercase(),
-                color = Color.White.copy(alpha = 0.85f),
+                color = PcColors.Ink.copy(alpha = 0.7f),
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(10.dp),
@@ -349,11 +347,12 @@ fun QtyStepper(
 @Composable
 fun StatusBadge(status: OrderStatus, modifier: Modifier = Modifier) {
     val (label, bg, fg) = when (status) {
+        // Same tones as the web OrderStatusPill.
         OrderStatus.WaitingForPayment -> Triple("AWAITING PAYMENT", PcColors.Gold, PcColors.Ink)
-        OrderStatus.Paid -> Triple("PAID · PROCESSING", PcColors.BrandSoft, PcColors.Brand)
-        OrderStatus.Shipped -> Triple("SHIPPED", PcColors.Mint, Color(0xFF14532D))
-        OrderStatus.Completed -> Triple("COMPLETED", PcColors.Mint, Color(0xFF14532D))
-        OrderStatus.Cancelled -> Triple("CANCELLED", PcColors.Peach, PcColors.Coral)
+        OrderStatus.Paid -> Triple("PAID · PROCESSING", PcColors.Mint, PcColors.MintInk)
+        OrderStatus.Shipped -> Triple("SHIPPED", PcColors.BrandSoft, PcColors.Brand)
+        OrderStatus.Completed -> Triple("COMPLETED", PcColors.Mint, PcColors.MintInk)
+        OrderStatus.Cancelled -> Triple("CANCELLED", PcColors.Border, PcColors.InkMuted)
         // A status this build does not know about. Showing the raw value would leak an
         // internal name into the UI; "processing" is honest and non-committal.
         OrderStatus.Unknown -> Triple("PROCESSING", PcColors.Cream, PcColors.InkMuted)
