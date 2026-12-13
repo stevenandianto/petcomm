@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Direction B · Pounce tokens, duplicated here because the platform reads XML
+<!-- Design system tokens, duplicated here because the platform reads XML
      resources for the launch window and launcher icon before any Kotlin runs.
      Keep in sync with PcColors in ui/theme/Theme.kt. -->
 <resources>
-    <color name="pc_brand">#FF3B30F0</color>
-    <color name="pc_cream">#FFF2EFE9</color>
-    <color name="pc_ink">#FF121212</color>
+    <color name="pc_brand">#FF7B3FE4</color>
+    <color name="pc_cream">#FFFAF8FC</color>
+    <color name="pc_ink">#FF1E1A2B</color>
 </resources>
