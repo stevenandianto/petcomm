@@ -47,9 +47,9 @@ import id.petcommerce.app.ui.theme.PcColors
 
 /** Sort orders offered in the UI. */
 private enum class Sort(val label: String) {
-    TopRated("Top rated"),
-    PriceLow("Price: low to high"),
-    PriceHigh("Price: high to low"),
+    TopRated("Rating tertinggi"),
+    PriceLow("Harga: termurah"),
+    PriceHigh("Harga: termahal"),
 }
 
 /**
@@ -127,7 +127,7 @@ fun BrowseScreen(
             options = PetType.entries.map { it.label to it },
             selected = petType,
             onSelect = { petType = it },
-            allLabel = "All pets",
+            allLabel = "Semua hewan",
         )
 
         Spacer(Modifier.height(8.dp))
@@ -136,7 +136,7 @@ fun BrowseScreen(
             options = ProductCategory.entries.map { it.label to it },
             selected = category,
             onSelect = { category = it },
-            allLabel = "Everything",
+            allLabel = "Semua",
         )
 
         Spacer(Modifier.height(8.dp))
@@ -178,7 +178,7 @@ fun BrowseScreen(
             if (query.isNotBlank()) {
                 item(span = { GridItemSpan(2) }) {
                     Text(
-                        "Results for “$query”",
+                        "Hasil untuk “$query”",
                         fontWeight = FontWeight.Bold,
                         color = PcColors.Ink,
                         modifier = Modifier.padding(bottom = 4.dp),
@@ -193,8 +193,8 @@ fun BrowseScreen(
                 sorted == null -> item(span = { GridItemSpan(2) }) { LoadingBox() }
                 sorted.isEmpty() -> item(span = { GridItemSpan(2) }) {
                     EmptyState(
-                        title = "Nothing matches that",
-                        body = "Try a different filter, or clear the search.",
+                        title = "Nggak ada yang cocok",
+                        body = "Coba filter lain, atau hapus pencariannya.",
                     )
                 }
                 else -> items(sorted, key = { it.id }) { product ->

@@ -47,7 +47,7 @@ import kotlinx.coroutines.launch
  *
  * Two things the slide shows are not built, for the same reason the web sign-in does not
  * have them: the magic-link toggle needs email delivery and a one-time-token endpoint,
- * and "Forgot password" needs a reset flow. Neither exists on the backend. The Google /
+ * and "Lupa kata sandi" needs a reset flow. Neither exists on the backend. The Google /
  * Apple / Facebook buttons are rendered but disabled with a reason — PRD FR-1.1 mentions
  * Google only, and even that has no implementation. A control that looks tappable and
  * does nothing is worse than one that explains itself.
@@ -85,7 +85,7 @@ fun SignInScreen(
                 // The 401 message deliberately does not say which field was wrong:
                 // "no account with that email" confirms which addresses are registered.
                 error = when (e) {
-                    is ApiException.Unauthorized -> "That email and password don't match."
+                    is ApiException.Unauthorized -> "Email atau kata sandi salah."
                     else -> e.message
                 }
             } finally {
@@ -105,12 +105,12 @@ fun SignInScreen(
 
         Column(Modifier.padding(horizontal = 20.dp)) {
             Text(
-                "Welcome back.",
+                "Selamat datang lagi.",
                 style = MaterialTheme.typography.headlineLarge,
                 color = PcColors.Ink,
             )
             Text(
-                "Sign in to pick up where you left off.",
+                "Masuk untuk lanjut dari terakhir kali.",
                 fontSize = 14.sp,
                 color = PcColors.InkMuted,
                 modifier = Modifier.padding(top = 6.dp),
@@ -133,7 +133,7 @@ fun SignInScreen(
             PcField(
                 value = password,
                 onValueChange = { password = it },
-                label = "Password",
+                label = "Kata sandi",
                 isPassword = true,
             )
 
@@ -146,12 +146,12 @@ fun SignInScreen(
                 )
                 // Genuinely wired: unchecked keeps the token in memory only, so it dies
                 // with the process, mirroring the session cookie a browser gets.
-                Text("Keep me signed in", fontSize = 14.sp, color = PcColors.Ink)
+                Text("Tetap masuk", fontSize = 14.sp, color = PcColors.Ink)
             }
 
             Spacer(Modifier.height(12.dp))
             PcButton(
-                text = "Sign in",
+                text = "Masuk",
                 onClick = ::submit,
                 enabled = canSubmit,
                 loading = busy,
@@ -167,9 +167,9 @@ fun SignInScreen(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("New here?", fontSize = 14.sp, color = PcColors.InkMuted)
+                Text("Baru di sini?", fontSize = 14.sp, color = PcColors.InkMuted)
                 TextButton(onClick = onSignUp) {
-                    Text("Create an account", color = PcColors.Brand, fontWeight = FontWeight.Bold)
+                    Text("Bikin akun", color = PcColors.Brand, fontWeight = FontWeight.Bold)
                 }
             }
             Spacer(Modifier.height(24.dp))
@@ -203,7 +203,7 @@ fun SocialSignInPlaceholder() {
             }
         }
         Text(
-            "Social sign-in isn't connected yet — use your email for now.",
+            "Masuk lewat media sosial belum tersedia. Pakai email dulu ya.",
             fontSize = 11.sp,
             color = PcColors.InkMuted,
             modifier = Modifier.padding(top = 6.dp),

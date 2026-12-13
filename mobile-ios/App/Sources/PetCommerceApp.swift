@@ -108,7 +108,7 @@ private struct MainTabs: View {
                 )
                 .withRoutes(path: $homePath, tab: $tab)
             }
-            .tabItem { Label("Home", systemImage: "house.fill") }
+            .tabItem { Label("Beranda", systemImage: "house.fill") }
             .tag(Tab.home)
 
             NavigationStack(path: $browsePath) {
@@ -119,7 +119,7 @@ private struct MainTabs: View {
                 )
                 .withRoutes(path: $browsePath, tab: $tab)
             }
-            .tabItem { Label("Browse", systemImage: "magnifyingglass") }
+            .tabItem { Label("Cari", systemImage: "magnifyingglass") }
             .tag(Tab.browse)
 
             NavigationStack(path: $cartPath) {
@@ -130,7 +130,7 @@ private struct MainTabs: View {
                 )
                 .withRoutes(path: $cartPath, tab: $tab)
             }
-            .tabItem { Label("Cart", systemImage: "cart.fill") }
+            .tabItem { Label("Keranjang", systemImage: "cart.fill") }
             // A real count, rendered only when there is something in the cart. The
             // design's literal "3" was a decoration.
             .badge(store.cartItemCount == 0 ? 0 : store.cartItemCount)
@@ -143,7 +143,7 @@ private struct MainTabs: View {
                 )
                 .withRoutes(path: $ordersPath, tab: $tab)
             }
-            .tabItem { Label("Orders", systemImage: "list.bullet.rectangle") }
+            .tabItem { Label("Pesanan", systemImage: "list.bullet.rectangle") }
             .tag(Tab.orders)
 
             NavigationStack(path: $profilePath) {
@@ -153,7 +153,7 @@ private struct MainTabs: View {
                 )
                 .withRoutes(path: $profilePath, tab: $tab)
             }
-            .tabItem { Label("Profile", systemImage: "person.fill") }
+            .tabItem { Label("Profil", systemImage: "person.fill") }
             .tag(Tab.profile)
         }
         .tint(PcColor.brand)

@@ -48,12 +48,12 @@ struct HomeScreen: View {
                     PcSearchBar { onSearch($0) }
 
                     if activePet == nil {
-                        // Someone who tapped "I'll do it later" still needs a route in;
+                        // Someone who tapped "Nanti aja" still needs a route in;
                         // without this the personalised home is an unexplained generic list.
                         PcEmptyState(
-                            title: "Tell us who you're shopping for",
-                            message: "Add a pet and the catalog narrows to what actually suits them.",
-                            actionLabel: "Add your pet",
+                            title: "Kamu belanja buat siapa?",
+                            message: "Tambah hewanmu, nanti katalognya cuma tampilkan yang cocok buat mereka.",
+                            actionLabel: "Tambah hewanmu",
                             onAction: onAddPet
                         )
                     } else {
@@ -73,15 +73,15 @@ struct HomeScreen: View {
             PetAvatar(photoUrl: activePet?.photoUrl, emoji: petType?.emoji ?? "🐾")
             VStack(alignment: .leading, spacing: 1) {
                 Text(activePet != nil
-                     ? "Hi \(store.user?.firstName ?? "there") — picking for"
-                     : "Hi \(store.user?.firstName ?? "there")")
+                     ? "Hai \(store.user?.firstName ?? "kamu"), belanja buat"
+                     : "Hai \(store.user?.firstName ?? "kamu")")
                     .font(.pc(12))
                     .foregroundColor(PcColor.inkMuted)
                 Text(activePet.map { pet in
                     [pet.name, pet.breed.isEmpty ? nil : pet.breed]
                         .compactMap { $0 }
                         .joined(separator: " · ")
-                } ?? "Let's set up your pet")
+                } ?? "Yuk, kenalin hewanmu")
                     .font(.pc(16, weight: .bold))
                     .foregroundColor(PcColor.ink)
             }
@@ -91,7 +91,7 @@ struct HomeScreen: View {
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("FOR \((activePet?.name ?? "").uppercased())")
+            Text("BUAT \((activePet?.name ?? "").uppercased())")
                 .font(.pc(10, weight: .bold))
                 .foregroundColor(.white)
                 .padding(.horizontal, 10)
@@ -99,14 +99,14 @@ struct HomeScreen: View {
                 .background(Color.white.opacity(0.15))
                 .clipShape(Capsule())
 
-            Text("Picked for\n\(activePet?.name ?? "your pet").")
+            Text("Dipilih buat\n\(activePet?.name ?? "hewanmu").")
                 .font(.pc(26, weight: .heavy))
                 .foregroundColor(.white)
 
             Button {
                 onBrowse(nil)
             } label: {
-                Text("Shop the edit")
+                Text("Lihat pilihannya")
                     .font(.pc(14, weight: .bold))
                     .foregroundColor(PcColor.ink)
                     .padding(.horizontal, 18)
@@ -142,10 +142,10 @@ struct HomeScreen: View {
     @ViewBuilder
     private var picked: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("PICKED FOR \((activePet?.name ?? "").uppercased())")
+            Text("PILIHAN BUAT \((activePet?.name ?? "").uppercased())")
                 .font(.pc(11, weight: .bold))
                 .foregroundColor(PcColor.brand)
-            Text("What \(petType?.label.lowercased() ?? "pet")s reach for")
+            Text("Favorit para \(petType?.label.lowercased() ?? "hewan")")
                 .font(.pc(22, weight: .heavy))
                 .foregroundColor(PcColor.ink)
 
@@ -154,9 +154,9 @@ struct HomeScreen: View {
             } else if let products {
                 if products.isEmpty {
                     PcEmptyState(
-                        title: "Nothing for \(activePet?.name ?? "them") yet",
-                        message: "No products match this pet type. Browse everything instead.",
-                        actionLabel: "Browse the catalog",
+                        title: "Belum ada buat \(activePet?.name ?? "mereka")",
+                        message: "Belum ada produk buat jenis hewan ini. Lihat semua produk aja.",
+                        actionLabel: "Lihat katalog",
                         onAction: { onBrowse(nil) }
                     )
                 } else {
@@ -192,7 +192,7 @@ struct HomeScreen: View {
         } catch let apiError as APIError {
             error = apiError.userMessage
         } catch {
-            self.error = "Couldn't load the catalog."
+            self.error = "Katalog belum bisa dimuat."
         }
     }
 }
@@ -203,9 +203,9 @@ private enum Sort: String, CaseIterable {
 
     var label: String {
         switch self {
-        case .topRated: return "Top rated"
-        case .priceLow: return "Price: low to high"
-        case .priceHigh: return "Price: high to low"
+        case .topRated: return "Rating tertinggi"
+        case .priceLow: return "Harga: termurah"
+        case .priceHigh: return "Harga: termahal"
         }
     }
 }
@@ -248,7 +248,7 @@ struct BrowseScreen: View {
 
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
-                            PcChip(label: "All pets", active: petType == nil) { petType = nil }
+                            PcChip(label: "Semua hewan", active: petType == nil) { petType = nil }
                             ForEach(PetType.allCases, id: \.self) { type in
                                 PcChip(label: type.label, active: petType == type) { petType = type }
                             }
@@ -257,7 +257,7 @@ struct BrowseScreen: View {
 
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
-                            PcChip(label: "Everything", active: category == nil) { category = nil }
+                            PcChip(label: "Semua", active: category == nil) { category = nil }
                             ForEach(ProductCategory.allCases, id: \.self) { option in
                                 PcChip(label: option.label, active: category == option) {
                                     category = option
@@ -266,13 +266,13 @@ struct BrowseScreen: View {
                         }
                     }
 
-                    Picker("Sort", selection: $sort) {
+                    Picker("Urutkan", selection: $sort) {
                         ForEach(Sort.allCases, id: \.self) { Text($0.label).tag($0) }
                     }
                     .pickerStyle(.segmented)
 
                     if !query.isEmpty {
-                        Text("Results for “\(query)”")
+                        Text("Hasil untuk “\(query)”")
                             .font(.pc(15, weight: .bold))
                             .foregroundColor(PcColor.ink)
                     }
@@ -283,8 +283,8 @@ struct BrowseScreen: View {
                         ProgressView().frame(maxWidth: .infinity).padding(24)
                     } else if sorted.isEmpty {
                         PcEmptyState(
-                            title: "Nothing matches that",
-                            message: "Try a different filter, or clear the search."
+                            title: "Nggak ada yang cocok",
+                            message: "Coba filter lain, atau hapus pencariannya."
                         )
                     } else {
                         LazyVGrid(columns: grid, spacing: 12) {
@@ -309,7 +309,7 @@ struct BrowseScreen: View {
                 .padding(20)
             }
         }
-        .navigationTitle("Browse")
+        .navigationTitle("Cari")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             guard !didSeed else { return }
@@ -336,7 +336,7 @@ struct BrowseScreen: View {
         } catch let apiError as APIError {
             error = apiError.userMessage
         } catch {
-            self.error = "Couldn't load the catalog."
+            self.error = "Katalog belum bisa dimuat."
         }
     }
 }
@@ -400,7 +400,7 @@ struct ProductDetailScreen: View {
 
                             if product.rating > 0 {
                                 Text(String(
-                                    format: "★ %.1f · %d reviews",
+                                    format: "★ %.1f · %d ulasan",
                                     product.rating,
                                     product.reviewCount
                                 ))
@@ -427,7 +427,7 @@ struct ProductDetailScreen: View {
                             }
 
                             if inCart > 0 {
-                                Text("\(inCart) already in your cart")
+                                Text("\(inCart) udah ada di keranjangmu")
                                     .font(.pc(13, weight: .bold))
                                     .foregroundColor(PcColor.brand)
                             }
@@ -456,9 +456,9 @@ struct ProductDetailScreen: View {
     }
 
     private func stockLabel(_ product: Product) -> String {
-        if product.stock <= 0 { return "Sold out" }
-        if product.stock <= 5 { return "Only \(product.stock) left" }
-        return "\(product.stock) in stock"
+        if product.stock <= 0 { return "Habis" }
+        if product.stock <= 5 { return "Sisa \(product.stock)" }
+        return "Stok \(product.stock)"
     }
 
     private func buyBar(_ product: Product) -> some View {
@@ -472,14 +472,14 @@ struct ProductDetailScreen: View {
             }
 
             if added {
-                PcPrimaryButton(title: "View cart", action: onViewCart)
+                PcPrimaryButton(title: "Lihat keranjang", action: onViewCart)
             } else {
                 PcPrimaryButton(
                     title: product.stock <= 0
-                        ? "Sold out"
+                        ? "Habis"
                         : (headroom <= 0
-                           ? "All stock in cart"
-                           : "Add · \(formatIDR(product.price * quantity))"),
+                           ? "Semua stok udah di keranjang"
+                           : "Tambah · \(formatIDR(product.price * quantity))"),
                     enabled: headroom > 0
                 ) {
                     let count = store.addToCart(
@@ -502,7 +502,7 @@ struct ProductDetailScreen: View {
         } catch let apiError as APIError {
             error = apiError.userMessage
         } catch {
-            self.error = "Couldn't load that product."
+            self.error = "Produk belum bisa dimuat."
         }
     }
 }

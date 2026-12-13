@@ -96,8 +96,8 @@ fun PetProfileScreen(
         if (uri == null) return@rememberLauncherForActivityResult
         val picked = context.copyToCache(uri, MAX_PHOTO_BYTES)
         when {
-            picked == null -> error = "Couldn't read that image."
-            picked.tooLarge -> error = "That image is over 5 MB. Pick a smaller one."
+            picked == null -> error = "Gambarnya nggak bisa dibaca."
+            picked.tooLarge -> error = "Gambarnya lebih dari 5 MB. Pilih yang lebih kecil."
             else -> {
                 error = null
                 pendingPhoto = picked.file
@@ -145,7 +145,7 @@ fun PetProfileScreen(
                     } catch (e: ApiException) {
                         // The pet is saved; only the photo failed. Saying so beats
                         // discarding a successful save.
-                        error = "${pet.name} was saved, but the photo didn't upload: ${e.message}"
+                        error = "${pet.name} udah disimpan, tapi fotonya gagal di-upload: ${e.message}"
                     } finally {
                         file.delete()
                     }
@@ -166,7 +166,7 @@ fun PetProfileScreen(
             .imePadding()
             .verticalScroll(rememberScrollState()),
     ) {
-        PcTopBar(title = if (existing == null) "Add your pet" else "Edit ${existing.name}", onBack = onBack)
+        PcTopBar(title = if (existing == null) "Tambah hewanmu" else "Ubah ${existing.name}", onBack = onBack)
 
         Column(Modifier.padding(horizontal = 20.dp)) {
             if (error != null) {
@@ -188,16 +188,16 @@ fun PetProfileScreen(
                     ) {
                         Text(
                             when {
-                                uploading -> "Uploading…"
-                                photoUrl != null || pendingPhoto != null -> "Change photo"
-                                else -> "Add a photo"
+                                uploading -> "Meng-upload…"
+                                photoUrl != null || pendingPhoto != null -> "Ganti foto"
+                                else -> "Tambah foto"
                             },
                             color = PcColors.Brand,
                             fontWeight = FontWeight.Bold,
                         )
                     }
                     Text(
-                        "JPEG, PNG or WebP · up to 5 MB",
+                        "JPEG, PNG atau WebP · maks. 5 MB",
                         fontSize = 11.sp,
                         color = PcColors.InkMuted,
                         modifier = Modifier.padding(start = 12.dp),
@@ -206,7 +206,7 @@ fun PetProfileScreen(
             }
 
             Spacer(Modifier.height(16.dp))
-            Text("Species", fontWeight = FontWeight.Bold, color = PcColors.Ink)
+            Text("Jenis hewan", fontWeight = FontWeight.Bold, color = PcColors.Ink)
             Spacer(Modifier.height(8.dp))
             // Chips rather than free text: petType must match a product's petCategory
             // exactly, and a typo would personalise the catalog to zero products.
@@ -236,14 +236,14 @@ fun PetProfileScreen(
             }
 
             Spacer(Modifier.height(16.dp))
-            PcField(value = name, onValueChange = { name = it }, label = "Name")
+            PcField(value = name, onValueChange = { name = it }, label = "Nama")
             Spacer(Modifier.height(12.dp))
-            PcField(value = breed, onValueChange = { breed = it }, label = "Breed (optional)")
+            PcField(value = breed, onValueChange = { breed = it }, label = "Ras (opsional)")
             Spacer(Modifier.height(12.dp))
             PcField(
                 value = age,
                 onValueChange = { input -> age = input.filter(Char::isDigit).take(2) },
-                label = "Age in years (optional)",
+                label = "Umur dalam tahun (opsional)",
                 keyboardType = KeyboardType.Number,
                 // The server rejects anything outside 0–40; two digits keeps the client
                 // inside that without inventing a different rule.
@@ -252,7 +252,7 @@ fun PetProfileScreen(
 
             Spacer(Modifier.height(20.dp))
             PcButton(
-                text = "Save & continue",
+                text = "Simpan & lanjut",
                 onClick = ::save,
                 enabled = canSave,
                 loading = busy,
@@ -273,7 +273,7 @@ fun PetProfileScreen(
                     },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text("Remove ${existing.name}", color = PcColors.Coral)
+                    Text("Hapus ${existing.name}", color = PcColors.Coral)
                 }
             }
             Spacer(Modifier.height(24.dp))

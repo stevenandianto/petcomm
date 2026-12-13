@@ -43,7 +43,7 @@ class PetCommerceRepository(
         // A brand-new account stays signed in; there is no checkbox on sign-up.
         tokenStore.setPersistPreference(true)
         return call(
-            onConflict = { ApiException.EmailTaken(it.error ?: "That email is already registered.") },
+            onConflict = { ApiException.EmailTaken(it.error ?: "Email itu sudah terdaftar.") },
         ) {
             api.register(
                 RegisterRequest(
@@ -160,11 +160,11 @@ class PetCommerceRepository(
                 message = body.product?.let { name ->
                     val left = body.available ?: 0
                     if (left <= 0) {
-                        "$name just sold out."
+                        "$name baru aja habis."
                     } else {
-                        "Only $left of $name left."
+                        "$name tinggal $left."
                     }
-                } ?: "Someone else took the last of one of your items.",
+                } ?: "Salah satu barangmu baru aja dibeli orang lain sampai habis.",
             )
         },
     ) { api.checkout(CheckoutRequest(items, courier, address)) }.order
@@ -176,14 +176,14 @@ class PetCommerceRepository(
     /** Creates or re-returns the gateway payment session for an order (FR-4.1). */
     suspend fun createPayment(orderId: String): PaymentSessionEnvelope =
         call(
-            onConflict = { ApiException.Conflict(it.error ?: "This order is not awaiting payment.") },
+            onConflict = { ApiException.Conflict(it.error ?: "Pesanan ini nggak sedang menunggu pembayaran.") },
         ) { api.createPayment(orderId) }
 
     suspend fun confirmReceived(orderId: String) {
         call(
             onConflict = {
                 ApiException.Conflict(
-                    it.error ?: "This order can't be confirmed as received yet."
+                    it.error ?: "Pesanan ini belum bisa dikonfirmasi diterima."
                 )
             },
         ) { api.confirmReceived(orderId) }
@@ -225,20 +225,20 @@ class PetCommerceRepository(
                 // The stored token is no longer accepted; stop presenting it so the app
                 // shows a sign-in screen instead of retrying with a dead credential.
                 tokenStore.clear()
-                ApiException.Unauthorized(error.error ?: "Please sign in again.")
+                ApiException.Unauthorized(error.error ?: "Silakan masuk lagi.")
             }
-            403 -> ApiException.Forbidden(error.error ?: "You don't have access to that.")
-            404 -> ApiException.NotFound(error.error ?: "That's not available any more.")
-            409 -> onConflict?.invoke(error) ?: ApiException.Conflict(error.error ?: "That didn't work.")
-            413 -> ApiException.Invalid(error.error ?: "That file is too large.")
-            415 -> ApiException.Invalid(error.error ?: "That file type isn't supported.")
-            429 -> ApiException.RateLimited(error.error ?: "Too many attempts. Try again shortly.")
+            403 -> ApiException.Forbidden(error.error ?: "Kamu nggak punya akses ke situ.")
+            404 -> ApiException.NotFound(error.error ?: "Itu udah nggak tersedia.")
+            409 -> onConflict?.invoke(error) ?: ApiException.Conflict(error.error ?: "Itu nggak berhasil.")
+            413 -> ApiException.Invalid(error.error ?: "File-nya terlalu besar.")
+            415 -> ApiException.Invalid(error.error ?: "Jenis file itu nggak didukung.")
+            429 -> ApiException.RateLimited(error.error ?: "Terlalu banyak percobaan. Coba lagi sebentar lagi.")
             502 -> ApiException.ShippingUnavailable(
-                error.error ?: "We couldn't get a price for that address."
+                error.error ?: "Ongkir ke alamat itu belum bisa dihitung."
             )
-            503 -> ApiException.Unavailable(error.error ?: "That isn't available on this deployment.")
-            in 400..499 -> ApiException.Invalid(error.error ?: "That request wasn't accepted.")
-            else -> ApiException.Server(error.error ?: "Something went wrong on our side.")
+            503 -> ApiException.Unavailable(error.error ?: "Fitur itu belum tersedia di server ini.")
+            in 400..499 -> ApiException.Invalid(error.error ?: "Permintaan itu ditolak.")
+            else -> ApiException.Server(error.error ?: "Ada masalah di sistem kami.")
         }
     }
 

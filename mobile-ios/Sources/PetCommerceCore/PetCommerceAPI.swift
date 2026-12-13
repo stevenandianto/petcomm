@@ -274,8 +274,8 @@ public actor PetCommerceAPI {
             if let product = body?.product {
                 let left = body?.available ?? 0
                 let text = left <= 0
-                    ? "\(product) just sold out."
-                    : "Only \(left) of \(product) left."
+                    ? "\(product) baru aja habis."
+                    : "\(product) tinggal \(left)."
                 return .outOfStock(product: product, available: body?.available, message: text)
             }
             return .conflict(message)

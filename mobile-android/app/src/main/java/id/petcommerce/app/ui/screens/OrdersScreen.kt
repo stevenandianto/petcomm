@@ -55,9 +55,9 @@ import id.petcommerce.app.ui.theme.PcColors
 import kotlinx.coroutines.launch
 
 private enum class OrderTab(val label: String) {
-    Active("Active"),
-    Completed("Completed"),
-    Cancelled("Cancelled"),
+    Active("Aktif"),
+    Completed("Selesai"),
+    Cancelled("Dibatalkan"),
 }
 
 /** Mobile · Order tracking, list view (slide 39). Tabs carry a count, as on the slide. */
@@ -93,7 +93,7 @@ fun OrdersScreen(onOrder: (String) -> Unit, onBrowse: () -> Unit) {
             .fillMaxSize()
             .background(PcColors.Cream),
     ) {
-        PcTopBar(title = "Orders")
+        PcTopBar(title = "Pesanan")
 
         Row(
             Modifier
@@ -133,12 +133,12 @@ fun OrdersScreen(onOrder: (String) -> Unit, onBrowse: () -> Unit) {
                 if (shown.isEmpty()) {
                     EmptyState(
                         title = when (tab) {
-                            OrderTab.Active -> "No orders in flight"
-                            OrderTab.Completed -> "Nothing completed yet"
-                            OrderTab.Cancelled -> "No cancelled orders"
+                            OrderTab.Active -> "Belum ada pesanan aktif"
+                            OrderTab.Completed -> "Belum ada yang selesai"
+                            OrderTab.Cancelled -> "Nggak ada pesanan dibatalkan"
                         },
-                        body = "Orders you place show up here with live status.",
-                        actionLabel = if (tab == OrderTab.Active) "Browse the catalog" else null,
+                        body = "Pesananmu bakal muncul di sini dengan status terbaru.",
+                        actionLabel = if (tab == OrderTab.Active) "Lihat katalog" else null,
                         onAction = if (tab == OrderTab.Active) onBrowse else null,
                     )
                 } else {
@@ -183,7 +183,7 @@ private fun OrderCard(order: Order, onClick: () -> Unit) {
             Text(it, fontSize = 12.sp, color = PcColors.InkMuted)
         }
         Text(
-            "${order.items.sumOf { it.quantity }} items · ${formatIdr(order.totalAmount)}",
+            "${order.items.sumOf { it.quantity }} barang · ${formatIdr(order.totalAmount)}",
             fontSize = 13.sp,
             color = PcColors.Ink,
             modifier = Modifier.padding(top = 6.dp),
@@ -235,7 +235,7 @@ fun OrderDetailScreen(orderId: String, onBack: () -> Unit) {
             .fillMaxSize()
             .background(PcColors.Cream),
     ) {
-        PcTopBar(title = order?.let { "#" + it.id.take(8).uppercase() } ?: "Order", onBack = onBack)
+        PcTopBar(title = order?.let { "#" + it.id.take(8).uppercase() } ?: "Pesanan", onBack = onBack)
 
         when {
             error != null -> Column(Modifier.padding(20.dp)) {
@@ -266,7 +266,7 @@ fun OrderDetailScreen(orderId: String, onBack: () -> Unit) {
                                     val clipboard = context
                                         .getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                                     clipboard.setPrimaryClip(
-                                        ClipData.newPlainText("Tracking number", current.trackingNumber)
+                                        ClipData.newPlainText("Nomor resi", current.trackingNumber)
                                     )
                                 }
                                 .padding(14.dp),
@@ -274,7 +274,7 @@ fun OrderDetailScreen(orderId: String, onBack: () -> Unit) {
                         ) {
                             Column {
                                 Text(
-                                    current.courier.ifBlank { "Courier" },
+                                    current.courier.ifBlank { "Kurir" },
                                     fontSize = 12.sp,
                                     color = PcColors.InkMuted,
                                 )
@@ -285,7 +285,7 @@ fun OrderDetailScreen(orderId: String, onBack: () -> Unit) {
                                 )
                             }
                             Text(
-                                "Copy",
+                                "Salin",
                                 color = PcColors.Brand,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 13.sp,
@@ -297,7 +297,7 @@ fun OrderDetailScreen(orderId: String, onBack: () -> Unit) {
                     Timeline(current)
 
                     Spacer(Modifier.height(20.dp))
-                    Text("Delivery", fontWeight = FontWeight.Bold, color = PcColors.Ink)
+                    Text("Pengiriman", fontWeight = FontWeight.Bold, color = PcColors.Ink)
                     Text(current.recipientName, fontSize = 13.sp, color = PcColors.Ink)
                     Text(
                         listOfNotNull(
@@ -311,21 +311,21 @@ fun OrderDetailScreen(orderId: String, onBack: () -> Unit) {
                     Text(current.phone, fontSize = 13.sp, color = PcColors.InkMuted)
 
                     Spacer(Modifier.height(20.dp))
-                    Text("Payment", fontWeight = FontWeight.Bold, color = PcColors.Ink)
+                    Text("Pembayaran", fontWeight = FontWeight.Bold, color = PcColors.Ink)
                     Row(
                         Modifier
                             .fillMaxWidth()
                             .padding(top = 4.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Text("Products", fontSize = 13.sp, color = PcColors.InkMuted)
+                        Text("Produk", fontSize = 13.sp, color = PcColors.InkMuted)
                         Text(formatIdr(current.productsTotal), fontSize = 13.sp, color = PcColors.Ink)
                     }
                     Row(
                         Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Text("Shipping", fontSize = 13.sp, color = PcColors.InkMuted)
+                        Text("Ongkir", fontSize = 13.sp, color = PcColors.InkMuted)
                         Text(formatIdr(current.shippingCost), fontSize = 13.sp, color = PcColors.Ink)
                     }
                     Row(
@@ -354,7 +354,7 @@ fun OrderDetailScreen(orderId: String, onBack: () -> Unit) {
                             .padding(16.dp),
                     ) {
                         PcButton(
-                            text = "I received it",
+                            text = "Pesanan sudah diterima",
                             onClick = {
                                 busy = true
                                 scope.launch {
@@ -380,7 +380,7 @@ fun OrderDetailScreen(orderId: String, onBack: () -> Unit) {
                             .padding(16.dp),
                     ) {
                         Text(
-                            "This order is still awaiting payment.",
+                            "Pesanan ini masih menunggu pembayaran.",
                             fontSize = 13.sp,
                             color = PcColors.InkMuted,
                         )
@@ -397,15 +397,15 @@ private fun Timeline(order: Order) {
 
     val steps = if (order.status == OrderStatus.Cancelled) {
         listOf(
-            Step("Order placed", order.createdAt.asShortDateTime(), true),
-            Step("Cancelled — stock released", order.cancelledAt.asShortDateTime(), true),
+            Step("Pesanan dibuat", order.createdAt.asShortDateTime(), true),
+            Step("Dibatalkan, stok dilepas", order.cancelledAt.asShortDateTime(), true),
         )
     } else {
         listOf(
-            Step("Order placed", order.createdAt.asShortDateTime(), true),
-            Step("Payment received", order.paidAt.asShortDateTime(), order.paidAt != null),
-            Step("Shipped", order.shippedAt.asShortDateTime(), order.shippedAt != null),
-            Step("Delivered", order.completedAt.asShortDateTime(), order.completedAt != null),
+            Step("Pesanan dibuat", order.createdAt.asShortDateTime(), true),
+            Step("Pembayaran diterima", order.paidAt.asShortDateTime(), order.paidAt != null),
+            Step("Dikirim", order.shippedAt.asShortDateTime(), order.shippedAt != null),
+            Step("Diterima", order.completedAt.asShortDateTime(), order.completedAt != null),
         )
     }
 

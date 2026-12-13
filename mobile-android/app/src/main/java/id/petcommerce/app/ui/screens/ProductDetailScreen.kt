@@ -149,7 +149,7 @@ fun ProductDetailScreen(
                     // five stars ignored product.rating entirely.
                     if (item.rating > 0) {
                         Text(
-                            "★ %.1f · %d reviews".format(item.rating, item.reviewCount),
+                            "★ %.1f · %d ulasan".format(item.rating, item.reviewCount),
                             fontSize = 13.sp,
                             color = PcColors.InkMuted,
                             modifier = Modifier.padding(top = 4.dp),
@@ -171,9 +171,9 @@ fun ProductDetailScreen(
 
                     Text(
                         when {
-                            item.stock <= 0 -> "Sold out"
-                            item.stock <= 5 -> "Only ${item.stock} left"
-                            else -> "${item.stock} in stock"
+                            item.stock <= 0 -> "Habis"
+                            item.stock <= 5 -> "Sisa ${item.stock}"
+                            else -> "Stok ${item.stock}"
                         },
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
@@ -192,7 +192,7 @@ fun ProductDetailScreen(
 
                     if (inCart > 0) {
                         Text(
-                            "$inCart already in your cart",
+                            "$inCart udah ada di keranjangmu",
                             fontSize = 13.sp,
                             color = PcColors.Brand,
                             fontWeight = FontWeight.Bold,
@@ -219,16 +219,16 @@ fun ProductDetailScreen(
                     )
                     if (added) {
                         PcButton(
-                            text = "View cart",
+                            text = "Lihat keranjang",
                             onClick = onViewCart,
                             modifier = Modifier.weight(1f),
                         )
                     } else {
                         PcButton(
                             text = when {
-                                item.stock <= 0 -> "Sold out"
-                                headroom <= 0 -> "All stock in cart"
-                                else -> "Add · ${formatIdr(item.price * quantity)}"
+                                item.stock <= 0 -> "Habis"
+                                headroom <= 0 -> "Semua stok udah di keranjang"
+                                else -> "Tambah · ${formatIdr(item.price * quantity)}"
                             },
                             onClick = {
                                 val addedCount = container.cartStore.add(item.id, quantity, item.stock)

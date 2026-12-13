@@ -47,12 +47,12 @@ data class Pet(
 
 /** The species the backend accepts, in the order the UI offers them (slide 30). */
 enum class PetType(val wire: String, val label: String, val emoji: String) {
-    Cat("cat", "Cat", "🐱"),
-    Dog("dog", "Dog", "🐶"),
-    Rabbit("rabbit", "Rabbit", "🐰"),
-    Bird("bird", "Bird", "🐦"),
-    Fish("fish", "Fish", "🐠"),
-    Other("other", "Other", "🐾"),
+    Cat("cat", "Kucing", "🐱"),
+    Dog("dog", "Anjing", "🐶"),
+    Rabbit("rabbit", "Kelinci", "🐰"),
+    Bird("bird", "Burung", "🐦"),
+    Fish("fish", "Ikan", "🐠"),
+    Other("other", "Lainnya", "🐾"),
     ;
 
     companion object {
@@ -62,11 +62,11 @@ enum class PetType(val wire: String, val label: String, val emoji: String) {
 
 /** Catalog filters (FR-2.1). Mirrors models.ProductCategories. */
 enum class ProductCategory(val wire: String, val label: String) {
-    Food("food", "Food"),
-    Treats("treats", "Treats"),
-    Toys("toys", "Toys"),
-    Health("health", "Health"),
-    Accessories("accessories", "Accessories"),
+    Food("food", "Makanan"),
+    Treats("treats", "Camilan"),
+    Toys("toys", "Mainan"),
+    Health("health", "Kesehatan"),
+    Accessories("accessories", "Aksesoris"),
     Grooming("grooming", "Grooming"),
 }
 
@@ -315,7 +315,7 @@ data class ErrorEnvelope(
 
 // ---- formatting --------------------------------------------------------------
 
-private val idrGrouping = DateTimeFormatter.ofPattern("d MMM yyyy · HH:mm", Locale.US)
+private val idrGrouping = DateTimeFormatter.ofPattern("d MMM yyyy · HH:mm", Locale.forLanguageTag("id-ID"))
 
 /**
  * Rupiah with dot thousands separators.

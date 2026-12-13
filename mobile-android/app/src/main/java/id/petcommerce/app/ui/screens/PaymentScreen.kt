@@ -121,11 +121,11 @@ fun PaymentScreen(
             .fillMaxSize()
             .background(PcColors.Cream),
     ) {
-        PcTopBar(title = "Payment", onBack = onBack)
+        PcTopBar(title = "Pembayaran", onBack = onBack)
 
         Column(Modifier.padding(20.dp)) {
             amount?.let {
-                Text("Amount due", fontSize = 13.sp, color = PcColors.InkMuted)
+                Text("Total tagihan", fontSize = 13.sp, color = PcColors.InkMuted)
                 Text(
                     formatIdr(it),
                     fontSize = 30.sp,
@@ -139,22 +139,22 @@ fun PaymentScreen(
                 error != null -> ErrorBanner(error!!, onRetry = { attempt++ })
 
                 unavailable -> ErrorBanner(
-                    "Payments aren't configured on this deployment yet, so this order " +
-                        "can't be paid from the app. Your order is saved and still holds its stock."
+                    "Pembayaran belum diaktifkan di server ini, jadi pesanan ini belum bisa dibayar " +
+                        "dari app. Pesananmu tetap tersimpan dan stoknya masih ditahan."
                 )
 
                 status != null && status != OrderStatus.WaitingForPayment -> {
                     Text(
                         when (status) {
                             OrderStatus.Cancelled ->
-                                "This order was cancelled and its stock released."
-                            else -> "This order is already paid."
+                                "Pesanan ini dibatalkan dan stoknya sudah dilepas."
+                            else -> "Pesanan ini sudah dibayar."
                         },
                         color = PcColors.Ink,
                     )
                     Spacer(Modifier.height(16.dp))
                     PcButton(
-                        text = "View order",
+                        text = "Lihat pesanan",
                         onClick = onPaid,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -163,7 +163,7 @@ fun PaymentScreen(
                 confirming -> {
                     LoadingBox()
                     Text(
-                        "Confirming your payment… this can take a few seconds.",
+                        "Lagi konfirmasi pembayaranmu… bisa makan waktu beberapa detik.",
                         fontSize = 13.sp,
                         color = PcColors.InkMuted,
                     )
@@ -173,13 +173,13 @@ fun PaymentScreen(
 
                 else -> {
                     Text(
-                        "You'll finish paying on Midtrans' secure page, then come back here.",
+                        "Kamu bakal bayar di halaman aman Midtrans, lalu balik lagi ke sini.",
                         fontSize = 14.sp,
                         color = PcColors.Ink,
                     )
                     Spacer(Modifier.height(16.dp))
                     PcButton(
-                        text = if (opened) "Open payment page again" else "Pay ${amount?.let(::formatIdr) ?: ""}",
+                        text = if (opened) "Buka halaman pembayaran lagi" else "Bayar ${amount?.let(::formatIdr) ?: ""}",
                         onClick = {
                             opened = true
                             context.startActivity(
@@ -191,19 +191,19 @@ fun PaymentScreen(
                     if (opened) {
                         Spacer(Modifier.height(8.dp))
                         PcSecondaryButton(
-                            text = "I've paid — check status",
+                            text = "Udah bayar, cek status",
                             onClick = { confirming = true },
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        "Secured by Midtrans. Card details never touch PetCommerce.",
+                        "Diamankan oleh Midtrans. Data kartumu nggak pernah masuk ke PetCommerce.",
                         fontSize = 11.sp,
                         color = PcColors.InkMuted,
                     )
                     TextButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
-                        Text("Pay later", color = PcColors.InkMuted)
+                        Text("Bayar nanti", color = PcColors.InkMuted)
                     }
                 }
             }

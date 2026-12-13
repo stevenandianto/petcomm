@@ -37,6 +37,7 @@ public func parseTimestamp(_ value: String?) -> Date? {
 public func formatShortDateTime(_ value: String?) -> String? {
     guard let date = parseTimestamp(value) else { return nil }
     let formatter = DateFormatter()
+    formatter.locale = Locale(identifier: "id_ID")
     formatter.dateStyle = .medium
     formatter.timeStyle = .short
     return formatter.string(from: date)

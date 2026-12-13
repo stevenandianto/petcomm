@@ -174,9 +174,9 @@ fun CheckoutScreen(
             } catch (e: ApiException) {
                 error = when (e) {
                     is ApiException.OutOfStock ->
-                        "${e.message} Go back to your cart to adjust it."
+                        "${e.message} Balik ke keranjang untuk mengubahnya."
                     is ApiException.ShippingUnavailable ->
-                        "We couldn't price shipping to that address. Try another courier."
+                        "Ongkir ke alamat itu belum bisa dihitung. Coba kurir lain."
                     else -> e.message
                 }
             } finally {
@@ -207,7 +207,7 @@ fun CheckoutScreen(
             }
 
             Spacer(Modifier.height(16.dp))
-            SectionTitle("Deliver to")
+            SectionTitle("Kirim ke")
 
             when {
                 addresses == null -> LoadingBox()
@@ -222,7 +222,7 @@ fun CheckoutScreen(
                     }
                     TextButton(onClick = { showAddForm = !showAddForm }) {
                         Text(
-                            if (showAddForm) "Cancel" else "+ Add a new address",
+                            if (showAddForm) "Batal" else "+ Tambah alamat baru",
                             color = PcColors.Brand,
                             fontWeight = FontWeight.Bold,
                         )
@@ -242,9 +242,9 @@ fun CheckoutScreen(
             }
 
             Spacer(Modifier.height(20.dp))
-            SectionTitle("Courier")
+            SectionTitle("Kurir")
             Text(
-                "%.1f kg total".format(totalWeight / 1000.0),
+                "Total %.1f kg".format(totalWeight / 1000.0),
                 fontSize = 12.sp,
                 color = PcColors.InkMuted,
             )
@@ -252,13 +252,13 @@ fun CheckoutScreen(
 
             when {
                 selectedAddress == null -> Text(
-                    "Choose an address to see courier options.",
+                    "Pilih alamat dulu untuk lihat pilihan kurir.",
                     fontSize = 13.sp,
                     color = PcColors.InkMuted,
                 )
                 loadingQuotes -> LoadingBox()
                 quotes.isEmpty() -> ErrorBanner(
-                    quoteNote ?: "No courier can deliver to that address yet."
+                    quoteNote ?: "Belum ada kurir yang bisa kirim ke alamat itu."
                 )
                 else -> quotes.forEach { quote ->
                     CourierRow(
@@ -280,9 +280,9 @@ fun CheckoutScreen(
                 .background(PcColors.Card)
                 .padding(20.dp),
         ) {
-            SummaryLine("Products", formatIdr(productsTotal))
+            SummaryLine("Produk", formatIdr(productsTotal))
             SummaryLine(
-                "Shipping" + (courier?.let { " · $it" } ?: ""),
+                "Ongkir" + (courier?.let { " · $it" } ?: ""),
                 if (courier == null) "—" else formatIdr(shippingCost),
             )
             Spacer(Modifier.height(6.dp))
@@ -295,7 +295,7 @@ fun CheckoutScreen(
             }
             Spacer(Modifier.height(12.dp))
             PcButton(
-                text = "Continue to payment",
+                text = "Lanjut ke pembayaran",
                 onClick = ::place,
                 enabled = canPlace,
                 loading = placing,
@@ -313,7 +313,7 @@ private fun StepIndicator() {
             .padding(top = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        listOf("Cart" to true, "Shipping" to true, "Payment" to false).forEach { (label, active) ->
+        listOf("Keranjang" to true, "Pengiriman" to true, "Pembayaran" to false).forEach { (label, active) ->
             Column(Modifier.weight(1f)) {
                 Box(
                     Modifier
@@ -372,7 +372,7 @@ private fun AddressRow(address: Address, selected: Boolean, onSelect: () -> Unit
                 Text(address.label, fontWeight = FontWeight.Bold, color = PcColors.Ink)
                 if (address.isDefault) {
                     Text(
-                        "  DEFAULT",
+                        "  UTAMA",
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
                         color = PcColors.Brand,
@@ -434,7 +434,7 @@ private fun AddAddressForm(
     val container = LocalAppContainer.current
     val scope = rememberCoroutineScope()
 
-    var label by remember { mutableStateOf("Home") }
+    var label by remember { mutableStateOf("Rumah") }
     var recipient by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
     var addressLine by remember { mutableStateOf("") }
@@ -446,26 +446,26 @@ private fun AddAddressForm(
         addressLine.isNotBlank() && city.isNotBlank() && !saving
 
     Column(Modifier.padding(top = 8.dp)) {
-        PcField(value = label, onValueChange = { label = it }, label = "Label (Home, Office…)")
+        PcField(value = label, onValueChange = { label = it }, label = "Label (Rumah, Kantor…)")
         Spacer(Modifier.height(8.dp))
-        PcField(value = recipient, onValueChange = { recipient = it }, label = "Recipient name")
+        PcField(value = recipient, onValueChange = { recipient = it }, label = "Nama penerima")
         Spacer(Modifier.height(8.dp))
         PcField(
             value = phone,
             onValueChange = { phone = it },
-            label = "Phone",
+            label = "Nomor HP",
             keyboardType = KeyboardType.Phone,
         )
         Spacer(Modifier.height(8.dp))
         PcField(
             value = addressLine,
             onValueChange = { addressLine = it },
-            label = "Street address",
+            label = "Alamat lengkap",
             singleLine = false,
         )
 
         Spacer(Modifier.height(8.dp))
-        Text("City", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = PcColors.Ink)
+        Text("Kota", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = PcColors.Ink)
         Row(
             Modifier
                 .fillMaxWidth()
@@ -497,20 +497,20 @@ private fun AddAddressForm(
         PcField(
             value = postalCode,
             onValueChange = { postalCode = it.filter(Char::isDigit).take(10) },
-            label = "Postal code (optional)",
+            label = "Kode pos (opsional)",
             keyboardType = KeyboardType.Number,
         )
 
         Spacer(Modifier.height(12.dp))
         PcButton(
-            text = "Save address",
+            text = "Simpan alamat",
             onClick = {
                 saving = true
                 scope.launch {
                     try {
                         val saved = container.repository.createAddress(
                             AddressRequest(
-                                label = label.trim().ifBlank { "Home" },
+                                label = label.trim().ifBlank { "Rumah" },
                                 recipientName = recipient.trim(),
                                 phone = phone.trim(),
                                 addressLine = addressLine.trim(),
@@ -520,7 +520,7 @@ private fun AddAddressForm(
                         )
                         onSaved(saved)
                     } catch (e: ApiException) {
-                        onError(e.message ?: "Couldn't save that address.")
+                        onError(e.message ?: "Alamat belum bisa disimpan.")
                     } finally {
                         saving = false
                     }

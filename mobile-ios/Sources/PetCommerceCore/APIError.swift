@@ -24,20 +24,20 @@ public enum APIError: Error, Equatable, Sendable {
     /// Text fit to show a user.
     public var userMessage: String {
         switch self {
-        case .unauthorized(let m): return m.isEmpty ? "Please sign in again." : m
-        case .forbidden(let m): return m.isEmpty ? "You don't have access to that." : m
-        case .notFound(let m): return m.isEmpty ? "That's not available any more." : m
-        case .invalid(let m): return m.isEmpty ? "That request wasn't accepted." : m
-        case .emailTaken(let m): return m.isEmpty ? "That email is already registered." : m
+        case .unauthorized(let m): return m.isEmpty ? "Silakan masuk lagi." : m
+        case .forbidden(let m): return m.isEmpty ? "Kamu nggak punya akses ke situ." : m
+        case .notFound(let m): return m.isEmpty ? "Itu udah nggak tersedia." : m
+        case .invalid(let m): return m.isEmpty ? "Permintaan itu ditolak." : m
+        case .emailTaken(let m): return m.isEmpty ? "Email itu sudah terdaftar." : m
         case .outOfStock(_, _, let m): return m
-        case .conflict(let m): return m.isEmpty ? "That didn't work." : m
-        case .rateLimited(let m): return m.isEmpty ? "Too many attempts. Try again shortly." : m
+        case .conflict(let m): return m.isEmpty ? "Itu nggak berhasil." : m
+        case .rateLimited(let m): return m.isEmpty ? "Terlalu banyak percobaan. Coba lagi sebentar lagi." : m
         case .shippingUnavailable(let m):
-            return m.isEmpty ? "We couldn't get a price for that address." : m
-        case .unavailable(let m): return m.isEmpty ? "That isn't available here yet." : m
-        case .server(let m): return m.isEmpty ? "Something went wrong on our side." : m
-        case .offline: return "Can't reach PetCommerce. Check your connection."
-        case .unreadable: return "The server sent something unexpected."
+            return m.isEmpty ? "Ongkir ke alamat itu belum bisa dihitung." : m
+        case .unavailable(let m): return m.isEmpty ? "Fitur itu belum tersedia di sini." : m
+        case .server(let m): return m.isEmpty ? "Ada masalah di sistem kami." : m
+        case .offline: return "PetCommerce nggak bisa dihubungi. Cek koneksimu."
+        case .unreadable: return "Server mengirim respons yang nggak terduga."
         }
     }
 }
