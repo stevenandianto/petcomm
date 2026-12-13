@@ -9,12 +9,6 @@ import { Logo } from "@/components/Logo";
 import { useAuth } from "@/components/AuthProvider";
 import { ApiError } from "@/lib/api";
 
-const STATS = [
-  { value: "48rb", label: "pet parent" },
-  { value: "4,9", label: "rata-rata rating" },
-  { value: "24/7", label: "chat dokter hewan" },
-];
-
 function SignInForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -81,14 +75,6 @@ function SignInForm() {
               Lanjutkan dari terakhir kali. Rak hewanmu masih seperti
               yang kamu tinggalkan.
             </p>
-          </div>
-          <div className="relative mt-10 flex gap-8">
-            {STATS.map((s) => (
-              <div key={s.label}>
-                <p className="font-display text-3xl font-extrabold">{s.value}</p>
-                <p className="text-sm text-white/70">{s.label}</p>
-              </div>
-            ))}
           </div>
           <PetIcon type="cat" size={72} className="absolute bottom-2 right-6 opacity-90" />
         </aside>
