@@ -8,6 +8,7 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -49,6 +50,8 @@ private val PcColorScheme = lightColorScheme(
     onSurface = PcColors.Ink,
 )
 
+// One variable font file serves every weight; the weight axis is set per entry.
+@OptIn(ExperimentalTextApi::class)
 private val PlusJakartaSans = FontFamily(
     listOf(400, 500, 600, 700, 800).map { weight ->
         Font(
