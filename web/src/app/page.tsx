@@ -25,7 +25,7 @@ const FEATURES = [
   },
   {
     title: "Kurir cepat",
-    body: "JNE, SiCepat, GoSend Instan. Rata-rata 2 hari sampai.",
+    body: "JNE, SiCepat, GoSend Instan. Estimasi sampainya kelihatan di checkout.",
     icon: (
       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M3 7h11v8H3zM14 10h4l3 3v2h-7" />
@@ -126,13 +126,6 @@ export default function LandingPage() {
             </Link>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-400">
-            <span className="font-semibold uppercase tracking-wide">
-              Dipercaya 49.000+ pet parent
-            </span>
-            <span className="opacity-50">·</span>
-            <span>DETIK · Kompas · Jakarta Post · Tempo</span>
-          </div>
         </div>
 
         {/* hero visual */}
