@@ -56,7 +56,7 @@ import id.petcommerce.app.ui.theme.PcColors
  * lines that exceed remaining stock are clamped down to it.
  *
  * Not built, from the slide: the promo-code row (no promo table, no validation) and the
- * free-shipping progress bar with "You're saving" (no free-shipping threshold exists —
+ * free-shipping progress bar with "Kamu hemat" (no free-shipping threshold exists —
  * shipping is always charged).
  */
 @Composable
@@ -103,7 +103,7 @@ fun CartScreen(
 
             vanished.forEach { id ->
                 container.cartStore.remove(id)
-                removed += "an item that's no longer sold"
+                removed += "barang yang udah nggak dijual"
             }
             fetched.values.forEach { product ->
                 val wanted = lines.firstOrNull { it.productId == product.id }?.quantity ?: 0
@@ -114,7 +114,7 @@ fun CartScreen(
                     }
                     wanted > product.stock -> {
                         container.cartStore.setQuantity(product.id, product.stock)
-                        clamped += "${product.name} (${product.stock} left)"
+                        clamped += "${product.name} (sisa ${product.stock})"
                     }
                 }
             }
@@ -122,10 +122,10 @@ fun CartScreen(
             products = fetched
             notice = buildString {
                 if (removed.isNotEmpty()) {
-                    append("Removed: ${removed.joinToString(", ")}. ")
+                    append("Dihapus: ${removed.joinToString(", ")}. ")
                 }
                 if (clamped.isNotEmpty()) {
-                    append("Reduced to available stock: ${clamped.joinToString(", ")}.")
+                    append("Dikurangi sesuai stok: ${clamped.joinToString(", ")}.")
                 }
             }.trim().takeIf { it.isNotEmpty() }
         } catch (e: ApiException) {
@@ -144,7 +144,7 @@ fun CartScreen(
             .fillMaxSize()
             .background(PcColors.Cream),
     ) {
-        PcTopBar(title = if (itemCount > 0) "Cart · $itemCount items" else "Cart")
+        PcTopBar(title = if (itemCount > 0) "Keranjang · $itemCount barang" else "Keranjang")
 
         when {
             error != null -> Column(Modifier.padding(20.dp)) {
@@ -152,9 +152,9 @@ fun CartScreen(
             }
 
             lines.isEmpty() -> EmptyState(
-                title = "Your cart is empty",
-                body = "Everything you add shows up here, priced live.",
-                actionLabel = "Browse the catalog",
+                title = "Keranjangmu masih kosong",
+                body = "Semua yang kamu tambah muncul di sini, dengan harga terbaru.",
+                actionLabel = "Lihat katalog",
                 onAction = onBrowse,
             )
 
@@ -201,12 +201,12 @@ fun CartScreen(
                         Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Text("Subtotal · $itemCount items", fontSize = 14.sp, color = PcColors.InkMuted)
+                        Text("Subtotal · $itemCount barang", fontSize = 14.sp, color = PcColors.InkMuted)
                         Text(formatIdr(subtotal), fontWeight = FontWeight.Bold, color = PcColors.Ink)
                     }
                     Text(
                         // Set at checkout, where a destination exists to price against.
-                        "Shipping is calculated at checkout.",
+                        "Ongkir dihitung saat checkout.",
                         fontSize = 12.sp,
                         color = PcColors.InkMuted,
                         modifier = Modifier.padding(top = 4.dp),

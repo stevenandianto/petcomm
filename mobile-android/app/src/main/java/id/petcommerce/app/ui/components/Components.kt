@@ -277,7 +277,7 @@ fun ProductCard(
                     ) {
                         Icon(
                             Icons.Filled.Add,
-                            contentDescription = "Add ${product.name} to cart",
+                            contentDescription = "Tambah ${product.name} ke keranjang",
                             tint = if (soldOut || maxed) PcColors.Brand else Color.White,
                             modifier = Modifier.size(18.dp),
                         )
@@ -286,7 +286,7 @@ fun ProductCard(
             }
             if (product.stock <= 0) {
                 Text(
-                    "Sold out",
+                    "Habis",
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     color = PcColors.Coral,
@@ -294,7 +294,7 @@ fun ProductCard(
                 )
             } else if (product.stock <= LOW_STOCK) {
                 Text(
-                    "Only ${product.stock} left",
+                    "Sisa ${product.stock}",
                     fontSize = 11.sp,
                     color = PcColors.Coral,
                     modifier = Modifier.padding(top = 4.dp),
@@ -323,7 +323,7 @@ fun QtyStepper(
         IconButton(onClick = { onChange(quantity - 1) }) {
             Icon(
                 if (quantity <= 1) Icons.Filled.Delete else Icons.Filled.Remove,
-                contentDescription = if (quantity <= 1) "Remove item" else "Decrease quantity",
+                contentDescription = if (quantity <= 1) "Hapus barang" else "Kurangi jumlah",
                 tint = PcColors.Ink,
                 modifier = Modifier.size(18.dp),
             )
@@ -336,7 +336,7 @@ fun QtyStepper(
         ) {
             Icon(
                 Icons.Filled.Add,
-                contentDescription = "Increase quantity",
+                contentDescription = "Tambah jumlah",
                 tint = if (quantity < max) PcColors.Ink else PcColors.InkMuted,
                 modifier = Modifier.size(18.dp),
             )
@@ -348,14 +348,14 @@ fun QtyStepper(
 fun StatusBadge(status: OrderStatus, modifier: Modifier = Modifier) {
     val (label, bg, fg) = when (status) {
         // Same tones as the web OrderStatusPill.
-        OrderStatus.WaitingForPayment -> Triple("AWAITING PAYMENT", PcColors.Gold, PcColors.Ink)
-        OrderStatus.Paid -> Triple("PAID · PROCESSING", PcColors.Mint, PcColors.MintInk)
-        OrderStatus.Shipped -> Triple("SHIPPED", PcColors.BrandSoft, PcColors.Brand)
-        OrderStatus.Completed -> Triple("COMPLETED", PcColors.Mint, PcColors.MintInk)
-        OrderStatus.Cancelled -> Triple("CANCELLED", PcColors.Border, PcColors.InkMuted)
+        OrderStatus.WaitingForPayment -> Triple("MENUNGGU PEMBAYARAN", PcColors.Gold, PcColors.Ink)
+        OrderStatus.Paid -> Triple("DIBAYAR · DIPROSES", PcColors.Mint, PcColors.MintInk)
+        OrderStatus.Shipped -> Triple("DIKIRIM", PcColors.BrandSoft, PcColors.Brand)
+        OrderStatus.Completed -> Triple("SELESAI", PcColors.Mint, PcColors.MintInk)
+        OrderStatus.Cancelled -> Triple("DIBATALKAN", PcColors.Border, PcColors.InkMuted)
         // A status this build does not know about. Showing the raw value would leak an
         // internal name into the UI; "processing" is honest and non-committal.
-        OrderStatus.Unknown -> Triple("PROCESSING", PcColors.Cream, PcColors.InkMuted)
+        OrderStatus.Unknown -> Triple("DIPROSES", PcColors.Cream, PcColors.InkMuted)
     }
     Box(
         modifier
@@ -383,7 +383,7 @@ fun PcTopBar(title: String, onBack: (() -> Unit)? = null, trailing: @Composable 
                     .clip(CircleShape)
                     .background(PcColors.Card),
             ) {
-                Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = PcColors.Ink)
+                Icon(Icons.Filled.ArrowBack, contentDescription = "Kembali", tint = PcColors.Ink)
             }
         }
         Text(
@@ -415,7 +415,7 @@ fun ErrorBanner(message: String, modifier: Modifier = Modifier, onRetry: (() -> 
         Text(message, color = PcColors.Ink, fontSize = 13.sp, modifier = Modifier.weight(1f))
         if (onRetry != null) {
             Text(
-                "Retry",
+                "Coba lagi",
                 color = PcColors.Brand,
                 fontWeight = FontWeight.Bold,
                 fontSize = 13.sp,
@@ -439,7 +439,7 @@ fun SearchBar(
     onSubmit: (String) -> Unit,
     modifier: Modifier = Modifier,
     initialQuery: String = "",
-    placeholder: String = "Search \"salmon kibble\", \"feather wand\"…",
+    placeholder: String = "Cari \"kibble salmon\", \"tongkat bulu\"…",
 ) {
     var query by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(initialQuery) }
     OutlinedTextField(
@@ -453,7 +453,7 @@ fun SearchBar(
         trailingIcon = if (query.isNotEmpty()) {
             {
                 IconButton(onClick = { query = ""; onSubmit("") }) {
-                    Icon(Icons.Filled.Close, contentDescription = "Clear search", tint = PcColors.InkMuted)
+                    Icon(Icons.Filled.Close, contentDescription = "Hapus pencarian", tint = PcColors.InkMuted)
                 }
             }
         } else {

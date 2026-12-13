@@ -5,7 +5,7 @@ import SwiftUI
 /// Mobile · Meet your pet (slide 30).
 ///
 /// Species picker only — no network call. The species chosen here seeds the pet-profile
-/// form, which is what actually creates the pet. "I'll do it later" is a real path: the
+/// form, which is what actually creates the pet. "Nanti aja" is a real path: the
 /// home screen has an empty state that routes back here.
 struct MeetYourPetScreen: View {
     var onPicked: (PetType) -> Void
@@ -18,13 +18,13 @@ struct MeetYourPetScreen: View {
     var body: some View {
         PcScreen {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Step 2 of 2")
+                Text("Langkah 2 dari 2")
                     .font(.pc(12, weight: .bold))
                     .foregroundColor(PcColor.brand)
-                Text("Who are we\nshopping for?")
+                Text("Kita belanja\nbuat siapa?")
                     .font(.pcDisplay(32))
                     .foregroundColor(PcColor.ink)
-                Text("This is what makes your catalog yours — we only show what suits them.")
+                Text("Biar katalognya pas buat hewanmu, kami cuma tampilkan yang cocok buat mereka.")
                     .font(.pc(14))
                     .foregroundColor(PcColor.inkMuted)
 
@@ -50,10 +50,10 @@ struct MeetYourPetScreen: View {
 
                 Spacer()
 
-                PcPrimaryButton(title: "Add your pet", enabled: selected != nil) {
+                PcPrimaryButton(title: "Tambah hewanmu", enabled: selected != nil) {
                     if let selected { onPicked(selected) }
                 }
-                Button("I'll do it later", action: onSkip)
+                Button("Nanti aja", action: onSkip)
                     .frame(maxWidth: .infinity)
                     .foregroundColor(PcColor.inkMuted)
             }
@@ -122,19 +122,19 @@ struct PetProfileScreen: View {
                                 photoLibrary: .shared()
                             ) {
                                 Text(uploading
-                                     ? "Uploading…"
-                                     : (photoUrl != nil || pendingImage != nil ? "Change photo" : "Add a photo"))
+                                     ? "Meng-upload…"
+                                     : (photoUrl != nil || pendingImage != nil ? "Ganti foto" : "Tambah foto"))
                                     .font(.pc(15, weight: .bold))
                                     .foregroundColor(PcColor.brand)
                             }
                             .disabled(uploading)
-                            Text("JPEG, PNG or WebP · up to 5 MB")
+                            Text("JPEG, PNG atau WebP · maks. 5 MB")
                                 .font(.pc(11))
                                 .foregroundColor(PcColor.inkMuted)
                         }
                     }
 
-                    Text("Species").font(.pc(14, weight: .bold)).foregroundColor(PcColor.ink)
+                    Text("Jenis hewan").font(.pc(14, weight: .bold)).foregroundColor(PcColor.ink)
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
                             // Chips rather than free text: petType must match a product's
@@ -148,9 +148,9 @@ struct PetProfileScreen: View {
                         }
                     }
 
-                    TextField("Name", text: $name).textFieldStyle(.roundedBorder)
-                    TextField("Breed (optional)", text: $breed).textFieldStyle(.roundedBorder)
-                    TextField("Age in years (optional)", text: $age)
+                    TextField("Nama", text: $name).textFieldStyle(.roundedBorder)
+                    TextField("Ras (opsional)", text: $breed).textFieldStyle(.roundedBorder)
+                    TextField("Umur dalam tahun (opsional)", text: $age)
                         .textFieldStyle(.roundedBorder)
                         .keyboardType(.numberPad)
                         .onChange(of: age) { newValue in
@@ -159,12 +159,12 @@ struct PetProfileScreen: View {
                             age = String(newValue.filter(\.isNumber).prefix(2))
                         }
 
-                    PcPrimaryButton(title: "Save & continue", loading: busy, enabled: canSave) {
+                    PcPrimaryButton(title: "Simpan & lanjut", loading: busy, enabled: canSave) {
                         Task { await save() }
                     }
 
                     if let existing {
-                        Button("Remove \(existing.name)") {
+                        Button("Hapus \(existing.name)") {
                             Task { await delete(existing) }
                         }
                         .frame(maxWidth: .infinity)
@@ -174,7 +174,7 @@ struct PetProfileScreen: View {
                 .padding(20)
             }
         }
-        .navigationTitle(existing == nil ? "Add your pet" : "Edit \(existing!.name)")
+        .navigationTitle(existing == nil ? "Tambah hewanmu" : "Ubah \(existing!.name)")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: pickedItem) { item in
             Task { await load(item) }
@@ -184,13 +184,13 @@ struct PetProfileScreen: View {
     private func load(_ item: PhotosPickerItem?) async {
         guard let item else { return }
         guard let data = try? await item.loadTransferable(type: Data.self) else {
-            error = "Couldn't read that image."
+            error = "Gambarnya nggak bisa dibaca."
             return
         }
         // Checked before uploading so a 90 MB photo is not sent just to be rejected. The
         // server enforces its own limit too.
         guard data.count <= 5 * 1024 * 1024 else {
-            error = "That image is over 5 MB. Pick a smaller one."
+            error = "Gambarnya lebih dari 5 MB. Pilih yang lebih kecil."
             return
         }
         error = nil
@@ -215,7 +215,7 @@ struct PetProfileScreen: View {
         } catch let apiError as APIError {
             error = apiError.userMessage
         } catch {
-            self.error = "Couldn't upload that photo."
+            self.error = "Fotonya gagal di-upload."
         }
     }
 
@@ -252,7 +252,7 @@ struct PetProfileScreen: View {
                 } catch {
                     // The pet is saved; only the photo failed. Saying so beats discarding
                     // a successful save.
-                    self.error = "\(pet.name) was saved, but the photo didn't upload."
+                    self.error = "\(pet.name) udah disimpan, tapi fotonya gagal di-upload."
                     await store.refresh()
                     return
                 }
@@ -265,7 +265,7 @@ struct PetProfileScreen: View {
         } catch let apiError as APIError {
             error = apiError.userMessage
         } catch {
-            self.error = "Couldn't save that pet."
+            self.error = "Data hewan belum bisa disimpan."
         }
     }
 
@@ -277,7 +277,7 @@ struct PetProfileScreen: View {
         } catch let apiError as APIError {
             error = apiError.userMessage
         } catch {
-            self.error = "Couldn't remove that pet."
+            self.error = "Data hewan belum bisa dihapus."
         }
     }
 }

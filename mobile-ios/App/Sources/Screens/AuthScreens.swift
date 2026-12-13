@@ -21,21 +21,21 @@ struct WelcomeScreen: View {
                 }
                 .frame(maxHeight: .infinity)
 
-                Text("Everything your\npet adores.")
+                Text("Semua yang\ndisukai hewanmu.")
                     .font(.pcDisplay(34))
                     .foregroundColor(PcColor.ink)
                     .padding(.top, 24)
 
-                Text("Curated food, treats, and gear — picked for the pet you have, not just the species.")
+                Text("Makanan, camilan, dan perlengkapan pilihan, disesuaikan sama hewanmu, bukan cuma jenisnya.")
                     .font(.pc(14))
                     .foregroundColor(PcColor.inkMuted)
                     .padding(.top, 8)
 
-                PcPrimaryButton(title: "Get started", action: onGetStarted)
+                PcPrimaryButton(title: "Mulai", action: onGetStarted)
                     .padding(.top, 20)
 
                 Button(action: onSignIn) {
-                    Text("Already with us? Sign in").foregroundColor(PcColor.brand)
+                    Text("Udah punya akun? Masuk").foregroundColor(PcColor.brand)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.top, 12)
@@ -63,7 +63,7 @@ struct SocialSignInPlaceholder: View {
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
             }
-            Text("Social sign-in isn't connected yet — use your email for now.")
+            Text("Masuk lewat media sosial belum tersedia. Pakai email dulu ya.")
                 .font(.pc(11))
                 .foregroundColor(PcColor.inkMuted)
         }
@@ -95,10 +95,10 @@ struct SignInScreen: View {
         PcScreen {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Welcome back.")
+                    Text("Selamat datang lagi.")
                         .font(.pcDisplay(32))
                         .foregroundColor(PcColor.ink)
-                    Text("Sign in to pick up where you left off.")
+                    Text("Masuk untuk lanjut dari terakhir kali.")
                         .font(.pc(14))
                         .foregroundColor(PcColor.inkMuted)
 
@@ -113,17 +113,17 @@ struct SignInScreen: View {
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
 
-                    SecureField("Password", text: $password)
+                    SecureField("Kata sandi", text: $password)
                         .textFieldStyle(.roundedBorder)
                         .textContentType(.password)
 
                     // Genuinely wired: unchecked keeps the token in memory only, so it
                     // dies with the process, mirroring the browser's session cookie.
-                    Toggle("Keep me signed in", isOn: $keepSignedIn)
+                    Toggle("Tetap masuk", isOn: $keepSignedIn)
                         .font(.pc(14))
                         .tint(PcColor.brand)
 
-                    PcPrimaryButton(title: "Sign in", loading: busy, enabled: canSubmit) {
+                    PcPrimaryButton(title: "Masuk", loading: busy, enabled: canSubmit) {
                         Task { await submit() }
                     }
 
@@ -131,10 +131,10 @@ struct SignInScreen: View {
 
                     HStack {
                         Spacer()
-                        Text("New here?")
+                        Text("Baru di sini?")
                             .font(.pc(14))
                             .foregroundColor(PcColor.inkMuted)
-                        Button("Create an account", action: onSignUp)
+                        Button("Bikin akun", action: onSignUp)
                             .font(.pc(14, weight: .bold))
                             .foregroundColor(PcColor.brand)
                         Spacer()
@@ -165,12 +165,12 @@ struct SignInScreen: View {
             // The 401 message deliberately does not say which field was wrong: "no
             // account with that email" confirms which addresses are registered.
             if case .unauthorized = apiError {
-                error = "That email and password don't match."
+                error = "Email atau kata sandi salah."
             } else {
                 error = apiError.userMessage
             }
         } catch {
-            self.error = "Something went wrong. Try again."
+            self.error = "Ada yang salah. Coba lagi."
         }
     }
 }
@@ -206,10 +206,10 @@ struct SignUpScreen: View {
         PcScreen {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Step 1 of 2")
+                    Text("Langkah 1 dari 2")
                         .font(.pc(12, weight: .bold))
                         .foregroundColor(PcColor.brand)
-                    Text("Build your account.")
+                    Text("Bikin akunmu.")
                         .font(.pcDisplay(32))
                         .foregroundColor(PcColor.ink)
 
@@ -217,7 +217,7 @@ struct SignUpScreen: View {
                         PcErrorBanner(message: error)
                     }
 
-                    TextField("Full name", text: $name)
+                    TextField("Nama lengkap", text: $name)
                         .textFieldStyle(.roundedBorder)
                         .textContentType(.name)
 
@@ -228,36 +228,36 @@ struct SignUpScreen: View {
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
 
-                    TextField("Phone (optional)", text: $phone)
+                    TextField("Nomor HP (opsional)", text: $phone)
                         .textFieldStyle(.roundedBorder)
                         .keyboardType(.phonePad)
                         .textContentType(.telephoneNumber)
 
-                    TextField("City (optional)", text: $city)
+                    TextField("Kota (opsional)", text: $city)
                         .textFieldStyle(.roundedBorder)
 
-                    SecureField("Password", text: $password)
+                    SecureField("Kata sandi", text: $password)
                         .textFieldStyle(.roundedBorder)
                         .textContentType(.newPassword)
 
                     Text(password.isEmpty || password.count >= 8
-                         ? "At least 8 characters."
-                         : "Too short — at least 8 characters.")
+                         ? "Minimal 8 karakter."
+                         : "Terlalu pendek, minimal 8 karakter.")
                         .font(.pc(11))
                         .foregroundColor(
                             password.isEmpty || password.count >= 8 ? PcColor.inkMuted : PcColor.coral
                         )
 
                     // Actually gates submission rather than being decorative.
-                    Toggle("I agree to the Terms and Privacy Policy", isOn: $acceptedTerms)
+                    Toggle("Saya setuju dengan Syarat dan Kebijakan Privasi", isOn: $acceptedTerms)
                         .font(.pc(13))
                         .tint(PcColor.brand)
-                    Toggle("Send me pet care tips and offers", isOn: $newsletter)
+                    Toggle("Kirimi saya tips merawat hewan dan promo", isOn: $newsletter)
                         .font(.pc(13))
                         .tint(PcColor.brand)
 
                     PcPrimaryButton(
-                        title: "Continue · Meet your pet",
+                        title: "Lanjut · Kenalin hewanmu",
                         loading: busy,
                         enabled: canSubmit
                     ) {
@@ -268,10 +268,10 @@ struct SignUpScreen: View {
 
                     HStack {
                         Spacer()
-                        Text("Already with us?")
+                        Text("Udah punya akun?")
                             .font(.pc(14))
                             .foregroundColor(PcColor.inkMuted)
-                        Button("Sign in", action: onSignIn)
+                        Button("Masuk", action: onSignIn)
                             .font(.pc(14, weight: .bold))
                             .foregroundColor(PcColor.brand)
                         Spacer()
@@ -306,7 +306,7 @@ struct SignUpScreen: View {
         } catch let apiError as APIError {
             error = apiError.userMessage
         } catch {
-            self.error = "Something went wrong. Try again."
+            self.error = "Ada yang salah. Coba lagi."
         }
     }
 }

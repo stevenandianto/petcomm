@@ -13,7 +13,7 @@ import SwiftUI
 /// remaining stock are clamped to it.
 ///
 /// Not built, from the slide: the promo-code row (no promo table, no validation) and the
-/// free-shipping tracker with "You're saving" (no free-shipping threshold exists —
+/// free-shipping tracker with "Kamu hemat" (no free-shipping threshold exists —
 /// shipping is always charged).
 struct CartScreen: View {
     @EnvironmentObject private var store: AppStore
@@ -43,9 +43,9 @@ struct CartScreen: View {
                 .padding(20)
             } else if store.cart.isEmpty {
                 PcEmptyState(
-                    title: "Your cart is empty",
-                    message: "Everything you add shows up here, priced live.",
-                    actionLabel: "Browse the catalog",
+                    title: "Keranjangmu masih kosong",
+                    message: "Semua yang kamu tambah muncul di sini, dengan harga terbaru.",
+                    actionLabel: "Lihat katalog",
                     onAction: onBrowse
                 )
             } else if loading {
@@ -71,7 +71,7 @@ struct CartScreen: View {
                 }
             }
         }
-        .navigationTitle(store.cartItemCount > 0 ? "Cart · \(store.cartItemCount) items" : "Cart")
+        .navigationTitle(store.cartItemCount > 0 ? "Keranjang · \(store.cartItemCount) barang" : "Keranjang")
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }
     }
@@ -111,7 +111,7 @@ struct CartScreen: View {
     private var summary: some View {
         VStack(spacing: 8) {
             HStack {
-                Text("Subtotal · \(store.cartItemCount) items")
+                Text("Subtotal · \(store.cartItemCount) barang")
                     .font(.pc(14))
                     .foregroundColor(PcColor.inkMuted)
                 Spacer()
@@ -120,7 +120,7 @@ struct CartScreen: View {
                     .foregroundColor(PcColor.ink)
             }
             // Set at checkout, where a destination exists to price against.
-            Text("Shipping is calculated at checkout.")
+            Text("Ongkir dihitung saat checkout.")
                 .font(.pc(12))
                 .foregroundColor(PcColor.inkMuted)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -158,7 +158,7 @@ struct CartScreen: View {
                 loading = false
                 return
             } catch {
-                self.error = "Couldn't refresh your cart."
+                self.error = "Keranjangmu belum bisa diperbarui."
                 loading = false
                 return
             }
@@ -169,10 +169,10 @@ struct CartScreen: View {
 
         var parts: [String] = []
         if !changes.removed.isEmpty {
-            parts.append("Removed: \(changes.removed.joined(separator: ", ")).")
+            parts.append("Dihapus: \(changes.removed.joined(separator: ", ")).")
         }
         if !changes.clamped.isEmpty {
-            parts.append("Reduced to available stock: \(changes.clamped.joined(separator: ", ")).")
+            parts.append("Dikurangi sesuai stok: \(changes.clamped.joined(separator: ", ")).")
         }
         notice = parts.isEmpty ? nil : parts.joined(separator: " ")
         loading = false
@@ -240,7 +240,7 @@ struct CheckoutScreen: View {
                                 PcErrorBanner(message: error)
                             }
 
-                            Text("Deliver to")
+                            Text("Kirim ke")
                                 .font(.pc(16, weight: .bold))
                                 .foregroundColor(PcColor.ink)
 
@@ -248,7 +248,7 @@ struct CheckoutScreen: View {
                                 addressRow(address)
                             }
 
-                            Button(showAddForm ? "Cancel" : "+ Add a new address") {
+                            Button(showAddForm ? "Batal" : "+ Tambah alamat baru") {
                                 showAddForm.toggle()
                             }
                             .font(.pc(14, weight: .bold))
@@ -264,22 +264,22 @@ struct CheckoutScreen: View {
                                 }
                             }
 
-                            Text("Courier")
+                            Text("Kurir")
                                 .font(.pc(16, weight: .bold))
                                 .foregroundColor(PcColor.ink)
-                            Text(String(format: "%.1f kg total", Double(totalWeight) / 1000))
+                            Text(String(format: "Total %.1f kg", Double(totalWeight) / 1000))
                                 .font(.pc(12))
                                 .foregroundColor(PcColor.inkMuted)
 
                             if selectedAddress == nil {
-                                Text("Choose an address to see courier options.")
+                                Text("Pilih alamat dulu untuk lihat pilihan kurir.")
                                     .font(.pc(13))
                                     .foregroundColor(PcColor.inkMuted)
                             } else if loadingQuotes {
                                 ProgressView()
                             } else if quotes.isEmpty {
                                 PcErrorBanner(
-                                    message: quoteNote ?? "No courier can deliver to that address yet."
+                                    message: quoteNote ?? "Belum ada kurir yang bisa kirim ke alamat itu."
                                 )
                             } else {
                                 ForEach(quotes) { quote in
@@ -302,7 +302,7 @@ struct CheckoutScreen: View {
 
     private var stepIndicator: some View {
         HStack(spacing: 8) {
-            ForEach(Array([("Cart", true), ("Shipping", true), ("Payment", false)].enumerated()),
+            ForEach(Array([("Keranjang", true), ("Pengiriman", true), ("Pembayaran", false)].enumerated()),
                     id: \.offset) { _, step in
                 VStack(alignment: .leading, spacing: 4) {
                     Capsule()
@@ -326,7 +326,7 @@ struct CheckoutScreen: View {
                         .font(.pc(14, weight: .bold))
                         .foregroundColor(PcColor.ink)
                     if address.isDefault {
-                        Text("DEFAULT")
+                        Text("UTAMA")
                             .font(.pc(10, weight: .bold))
                             .foregroundColor(PcColor.brand)
                     }
@@ -390,9 +390,9 @@ struct CheckoutScreen: View {
 
     private var summary: some View {
         VStack(spacing: 6) {
-            summaryLine("Products", formatIDR(productsTotal))
+            summaryLine("Produk", formatIDR(productsTotal))
             summaryLine(
-                "Shipping" + (courier.map { " · \($0)" } ?? ""),
+                "Ongkir" + (courier.map { " · \($0)" } ?? ""),
                 courier == nil ? "—" : formatIDR(shippingCost)
             )
             HStack {
@@ -402,7 +402,7 @@ struct CheckoutScreen: View {
                     .font(.pc(16, weight: .heavy))
                     .foregroundColor(PcColor.ink)
             }
-            PcPrimaryButton(title: "Continue to payment", loading: placing, enabled: canPlace) {
+            PcPrimaryButton(title: "Lanjut ke pembayaran", loading: placing, enabled: canPlace) {
                 Task { await place() }
             }
         }
@@ -437,7 +437,7 @@ struct CheckoutScreen: View {
         } catch let apiError as APIError {
             error = apiError.userMessage
         } catch {
-            self.error = "Couldn't load your delivery details."
+            self.error = "Data pengirimanmu belum bisa dimuat."
         }
         loading = false
     }
@@ -465,7 +465,7 @@ struct CheckoutScreen: View {
             quoteNote = apiError.userMessage
         } catch {
             quotes = []
-            quoteNote = "Couldn't price shipping."
+            quoteNote = "Ongkir belum bisa dihitung."
         }
     }
 
@@ -490,14 +490,14 @@ struct CheckoutScreen: View {
         } catch let apiError as APIError {
             switch apiError {
             case .outOfStock(_, _, let message):
-                error = "\(message) Go back to your cart to adjust it."
+                error = "\(message) Balik ke keranjang untuk mengubahnya."
             case .shippingUnavailable:
-                error = "We couldn't price shipping to that address. Try another courier."
+                error = "Ongkir ke alamat itu belum bisa dihitung. Coba kurir lain."
             default:
                 error = apiError.userMessage
             }
         } catch {
-            self.error = "Couldn't place that order."
+            self.error = "Pesanan belum bisa dibuat."
         }
     }
 }
@@ -513,7 +513,7 @@ private struct AddAddressForm: View {
     let onSaved: (Address) -> Void
     let onError: (String) -> Void
 
-    @State private var label = "Home"
+    @State private var label = "Rumah"
     @State private var recipient = ""
     @State private var phone = ""
     @State private var addressLine = ""
@@ -527,15 +527,15 @@ private struct AddAddressForm: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            TextField("Label (Home, Office…)", text: $label).textFieldStyle(.roundedBorder)
-            TextField("Recipient name", text: $recipient).textFieldStyle(.roundedBorder)
-            TextField("Phone", text: $phone)
+            TextField("Label (Rumah, Kantor…)", text: $label).textFieldStyle(.roundedBorder)
+            TextField("Nama penerima", text: $recipient).textFieldStyle(.roundedBorder)
+            TextField("Nomor HP", text: $phone)
                 .textFieldStyle(.roundedBorder)
                 .keyboardType(.phonePad)
-            TextField("Street address", text: $addressLine, axis: .vertical)
+            TextField("Alamat lengkap", text: $addressLine, axis: .vertical)
                 .textFieldStyle(.roundedBorder)
 
-            Text("City").font(.pc(12, weight: .bold)).foregroundColor(PcColor.ink)
+            Text("Kota").font(.pc(12, weight: .bold)).foregroundColor(PcColor.ink)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     // Only cities the shipping service can price.
@@ -545,11 +545,11 @@ private struct AddAddressForm: View {
                 }
             }
 
-            TextField("Postal code (optional)", text: $postalCode)
+            TextField("Kode pos (opsional)", text: $postalCode)
                 .textFieldStyle(.roundedBorder)
                 .keyboardType(.numberPad)
 
-            PcPrimaryButton(title: "Save address", loading: saving, enabled: canSave) {
+            PcPrimaryButton(title: "Simpan alamat", loading: saving, enabled: canSave) {
                 Task { await save() }
             }
         }
@@ -563,7 +563,7 @@ private struct AddAddressForm: View {
             let saved = try await store.api.createAddress(
                 AddressRequest(
                     label: label.trimmingCharacters(in: .whitespaces).isEmpty
-                        ? "Home"
+                        ? "Rumah"
                         : label.trimmingCharacters(in: .whitespaces),
                     recipientName: recipient.trimmingCharacters(in: .whitespaces),
                     phone: phone.trimmingCharacters(in: .whitespaces),
@@ -576,7 +576,7 @@ private struct AddAddressForm: View {
         } catch let apiError as APIError {
             onError(apiError.userMessage)
         } catch {
-            onError("Couldn't save that address.")
+            onError("Alamat belum bisa disimpan.")
         }
     }
 }
@@ -616,7 +616,7 @@ struct PaymentScreen: View {
             VStack(alignment: .leading, spacing: 16) {
                 if let amount {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Amount due")
+                        Text("Total tagihan")
                             .font(.pc(13))
                             .foregroundColor(PcColor.inkMuted)
                         Text(formatIDR(amount))
@@ -629,43 +629,43 @@ struct PaymentScreen: View {
                     PcErrorBanner(message: error) { Task { await prepare() } }
                 } else if unavailable {
                     PcErrorBanner(
-                        message: "Payments aren't configured on this deployment yet, so this "
-                            + "order can't be paid from the app. Your order is saved and still "
-                            + "holds its stock."
+                        message: "Pembayaran belum diaktifkan di server ini, jadi pesanan ini belum "
+                            + "bisa dibayar dari app. Pesananmu tetap tersimpan dan stoknya "
+                            + "masih ditahan."
                     )
                 } else if let status, status != .waitingForPayment {
                     Text(status == .cancelled
-                         ? "This order was cancelled and its stock released."
-                         : "This order is already paid.")
+                         ? "Pesanan ini dibatalkan dan stoknya sudah dilepas."
+                         : "Pesanan ini sudah dibayar.")
                         .font(.pc(14))
                         .foregroundColor(PcColor.ink)
-                    PcPrimaryButton(title: "View order", action: onPaid)
+                    PcPrimaryButton(title: "Lihat pesanan", action: onPaid)
                 } else if confirming {
                     ProgressView()
-                    Text("Confirming your payment… this can take a few seconds.")
+                    Text("Lagi konfirmasi pembayaranmu… bisa makan waktu beberapa detik.")
                         .font(.pc(13))
                         .foregroundColor(PcColor.inkMuted)
                 } else if let redirectUrl {
-                    Text("You'll finish paying on Midtrans' secure page, then come back here.")
+                    Text("Kamu bakal bayar di halaman aman Midtrans, lalu balik lagi ke sini.")
                         .font(.pc(14))
                         .foregroundColor(PcColor.ink)
 
                     PcPrimaryButton(
                         title: opened
-                            ? "Open payment page again"
-                            : "Pay \(amount.map(formatIDR) ?? "")"
+                            ? "Buka halaman pembayaran lagi"
+                            : "Bayar \(amount.map(formatIDR) ?? "")"
                     ) {
                         opened = true
                         openURL(redirectUrl)
                     }
 
                     if opened {
-                        PcSecondaryButton(title: "I've paid — check status") {
+                        PcSecondaryButton(title: "Udah bayar, cek status") {
                             Task { await pollForConfirmation() }
                         }
                     }
 
-                    Text("Secured by Midtrans. Card details never touch PetCommerce.")
+                    Text("Diamankan oleh Midtrans. Data kartumu nggak pernah masuk ke PetCommerce.")
                         .font(.pc(11))
                         .foregroundColor(PcColor.inkMuted)
                 } else {
@@ -676,7 +676,7 @@ struct PaymentScreen: View {
             }
             .padding(20)
         }
-        .navigationTitle("Payment")
+        .navigationTitle("Pembayaran")
         .navigationBarTitleDisplayMode(.inline)
         .task { await prepare() }
     }
@@ -701,7 +701,7 @@ struct PaymentScreen: View {
         } catch let apiError as APIError {
             error = apiError.userMessage
         } catch {
-            self.error = "Couldn't start that payment."
+            self.error = "Pembayaran belum bisa dimulai."
         }
     }
 
@@ -727,7 +727,7 @@ struct PaymentScreen: View {
 
 /// Mobile · Order confirmed (slide 38).
 ///
-/// The slide's "Receipt sent to your email" line is not shown: nothing in this system sends
+/// The slide's "Struk dikirim ke emailmu" line is not shown: nothing in this system sends
 /// email. Nor is the delivery ETA — the courier's service window is quoted at checkout but
 /// never stored on the order, so repeating it here would mean inventing it.
 struct OrderConfirmedScreen: View {
@@ -750,8 +750,8 @@ struct OrderConfirmedScreen: View {
                     Text("✓").font(.pc(44, weight: .bold)).foregroundColor(PcColor.ink)
                 }
 
-                Text(store.activePet.map { "\($0.name)'s pack is on the way!" }
-                     ?? "Your order is in!")
+                Text(store.activePet.map { "Paket buat \($0.name) lagi disiapkan!" }
+                     ?? "Pesananmu udah masuk!")
                     .font(.pc(26, weight: .heavy))
                     .foregroundColor(PcColor.ink)
                     .multilineTextAlignment(.center)
@@ -760,14 +760,14 @@ struct OrderConfirmedScreen: View {
                     PcErrorBanner(message: error) { Task { await load() } }
                 } else if let order {
                     VStack(spacing: 6) {
-                        detail("Order", "#" + order.id.prefix(8).uppercased())
+                        detail("Pesanan", "#" + order.id.prefix(8).uppercased())
                         detail("Total", formatIDR(order.totalAmount))
                         detail(
-                            "Shipping",
+                            "Ongkir",
                             (order.courier.isEmpty ? "—" : order.courier)
                                 + " · " + formatIDR(order.shippingCost)
                         )
-                        detail("Deliver to", "\(order.recipientName), \(order.city)")
+                        detail("Kirim ke", "\(order.recipientName), \(order.city)")
                         StatusBadge(status: order.status).padding(.top, 4)
                     }
                     .padding(16)
@@ -775,8 +775,8 @@ struct OrderConfirmedScreen: View {
                     .clipShape(RoundedRectangle(cornerRadius: 20))
 
                     Text(order.status == .waitingForPayment
-                         ? "This order holds its stock until it's paid."
-                         : "We'll update the status here as it moves.")
+                         ? "Stok pesanan ini ditahan sampai dibayar."
+                         : "Statusnya bakal kami update di sini.")
                         .font(.pc(13))
                         .foregroundColor(PcColor.inkMuted)
                 } else {
@@ -785,8 +785,8 @@ struct OrderConfirmedScreen: View {
 
                 Spacer()
 
-                PcPrimaryButton(title: "Track your order", action: onTrack)
-                PcSecondaryButton(title: "Continue shopping", action: onKeepShopping)
+                PcPrimaryButton(title: "Lacak pesanan", action: onTrack)
+                PcSecondaryButton(title: "Lanjut belanja", action: onKeepShopping)
             }
             .padding(20)
         }
@@ -809,7 +809,7 @@ struct OrderConfirmedScreen: View {
         } catch let apiError as APIError {
             error = apiError.userMessage
         } catch {
-            self.error = "Couldn't load that order."
+            self.error = "Pesanan belum bisa dimuat."
         }
     }
 }

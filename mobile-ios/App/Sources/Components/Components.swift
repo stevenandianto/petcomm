@@ -116,16 +116,16 @@ struct ProductCardView: View {
                             .clipShape(Circle())
                     }
                     .disabled(soldOut || maxed)
-                    .accessibilityLabel("Add \(product.name) to cart")
+                    .accessibilityLabel("Tambah \(product.name) ke keranjang")
                 }
             }
 
             if soldOut {
-                Text("Sold out")
+                Text("Habis")
                     .font(.pc(11, weight: .bold))
                     .foregroundColor(PcColor.coral)
             } else if product.stock <= 5 {
-                Text("Only \(product.stock) left")
+                Text("Sisa \(product.stock)")
                     .font(.pc(11))
                     .foregroundColor(PcColor.coral)
             }
@@ -152,7 +152,7 @@ struct QtyStepper: View {
                     .foregroundColor(PcColor.ink)
                     .frame(width: 30, height: 30)
             }
-            .accessibilityLabel(quantity <= 1 ? "Remove item" : "Decrease quantity")
+            .accessibilityLabel(quantity <= 1 ? "Hapus barang" : "Kurangi jumlah")
 
             Text("\(quantity)")
                 .font(.pc(14, weight: .bold))
@@ -169,7 +169,7 @@ struct QtyStepper: View {
             }
             // Capped at stock, so the cart can never ask for more than exists.
             .disabled(quantity >= max)
-            .accessibilityLabel("Increase quantity")
+            .accessibilityLabel("Tambah jumlah")
         }
         .background(PcColor.cream)
         .clipShape(RoundedRectangle(cornerRadius: 12))
@@ -181,15 +181,15 @@ struct StatusBadge: View {
 
     private var appearance: (String, Color, Color) {
         switch status {
-        case .waitingForPayment: return ("AWAITING PAYMENT", PcColor.gold, PcColor.ink)
+        case .waitingForPayment: return ("MENUNGGU PEMBAYARAN", PcColor.gold, PcColor.ink)
         // Same tones as the web OrderStatusPill.
-        case .paid: return ("PAID · PROCESSING", PcColor.mint, PcColor.mintInk)
-        case .shipped: return ("SHIPPED", PcColor.brandSoft, PcColor.brand)
-        case .completed: return ("COMPLETED", PcColor.mint, PcColor.mintInk)
-        case .cancelled: return ("CANCELLED", PcColor.border, PcColor.inkMuted)
+        case .paid: return ("DIBAYAR · DIPROSES", PcColor.mint, PcColor.mintInk)
+        case .shipped: return ("DIKIRIM", PcColor.brandSoft, PcColor.brand)
+        case .completed: return ("SELESAI", PcColor.mint, PcColor.mintInk)
+        case .cancelled: return ("DIBATALKAN", PcColor.border, PcColor.inkMuted)
         // A status this build does not know. Showing the raw value would leak an
         // internal name; "processing" is honest and non-committal.
-        case .unknown: return ("PROCESSING", PcColor.cream, PcColor.inkMuted)
+        case .unknown: return ("DIPROSES", PcColor.cream, PcColor.inkMuted)
         }
     }
 
@@ -268,7 +268,7 @@ struct PcSearchBar: View {
     var body: some View {
         HStack {
             Image(systemName: "magnifyingglass").foregroundColor(PcColor.inkMuted)
-            TextField("Search \"salmon kibble\", \"feather wand\"…", text: $query)
+            TextField("Cari \"kibble salmon\", \"tongkat bulu\"…", text: $query)
                 .font(.pc(14))
                 .submitLabel(.search)
                 .onSubmit { onSubmit(query.trimmingCharacters(in: .whitespaces)) }
@@ -280,7 +280,7 @@ struct PcSearchBar: View {
                 } label: {
                     Image(systemName: "xmark.circle.fill").foregroundColor(PcColor.inkMuted)
                 }
-                .accessibilityLabel("Clear search")
+                .accessibilityLabel("Hapus pencarian")
             }
         }
         .padding(.horizontal, 14)

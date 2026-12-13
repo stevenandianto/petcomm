@@ -48,13 +48,13 @@ fun WelcomeScreen(onGetStarted: () -> Unit, onSignIn: () -> Unit) {
 
         Spacer(Modifier.height(24.dp))
         Text(
-            "Everything your\npet adores.",
+            "Semua yang\ndisukai hewanmu.",
             style = MaterialTheme.typography.headlineLarge,
             color = PcColors.Ink,
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            "Curated food, treats, and gear — picked for the pet you have, not just the species.",
+            "Makanan, camilan, dan perlengkapan pilihan, disesuaikan sama hewanmu, bukan cuma jenisnya.",
             style = MaterialTheme.typography.bodyMedium,
         )
 
@@ -64,10 +64,10 @@ fun WelcomeScreen(onGetStarted: () -> Unit, onSignIn: () -> Unit) {
             modifier = Modifier.fillMaxWidth().height(56.dp),
             shape = RoundedCornerShape(16.dp),
             colors = ButtonDefaults.buttonColors(containerColor = PcColors.Brand),
-        ) { Text("Get started", fontWeight = FontWeight.Bold) }
+        ) { Text("Mulai", fontWeight = FontWeight.Bold) }
 
         TextButton(onClick = onSignIn, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-            Text("Already with us? Sign in", color = PcColors.Brand)
+            Text("Udah punya akun? Masuk", color = PcColors.Brand)
         }
     }
 }

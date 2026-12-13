@@ -40,7 +40,7 @@ import id.petcommerce.app.ui.theme.PcColors
  * Species picker only — no network call. The species chosen here seeds the pet-profile
  * form on the next screen, which is what actually creates the pet.
  *
- * "I'll do it later" is a real path, not a dead end: the home screen has an empty state
+ * "Nanti aja" is a real path, not a dead end: the home screen has an empty state
  * that routes back here, because a user who skips still needs a way in.
  */
 @Composable
@@ -59,15 +59,15 @@ fun MeetYourPetScreen(
         PcTopBar(title = "", onBack = onBack)
 
         Column(Modifier.padding(horizontal = 20.dp)) {
-            Text("Step 2 of 2", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = PcColors.Brand)
+            Text("Langkah 2 dari 2", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = PcColors.Brand)
             Text(
-                "Who are we\nshopping for?",
+                "Kita belanja\nbuat siapa?",
                 style = MaterialTheme.typography.headlineLarge,
                 color = PcColors.Ink,
                 modifier = Modifier.padding(top = 4.dp),
             )
             Text(
-                "This is what makes your catalog yours — we only show what suits them.",
+                "Biar katalognya pas buat hewanmu, kami cuma tampilkan yang cocok buat mereka.",
                 fontSize = 14.sp,
                 color = PcColors.InkMuted,
                 modifier = Modifier.padding(top = 6.dp),
@@ -108,7 +108,7 @@ fun MeetYourPetScreen(
 
         Column(Modifier.padding(horizontal = 20.dp)) {
             PcButton(
-                text = "Add your pet",
+                text = "Tambah hewanmu",
                 onClick = { selected?.let(onPicked) },
                 enabled = selected != null,
                 modifier = Modifier.fillMaxWidth(),
@@ -117,7 +117,7 @@ fun MeetYourPetScreen(
                 onClick = onSkip,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("I'll do it later", color = PcColors.InkMuted)
+                Text("Nanti aja", color = PcColors.InkMuted)
             }
             Spacer(Modifier.height(12.dp))
         }

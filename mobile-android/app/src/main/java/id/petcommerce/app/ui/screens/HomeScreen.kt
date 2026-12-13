@@ -54,8 +54,8 @@ import id.petcommerce.app.ui.theme.PcColors
  * catalog query rather than a hardcoded "cat".
  *
  * Three things on the slide are absent by decision, all for the same reason: the promo
- * bar's "Free shipping over Rp250.000" (shipping is always charged — there is no
- * free-shipping rule anywhere in the backend), "Subscribe & save" (no recurring orders)
+ * bar's "Gratis ongkir di atas Rp250.000" (shipping is always charged — there is no
+ * free-shipping rule anywhere in the backend), "Langganan & hemat" (no recurring orders)
  * and the vet-on-call banner (no such product). Promising a price that will not be
  * honoured is worse than a shorter header.
  */
@@ -104,7 +104,7 @@ fun HomeScreen(
             PetAvatar(photoUrl = activePet?.photoUrl, emoji = petType?.emoji ?: "🐾")
             Column(Modifier.padding(start = 12.dp)) {
                 Text(
-                    if (activePet != null) "Hi $userFirstName — picking for" else "Hi $userFirstName",
+                    if (activePet != null) "Hai $userFirstName, belanja buat" else "Hai $userFirstName",
                     fontSize = 12.sp,
                     color = PcColors.InkMuted,
                 )
@@ -112,7 +112,7 @@ fun HomeScreen(
                     activePet?.let { pet ->
                         listOfNotNull(pet.name, pet.breed.takeIf { it.isNotBlank() })
                             .joinToString(" · ")
-                    } ?: "Let's set up your pet",
+                    } ?: "Yuk, kenalin hewanmu",
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp,
                     color = PcColors.Ink,
@@ -153,12 +153,12 @@ fun HomeScreen(
         SearchBar(onSubmit = onSearch, modifier = Modifier.padding(horizontal = 20.dp))
 
         if (activePet == null) {
-            // Someone who tapped "I'll do it later" still needs a route in; without this
+            // Someone who tapped "Nanti aja" still needs a route in; without this
             // the personalised home is just an unexplained generic catalog.
             EmptyState(
-                title = "Tell us who you're shopping for",
-                body = "Add a pet and the catalog narrows to what actually suits them.",
-                actionLabel = "Add your pet",
+                title = "Kamu belanja buat siapa?",
+                body = "Tambah hewanmu, nanti katalognya cuma tampilkan yang cocok buat mereka.",
+                actionLabel = "Tambah hewanmu",
                 onAction = onAddPet,
             )
             return@Column
@@ -182,13 +182,13 @@ fun HomeScreen(
                     CategoryRow(onPick = { onBrowse(it.wire) })
                     Spacer(Modifier.height(20.dp))
                     Text(
-                        "PICKED FOR ${activePet.name.uppercase()}",
+                        "PILIHAN BUAT ${activePet.name.uppercase()}",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         color = PcColors.Brand,
                     )
                     Text(
-                        "What ${petType?.label?.lowercase() ?: "pets"}s reach for",
+                        "Favorit para ${petType?.label?.lowercase() ?: "hewan"}",
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 22.sp,
                         color = PcColors.Ink,
@@ -206,9 +206,9 @@ fun HomeScreen(
                 }
                 products!!.isEmpty() -> item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(2) }) {
                     EmptyState(
-                        title = "Nothing for ${activePet.name} yet",
-                        body = "No products match this pet type. Browse everything instead.",
-                        actionLabel = "Browse the catalog",
+                        title = "Belum ada buat ${activePet.name}",
+                        body = "Belum ada produk buat jenis hewan ini. Lihat semua produk aja.",
+                        actionLabel = "Lihat katalog",
                         onAction = { onBrowse(null) },
                     )
                 }
@@ -244,14 +244,14 @@ private fun HeroBanner(petName: String, onShop: () -> Unit) {
                     .padding(horizontal = 10.dp, vertical = 4.dp),
             ) {
                 Text(
-                    "FOR ${petName.uppercase()}",
+                    "BUAT ${petName.uppercase()}",
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
                 )
             }
             Text(
-                "Picked for\n$petName.",
+                "Dipilih buat\n$petName.",
                 fontSize = 26.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = Color.White,
@@ -265,7 +265,7 @@ private fun HeroBanner(petName: String, onShop: () -> Unit) {
                     .clickable(onClick = onShop)
                     .padding(horizontal = 18.dp, vertical = 12.dp),
             ) {
-                Text("Shop the edit", fontWeight = FontWeight.Bold, color = PcColors.Ink, fontSize = 14.sp)
+                Text("Lihat pilihannya", fontWeight = FontWeight.Bold, color = PcColors.Ink, fontSize = 14.sp)
             }
         }
     }

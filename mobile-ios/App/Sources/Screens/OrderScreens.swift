@@ -53,8 +53,8 @@ struct OrdersScreen: View {
                 } else if orders(in: tab).isEmpty {
                     PcEmptyState(
                         title: emptyTitle,
-                        message: "Orders you place show up here with live status.",
-                        actionLabel: tab == .active ? "Browse the catalog" : nil,
+                        message: "Pesananmu bakal muncul di sini dengan status terbaru.",
+                        actionLabel: tab == .active ? "Lihat katalog" : nil,
                         onAction: tab == .active ? onBrowse : nil
                     )
                 } else {
@@ -72,16 +72,16 @@ struct OrdersScreen: View {
                 Spacer()
             }
         }
-        .navigationTitle("Orders")
+        .navigationTitle("Pesanan")
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }
     }
 
     private var emptyTitle: String {
         switch tab {
-        case .active: return "No orders in flight"
-        case .completed: return "Nothing completed yet"
-        case .cancelled: return "No cancelled orders"
+        case .active: return "Belum ada pesanan aktif"
+        case .completed: return "Belum ada yang selesai"
+        case .cancelled: return "Nggak ada pesanan dibatalkan"
         }
     }
 
@@ -97,7 +97,7 @@ struct OrdersScreen: View {
             if let created = formatShortDateTime(order.createdAt) {
                 Text(created).font(.pc(12)).foregroundColor(PcColor.inkMuted)
             }
-            Text("\(order.items.reduce(0) { $0 + $1.quantity }) items · \(formatIDR(order.totalAmount))")
+            Text("\(order.items.reduce(0) { $0 + $1.quantity }) barang · \(formatIDR(order.totalAmount))")
                 .font(.pc(13))
                 .foregroundColor(PcColor.ink)
             if !order.trackingNumber.isEmpty {
@@ -119,7 +119,7 @@ struct OrdersScreen: View {
         } catch let apiError as APIError {
             error = apiError.userMessage
         } catch {
-            self.error = "Couldn't load your orders."
+            self.error = "Pesananmu belum bisa dimuat."
         }
     }
 }
@@ -161,7 +161,7 @@ struct OrderDetailScreen: View {
 
                             Timeline(order: order)
 
-                            section("Delivery") {
+                            section("Pengiriman") {
                                 Text(order.recipientName)
                                     .font(.pc(13))
                                     .foregroundColor(PcColor.ink)
@@ -175,9 +175,9 @@ struct OrderDetailScreen: View {
                                     .foregroundColor(PcColor.inkMuted)
                             }
 
-                            section("Payment") {
-                                line("Products", formatIDR(order.productsTotal))
-                                line("Shipping", formatIDR(order.shippingCost))
+                            section("Pembayaran") {
+                                line("Produk", formatIDR(order.productsTotal))
+                                line("Ongkir", formatIDR(order.shippingCost))
                                 HStack {
                                     Text("Total")
                                         .font(.pc(15, weight: .heavy))
@@ -197,14 +197,14 @@ struct OrderDetailScreen: View {
                     // also what the server enforces.
                     if order.status == .shipped {
                         VStack {
-                            PcPrimaryButton(title: "I received it", loading: busy) {
+                            PcPrimaryButton(title: "Pesanan sudah diterima", loading: busy) {
                                 Task { await confirmReceived() }
                             }
                         }
                         .padding(16)
                         .background(PcColor.card)
                     } else if order.status == .waitingForPayment {
-                        Text("This order is still awaiting payment.")
+                        Text("Pesanan ini masih menunggu pembayaran.")
                             .font(.pc(13))
                             .foregroundColor(PcColor.inkMuted)
                             .frame(maxWidth: .infinity)
@@ -216,7 +216,7 @@ struct OrderDetailScreen: View {
                 ProgressView()
             }
         }
-        .navigationTitle(order.map { "#" + $0.id.prefix(8).uppercased() } ?? "Order")
+        .navigationTitle(order.map { "#" + $0.id.prefix(8).uppercased() } ?? "Pesanan")
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }
     }
@@ -230,7 +230,7 @@ struct OrderDetailScreen: View {
         } label: {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(order.courier.isEmpty ? "Courier" : order.courier)
+                    Text(order.courier.isEmpty ? "Kurir" : order.courier)
                         .font(.pc(12))
                         .foregroundColor(PcColor.inkMuted)
                     Text(order.trackingNumber)
@@ -238,7 +238,7 @@ struct OrderDetailScreen: View {
                         .foregroundColor(PcColor.ink)
                 }
                 Spacer()
-                Text(copied ? "Copied" : "Copy")
+                Text(copied ? "Tersalin" : "Salin")
                     .font(.pc(13, weight: .bold))
                     .foregroundColor(PcColor.brand)
             }
@@ -275,7 +275,7 @@ struct OrderDetailScreen: View {
         } catch let apiError as APIError {
             error = apiError.userMessage
         } catch {
-            self.error = "Couldn't load that order."
+            self.error = "Pesanan belum bisa dimuat."
         }
     }
 
@@ -288,7 +288,7 @@ struct OrderDetailScreen: View {
         } catch let apiError as APIError {
             error = apiError.userMessage
         } catch {
-            self.error = "Couldn't confirm that order."
+            self.error = "Pesanan belum bisa dikonfirmasi."
         }
     }
 }
@@ -305,28 +305,28 @@ private struct Timeline: View {
     private var steps: [Step] {
         if order.status == .cancelled {
             return [
-                Step(label: "Order placed", at: formatShortDateTime(order.createdAt), done: true),
+                Step(label: "Pesanan dibuat", at: formatShortDateTime(order.createdAt), done: true),
                 Step(
-                    label: "Cancelled — stock released",
+                    label: "Dibatalkan, stok dilepas",
                     at: formatShortDateTime(order.cancelledAt),
                     done: true
                 ),
             ]
         }
         return [
-            Step(label: "Order placed", at: formatShortDateTime(order.createdAt), done: true),
+            Step(label: "Pesanan dibuat", at: formatShortDateTime(order.createdAt), done: true),
             Step(
-                label: "Payment received",
+                label: "Pembayaran diterima",
                 at: formatShortDateTime(order.paidAt),
                 done: order.paidAt != nil
             ),
             Step(
-                label: "Shipped",
+                label: "Dikirim",
                 at: formatShortDateTime(order.shippedAt),
                 done: order.shippedAt != nil
             ),
             Step(
-                label: "Delivered",
+                label: "Diterima",
                 at: formatShortDateTime(order.completedAt),
                 done: order.completedAt != nil
             ),
@@ -410,17 +410,17 @@ struct ProfileScreen: View {
                     }
 
                     HStack {
-                        Text("Your pets")
+                        Text("Hewanmu")
                             .font(.pc(16, weight: .bold))
                             .foregroundColor(PcColor.ink)
                         Spacer()
-                        Button("+ Add", action: onAddPet)
+                        Button("+ Tambah", action: onAddPet)
                             .font(.pc(14, weight: .bold))
                             .foregroundColor(PcColor.brand)
                     }
 
                     if store.pets.isEmpty {
-                        Text("No pets yet. Adding one is what makes the catalog personal.")
+                        Text("Belum ada hewan. Tambah satu biar katalognya pas buatmu.")
                             .font(.pc(13))
                             .foregroundColor(PcColor.inkMuted)
                     } else {
@@ -438,7 +438,7 @@ struct ProfileScreen: View {
                                         Text([
                                             pet.type?.label,
                                             pet.breed.isEmpty ? nil : pet.breed,
-                                            pet.ageYears > 0 ? "\(pet.ageYears) yr" : nil,
+                                            pet.ageYears > 0 ? "\(pet.ageYears) thn" : nil,
                                         ]
                                         .compactMap { $0 }
                                         .joined(separator: " · "))
@@ -455,21 +455,21 @@ struct ProfileScreen: View {
                         }
                     }
 
-                    PcSecondaryButton(title: "Sign out") {
+                    PcSecondaryButton(title: "Keluar") {
                         Task { await store.signOut() }
                     }
                     .padding(.top, 8)
 
                     // Honest about what signing out does and does not do: the JWT stays
                     // valid server-side until it expires — there is no denylist yet.
-                    Text("Signs you out on this device. Your cart stays.")
+                    Text("Keluar dari perangkat ini. Keranjangmu tetap tersimpan.")
                         .font(.pc(11))
                         .foregroundColor(PcColor.inkMuted)
                 }
                 .padding(20)
             }
         }
-        .navigationTitle("Profile")
+        .navigationTitle("Profil")
         .navigationBarTitleDisplayMode(.inline)
     }
 }

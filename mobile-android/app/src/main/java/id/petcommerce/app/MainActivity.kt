@@ -99,11 +99,11 @@ private object Route {
 private data class Tab(val route: String, val label: String, val icon: ImageVector)
 
 private val TABS = listOf(
-    Tab(Route.HOME, "Home", Icons.Filled.Home),
-    Tab(Route.BROWSE, "Browse", Icons.Filled.Search),
-    Tab(Route.CART, "Cart", Icons.Filled.ShoppingCart),
-    Tab(Route.ORDERS, "Orders", Icons.Filled.Receipt),
-    Tab(Route.PROFILE, "Profile", Icons.Filled.Person),
+    Tab(Route.HOME, "Beranda", Icons.Filled.Home),
+    Tab(Route.BROWSE, "Cari", Icons.Filled.Search),
+    Tab(Route.CART, "Keranjang", Icons.Filled.ShoppingCart),
+    Tab(Route.ORDERS, "Pesanan", Icons.Filled.Receipt),
+    Tab(Route.PROFILE, "Profil", Icons.Filled.Person),
 )
 
 @Composable

@@ -51,7 +51,7 @@ fun ProfileScreen(
             .fillMaxSize()
             .background(PcColors.Cream),
     ) {
-        PcTopBar(title = "Profile")
+        PcTopBar(title = "Profil")
 
         Column(
             Modifier
@@ -82,15 +82,15 @@ fun ProfileScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Your pets", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = PcColors.Ink)
+                Text("Hewanmu", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = PcColors.Ink)
                 TextButton(onClick = onAddPet) {
-                    Text("+ Add", color = PcColors.Brand, fontWeight = FontWeight.Bold)
+                    Text("+ Tambah", color = PcColors.Brand, fontWeight = FontWeight.Bold)
                 }
             }
 
             if (pets.isEmpty()) {
                 Text(
-                    "No pets yet. Adding one is what makes the catalog personal.",
+                    "Belum ada hewan. Tambah satu biar katalognya pas buatmu.",
                     fontSize = 13.sp,
                     color = PcColors.InkMuted,
                 )
@@ -115,7 +115,7 @@ fun ProfileScreen(
                                 listOfNotNull(
                                     PetType.fromWire(pet.petType)?.label,
                                     pet.breed.takeIf { it.isNotBlank() },
-                                    pet.ageYears.takeIf { it > 0 }?.let { "$it yr" },
+                                    pet.ageYears.takeIf { it > 0 }?.let { "$it thn" },
                                 ).joinToString(" · "),
                                 fontSize = 12.sp,
                                 color = PcColors.InkMuted,
@@ -128,14 +128,14 @@ fun ProfileScreen(
 
             Spacer(Modifier.height(24.dp))
             PcSecondaryButton(
-                text = "Sign out",
+                text = "Keluar",
                 onClick = onSignOut,
                 modifier = Modifier.fillMaxWidth(),
             )
             // Honest about what signing out does and does not do. The JWT stays valid
             // server-side until it expires — there is no denylist yet.
             Text(
-                "Signs you out on this device. Your cart stays.",
+                "Keluar dari perangkat ini. Keranjangmu tetap tersimpan.",
                 fontSize = 11.sp,
                 color = PcColors.InkMuted,
                 modifier = Modifier.padding(top = 6.dp),

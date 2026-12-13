@@ -303,7 +303,7 @@ final class ErrorMappingTests: XCTestCase {
         } catch APIError.outOfStock(let product, let available, let message) {
             XCTAssertEqual(product, "Salmon Pâté")
             XCTAssertEqual(available, 2)
-            XCTAssertEqual(message, "Only 2 of Salmon Pâté left.")
+            XCTAssertEqual(message, "Salmon Pâté tinggal 2.")
         }
     }
 
@@ -476,7 +476,7 @@ final class CartLogicTests: XCTestCase {
         XCTAssertEqual(result.lines.count, 2)
         XCTAssertEqual(CartLogic.quantity(of: "low", in: result.lines), 2)
         XCTAssertEqual(result.removed.count, 2)
-        XCTAssertEqual(result.clamped, ["Low Kibble (2 left)"])
+        XCTAssertEqual(result.clamped, ["Low Kibble (sisa 2)"])
     }
 }
 

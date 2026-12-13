@@ -40,7 +40,7 @@ import id.petcommerce.app.ui.theme.PcColors
 /**
  * Mobile · Order confirmed (slide 38).
  *
- * The slide's "Receipt sent to your email" line is not shown: nothing in this system
+ * The slide's "Struk dikirim ke emailmu" line is not shown: nothing in this system
  * sends email. Nor is the delivery ETA — the courier's published service window is
  * quoted at checkout, but it is not stored on the order, so repeating it here would mean
  * inventing it. What is shown is what the order row actually holds.
@@ -86,7 +86,7 @@ fun OrderConfirmedScreen(
         }
 
         Text(
-            petName?.let { "$it's pack is on the way!" } ?: "Your order is in!",
+            petName?.let { "Paket buat $it lagi disiapkan!" } ?: "Pesananmu udah masuk!",
             fontSize = 26.sp,
             fontWeight = FontWeight.ExtraBold,
             color = PcColors.Ink,
@@ -109,13 +109,13 @@ fun OrderConfirmedScreen(
                         .background(PcColors.Card)
                         .padding(16.dp),
                 ) {
-                    DetailLine("Order", "#" + current.id.take(8).uppercase())
+                    DetailLine("Pesanan", "#" + current.id.take(8).uppercase())
                     DetailLine("Total", formatIdr(current.totalAmount))
                     DetailLine(
-                        "Shipping",
+                        "Ongkir",
                         current.courier.ifBlank { "—" } + " · " + formatIdr(current.shippingCost),
                     )
-                    DetailLine("Deliver to", current.recipientName + ", " + current.city)
+                    DetailLine("Kirim ke", current.recipientName + ", " + current.city)
                     Spacer(Modifier.height(8.dp))
                     StatusBadge(current.status)
                 }
@@ -123,9 +123,9 @@ fun OrderConfirmedScreen(
                 Spacer(Modifier.height(12.dp))
                 Text(
                     if (current.status == id.petcommerce.app.data.OrderStatus.WaitingForPayment) {
-                        "This order holds its stock until it's paid."
+                        "Stok pesanan ini ditahan sampai dibayar."
                     } else {
-                        "We'll update the status here as it moves."
+                        "Statusnya bakal kami update di sini."
                     },
                     fontSize = 13.sp,
                     color = PcColors.InkMuted,
@@ -135,13 +135,13 @@ fun OrderConfirmedScreen(
 
         Spacer(Modifier.weight(1f))
         PcButton(
-            text = "Track your order",
+            text = "Lacak pesanan",
             onClick = onTrack,
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(8.dp))
         PcSecondaryButton(
-            text = "Continue shopping",
+            text = "Lanjut belanja",
             onClick = onKeepShopping,
             modifier = Modifier.fillMaxWidth(),
         )

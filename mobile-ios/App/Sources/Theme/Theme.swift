@@ -106,7 +106,7 @@ struct PcErrorBanner: View {
                 .foregroundColor(PcColor.ink)
             Spacer()
             if let onRetry {
-                Button("Retry", action: onRetry)
+                Button("Coba lagi", action: onRetry)
                     .font(.pc(13, weight: .bold))
                     .foregroundColor(PcColor.brand)
             }

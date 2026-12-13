@@ -108,9 +108,9 @@ fun SignUpScreen(
         PcTopBar(title = "", onBack = onBack)
 
         Column(Modifier.padding(horizontal = 20.dp)) {
-            Text("Step 1 of 2", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = PcColors.Brand)
+            Text("Langkah 1 dari 2", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = PcColors.Brand)
             Text(
-                "Build your account.",
+                "Bikin akunmu.",
                 style = MaterialTheme.typography.headlineLarge,
                 color = PcColors.Ink,
                 modifier = Modifier.padding(top = 4.dp),
@@ -123,7 +123,7 @@ fun SignUpScreen(
                 Spacer(Modifier.height(12.dp))
             }
 
-            PcField(value = name, onValueChange = { name = it }, label = "Full name")
+            PcField(value = name, onValueChange = { name = it }, label = "Nama lengkap")
             Spacer(Modifier.height(12.dp))
             PcField(
                 value = email,
@@ -135,24 +135,24 @@ fun SignUpScreen(
             PcField(
                 value = phone,
                 onValueChange = { phone = it },
-                label = "Phone (optional)",
+                label = "Nomor HP (opsional)",
                 keyboardType = KeyboardType.Phone,
             )
             Spacer(Modifier.height(12.dp))
             PcField(
                 value = city,
                 onValueChange = { city = it },
-                label = "City (optional)",
-                supporting = "Used to prefill delivery later.",
+                label = "Kota (opsional)",
+                supporting = "Dipakai untuk isi alamat kirim nanti.",
             )
             Spacer(Modifier.height(12.dp))
             PcField(
                 value = password,
                 onValueChange = { password = it },
-                label = "Password",
+                label = "Kata sandi",
                 isPassword = true,
                 isError = passwordTooShort,
-                supporting = if (passwordTooShort) "At least 8 characters." else "At least 8 characters.",
+                supporting = if (passwordTooShort) "Minimal 8 karakter." else "Minimal 8 karakter.",
             )
 
             Spacer(Modifier.height(12.dp))
@@ -163,7 +163,7 @@ fun SignUpScreen(
                     colors = CheckboxDefaults.colors(checkedColor = PcColors.Brand),
                 )
                 // Actually gates submission rather than being decorative.
-                Text("I agree to the Terms and Privacy Policy", fontSize = 13.sp, color = PcColors.Ink)
+                Text("Saya setuju dengan Syarat dan Kebijakan Privasi", fontSize = 13.sp, color = PcColors.Ink)
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(
@@ -171,12 +171,12 @@ fun SignUpScreen(
                     onCheckedChange = { newsletter = it },
                     colors = CheckboxDefaults.colors(checkedColor = PcColors.Brand),
                 )
-                Text("Send me pet care tips and offers", fontSize = 13.sp, color = PcColors.Ink)
+                Text("Kirimi saya tips merawat hewan dan promo", fontSize = 13.sp, color = PcColors.Ink)
             }
 
             Spacer(Modifier.height(12.dp))
             PcButton(
-                text = "Continue · Meet your pet",
+                text = "Lanjut · Kenalin hewanmu",
                 onClick = ::submit,
                 enabled = canSubmit,
                 loading = busy,
@@ -192,9 +192,9 @@ fun SignUpScreen(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Already with us?", fontSize = 14.sp, color = PcColors.InkMuted)
+                Text("Udah punya akun?", fontSize = 14.sp, color = PcColors.InkMuted)
                 TextButton(onClick = onSignIn) {
-                    Text("Sign in", color = PcColors.Brand, fontWeight = FontWeight.Bold)
+                    Text("Masuk", color = PcColors.Brand, fontWeight = FontWeight.Bold)
                 }
             }
             Spacer(Modifier.height(24.dp))

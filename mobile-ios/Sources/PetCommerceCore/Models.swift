@@ -58,12 +58,12 @@ public enum PetType: String, CaseIterable, Codable, Sendable {
 
     public var label: String {
         switch self {
-        case .cat: return "Cat"
-        case .dog: return "Dog"
-        case .rabbit: return "Rabbit"
-        case .bird: return "Bird"
-        case .fish: return "Fish"
-        case .other: return "Other"
+        case .cat: return "Kucing"
+        case .dog: return "Anjing"
+        case .rabbit: return "Kelinci"
+        case .bird: return "Burung"
+        case .fish: return "Ikan"
+        case .other: return "Lainnya"
         }
     }
 
@@ -83,7 +83,17 @@ public enum PetType: String, CaseIterable, Codable, Sendable {
 public enum ProductCategory: String, CaseIterable, Codable, Sendable {
     case food, treats, toys, health, accessories, grooming
 
-    public var label: String { rawValue.capitalized }
+    /// Indonesian UI labels, the same as web `CATEGORY_LABEL`.
+    public var label: String {
+        switch self {
+        case .food: return "Makanan"
+        case .treats: return "Camilan"
+        case .toys: return "Mainan"
+        case .health: return "Kesehatan"
+        case .accessories: return "Aksesoris"
+        case .grooming: return "Grooming"
+        }
+    }
 }
 
 public struct Pet: Codable, Identifiable, Equatable, Sendable {

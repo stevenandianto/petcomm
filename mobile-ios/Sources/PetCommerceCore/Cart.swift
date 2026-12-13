@@ -137,7 +137,7 @@ public enum CartLogic {
         var clamped: [String] = []
 
         for line in lines {
-            let name = namesByProduct[line.productId] ?? "an item that's no longer sold"
+            let name = namesByProduct[line.productId] ?? "barang yang udah nggak dijual"
             guard let stock = stockByProduct[line.productId] else {
                 removed.append(name)
                 continue
@@ -146,7 +146,7 @@ public enum CartLogic {
                 removed.append(name)
             } else if line.quantity > stock {
                 next.append(CartLine(productId: line.productId, quantity: stock))
-                clamped.append("\(name) (\(stock) left)")
+                clamped.append("\(name) (sisa \(stock))")
             } else {
                 next.append(line)
             }
