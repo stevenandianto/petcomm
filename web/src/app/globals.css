@@ -37,6 +37,9 @@ body {
   .card {
     @apply rounded-md bg-white shadow-card;
   }
+  .alert-error {
+    @apply rounded-sm bg-accent-coral/15 px-4 py-3 text-sm font-medium text-accent-coral;
+  }
   .field {
     @apply h-12 w-full rounded-sm border border-neutral-200 bg-white px-4 text-body-md text-ink outline-none transition placeholder:text-neutral-400 focus:border-brand focus:ring-1 focus:ring-brand;
   }

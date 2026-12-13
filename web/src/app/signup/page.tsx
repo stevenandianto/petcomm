@@ -89,7 +89,7 @@ export default function SignUpPage() {
 
       <div className="mx-auto mt-6 grid max-w-6xl gap-6 md:grid-cols-2">
         {/* left: marketing card */}
-        <aside className="rounded-lg bg-white p-7 shadow-card">
+        <aside className="card rounded-lg p-7">
           <div className="relative aspect-[5/3] overflow-hidden rounded-md bg-brand">
             <div className="absolute right-8 top-6 h-20 w-20 rounded-full bg-accent-gold/80" />
             <div className="absolute bottom-0 left-0 flex w-full justify-around pb-3 text-white">
@@ -119,7 +119,7 @@ export default function SignUpPage() {
         </aside>
 
         {/* right: form */}
-        <section className="rounded-lg bg-white p-7 shadow-card">
+        <section className="card rounded-lg p-7">
           <ol className="flex items-center gap-2 text-sm">
             {[
               { n: 1, label: "Akunmu", active: true },
@@ -302,7 +302,7 @@ export default function SignUpPage() {
             {error && (
               <p
                 role="alert"
-                className="mt-4 rounded-sm bg-accent-coral/15 px-4 py-3 text-sm font-medium text-accent-coral"
+                className="mt-4 alert-error"
               >
                 {error}
               </p>

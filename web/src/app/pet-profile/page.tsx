@@ -185,7 +185,7 @@ export default function PetProfilePage() {
               {pets.map((pet) => (
                 <li
                   key={pet.id}
-                  className={`flex items-center gap-3 rounded-md bg-white p-3 pr-4 shadow-card ${
+                  className={`flex items-center gap-3 card p-3 pr-4 ${
                     editingId === pet.id ? "ring-2 ring-brand" : ""
                   }`}
                 >
@@ -237,7 +237,7 @@ export default function PetProfilePage() {
 
         <form
           onSubmit={handleSubmit}
-          className="mt-8 rounded-lg bg-white p-7 shadow-card"
+          className="mt-8 card rounded-lg p-7"
         >
           <h2 className="font-display text-2xl font-extrabold">
             {editingId ? `Ubah ${name || "hewan"}` : "Tambah hewan"}
@@ -357,7 +357,7 @@ export default function PetProfilePage() {
           {error && (
             <p
               role="alert"
-              className="mt-5 rounded-sm bg-accent-coral/15 px-4 py-3 text-sm font-medium text-accent-coral"
+              className="mt-5 alert-error"
             >
               {error}
             </p>

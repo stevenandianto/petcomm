@@ -5,8 +5,9 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { SiteHeader } from "@/components/SiteHeader";
 import { OrderTimeline } from "@/components/OrderTimeline";
+import { OrderStatusPill } from "@/components/OrderStatusPill";
 import { api, ApiError } from "@/lib/api";
-import { formatIDR, type Order, type OrderStatus } from "@/lib/types";
+import { ORDER_STATUS_LABEL, formatIDR, type Order, type OrderStatus } from "@/lib/types";
 
 /**
  * Order detail. Deliberately minimal: the status timeline, courier tracking and the
@@ -14,33 +15,13 @@ import { formatIDR, type Order, type OrderStatus } from "@/lib/types";
  * payment (slide 37) does not exist yet. What is here is what the API can actually
  * answer today.
  */
-const STATUS: Record<OrderStatus, { label: string; tone: string; blurb: string }> = {
-  waiting_for_payment: {
-    label: "Menunggu pembayaran",
-    tone: "bg-accent-gold/30 text-ink",
-    blurb:
-      "Barangmu ditahan sampai pesanan dibayar. Pesanan yang tidak dibayar akan kedaluwarsa dan stoknya dilepas.",
-  },
-  paid: {
-    label: "Dibayar",
-    tone: "bg-accent-mint text-mint-700",
-    blurb: "Pembayaran diterima. Paketmu sedang kami siapkan.",
-  },
-  shipped: {
-    label: "Dikirim",
-    tone: "bg-brand-soft text-brand",
-    blurb: "Paket sedang dalam perjalanan. Lacak pakai nomor resi di bawah di situs kurirnya.",
-  },
-  completed: {
-    label: "Selesai",
-    tone: "bg-accent-mint text-mint-700",
-    blurb: "Paket sudah diterima. Terima kasih sudah belanja di sini.",
-  },
-  cancelled: {
-    label: "Dibatalkan",
-    tone: "bg-cream-200 text-ink-500",
-    blurb: "Pesanan ini dibatalkan dan stoknya sudah dikembalikan.",
-  },
+const BLURB: Record<OrderStatus, string> = {
+  waiting_for_payment:
+    "Barangmu ditahan sampai pesanan dibayar. Pesanan yang tidak dibayar akan kedaluwarsa dan stoknya dilepas.",
+  paid: "Pembayaran diterima. Paketmu sedang kami siapkan.",
+  shipped: "Paket sedang dalam perjalanan. Lacak pakai nomor resi di bawah di situs kurirnya.",
+  completed: "Paket sudah diterima. Terima kasih sudah belanja di sini.",
+  cancelled: "Pesanan ini dibatalkan dan stoknya sudah dikembalikan.",
 };
 
 function OrderDetail({ params }: { params: { id: string } }) {
@@ -168,7 +149,7 @@ function OrderDetail({ params }: { params: { id: string } }) {
     }
   }
 
-  const status = order ? STATUS[order.status] : null;
+  const status = order?.status ?? null;
   const itemsTotal = order ? order.totalAmount - order.shippingCost : 0;
   const payable = order?.status === "waiting_for_payment";
   const confirmable = order?.status === "shipped";
@@ -180,7 +161,7 @@ function OrderDetail({ params }: { params: { id: string } }) {
         {loading && <div className="h-72 animate-pulse rounded-lg bg-cream" />}
 
         {!loading && error && (
-          <div className="rounded-lg bg-white p-10 text-center shadow-card">
+          <div className="card rounded-lg p-10 text-center">
             <p className="font-display text-2xl font-extrabold">{error}</p>
             <Link href="/products" className="btn-primary mt-6 inline-flex">
               Kembali ke katalog
@@ -190,26 +171,22 @@ function OrderDetail({ params }: { params: { id: string } }) {
 
         {!loading && order && status && (
           <>
-            <div className="rounded-lg bg-white p-7 shadow-card">
+            <div className="card rounded-lg p-7">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-mono text-xs uppercase tracking-widest text-ink-400">
                     Pesanan {order.id.slice(0, 8)}
                   </p>
                   <h1 className="mt-1 font-display text-3xl font-extrabold">
-                    {status.label}
+                    {ORDER_STATUS_LABEL[status]}
                   </h1>
                 </div>
-                <span
-                  className={`rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide ${status.tone}`}
-                >
-                  {status.label}
-                </span>
+                <OrderStatusPill status={status} />
               </div>
               <p className="mt-3 text-ink-500">
                 {confirming
                   ? "Sedang mengecek pembayaranmu… biasanya cuma beberapa detik."
-                  : status.blurb}
+                  : BLURB[status]}
               </p>
 
               {payable && (
@@ -234,7 +211,7 @@ function OrderDetail({ params }: { params: { id: string } }) {
                   {payError && (
                     <p
                       role="alert"
-                      className="mt-3 rounded-sm bg-accent-coral/15 px-4 py-3 text-sm font-medium text-accent-coral"
+                      className="mt-3 alert-error"
                     >
                       {payError}
                     </p>
@@ -269,7 +246,7 @@ function OrderDetail({ params }: { params: { id: string } }) {
                   {receiptError && (
                     <p
                       role="alert"
-                      className="mt-3 rounded-sm bg-accent-coral/15 px-4 py-3 text-sm font-medium text-accent-coral"
+                      className="mt-3 alert-error"
                     >
                       {receiptError}
                     </p>
@@ -278,12 +255,12 @@ function OrderDetail({ params }: { params: { id: string } }) {
               )}
             </div>
 
-            <section className="mt-5 rounded-lg bg-white p-7 shadow-card">
+            <section className="mt-5 card rounded-lg p-7">
               <h2 className="font-display text-xl font-extrabold">Status</h2>
               <OrderTimeline order={order} />
             </section>
 
-            <section className="mt-5 rounded-lg bg-white p-7 shadow-card">
+            <section className="mt-5 card rounded-lg p-7">
               <h2 className="font-display text-xl font-extrabold">Barang</h2>
               <ul className="mt-4 divide-y divide-cream-200 text-sm">
                 {(order.items ?? []).map((item) => (
@@ -324,7 +301,7 @@ function OrderDetail({ params }: { params: { id: string } }) {
               </dl>
             </section>
 
-            <section className="mt-5 rounded-lg bg-white p-7 shadow-card">
+            <section className="mt-5 card rounded-lg p-7">
               <h2 className="font-display text-xl font-extrabold">Dikirim ke</h2>
               <p className="mt-3 text-sm">
                 <strong>{order.recipientName}</strong> · {order.phone}

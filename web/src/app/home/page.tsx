@@ -149,7 +149,7 @@ export default function HomePage() {
 
           {/* pets side panel */}
           <div className="flex flex-col gap-4">
-            <div className="rounded-lg bg-white p-6 shadow-card">
+            <div className="card rounded-lg p-6">
               <p className="font-mono text-xs font-bold uppercase tracking-wide text-brand">
                 Hewanmu
               </p>
@@ -224,7 +224,7 @@ export default function HomePage() {
                   ? `/products?pet=${activePet.petType}&category=${c.key}`
                   : `/products?category=${c.key}`
               }
-              className="flex flex-col items-center gap-3 rounded-md bg-white p-5 shadow-card transition hover:shadow-lift"
+              className="flex flex-col items-center gap-3 card p-5 transition hover:shadow-lift"
             >
               <span className="grid h-12 w-12 place-items-center rounded-sm bg-brand-soft text-xl">
                 <c.Icon size={24} aria-hidden />
@@ -263,7 +263,7 @@ export default function HomePage() {
               ))}
             </div>
           ) : loadFailed ? (
-            <p className="mt-5 rounded-sm bg-accent-coral/15 px-4 py-3 text-sm text-accent-coral">
+            <p className="mt-5 alert-error">
               Produk gagal dimuat. Cek koneksimu lalu muat ulang halaman.
             </p>
           ) : products.length > 0 ? (

@@ -31,7 +31,7 @@ export function ProductCard({ product }: { product: Product }) {
   }
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-md bg-white shadow-card transition hover:shadow-raised active:shadow-none">
+    <div className="flex flex-col overflow-hidden card transition hover:shadow-raised active:shadow-none">
       <Link href={`/products/${product.id}`} className="relative block">
         <ProductVisual category={product.category} className="aspect-square w-full rounded-none" />
         {product.badge && (

@@ -165,7 +165,7 @@ export default function LandingPage() {
       {/* feature row */}
       <section className="grid gap-4 py-6 sm:grid-cols-2 lg:grid-cols-4">
         {FEATURES.map((f) => (
-          <div key={f.title} className="rounded-md bg-white p-5 shadow-card">
+          <div key={f.title} className="card p-5">
             <span className="grid h-10 w-10 place-items-center rounded-sm bg-brand-soft text-brand">
               {f.icon}
             </span>
