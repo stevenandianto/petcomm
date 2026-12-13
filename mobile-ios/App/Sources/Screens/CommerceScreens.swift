@@ -86,14 +86,14 @@ struct CartScreen: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(product.brand.uppercased())
-                    .font(.system(size: 10, weight: .bold))
+                    .font(.pc(10, weight: .bold))
                     .foregroundColor(PcColor.inkMuted)
                 Text(product.name)
-                    .font(.system(size: 14, weight: .bold))
+                    .font(.pc(14, weight: .bold))
                     .foregroundColor(PcColor.ink)
                     .lineLimit(2)
                 Text(formatIDR(product.price * quantity))
-                    .font(.system(size: 15, weight: .heavy))
+                    .font(.pc(15, weight: .heavy))
                     .foregroundColor(PcColor.ink)
             }
 
@@ -112,16 +112,16 @@ struct CartScreen: View {
         VStack(spacing: 8) {
             HStack {
                 Text("Subtotal · \(store.cartItemCount) items")
-                    .font(.system(size: 14))
+                    .font(.pc(14))
                     .foregroundColor(PcColor.inkMuted)
                 Spacer()
                 Text(formatIDR(subtotal))
-                    .font(.system(size: 15, weight: .bold))
+                    .font(.pc(15, weight: .bold))
                     .foregroundColor(PcColor.ink)
             }
             // Set at checkout, where a destination exists to price against.
             Text("Shipping is calculated at checkout.")
-                .font(.system(size: 12))
+                .font(.pc(12))
                 .foregroundColor(PcColor.inkMuted)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -241,7 +241,7 @@ struct CheckoutScreen: View {
                             }
 
                             Text("Deliver to")
-                                .font(.system(size: 16, weight: .bold))
+                                .font(.pc(16, weight: .bold))
                                 .foregroundColor(PcColor.ink)
 
                             ForEach(addresses) { address in
@@ -251,7 +251,7 @@ struct CheckoutScreen: View {
                             Button(showAddForm ? "Cancel" : "+ Add a new address") {
                                 showAddForm.toggle()
                             }
-                            .font(.system(size: 14, weight: .bold))
+                            .font(.pc(14, weight: .bold))
                             .foregroundColor(PcColor.brand)
 
                             if showAddForm {
@@ -265,15 +265,15 @@ struct CheckoutScreen: View {
                             }
 
                             Text("Courier")
-                                .font(.system(size: 16, weight: .bold))
+                                .font(.pc(16, weight: .bold))
                                 .foregroundColor(PcColor.ink)
                             Text(String(format: "%.1f kg total", Double(totalWeight) / 1000))
-                                .font(.system(size: 12))
+                                .font(.pc(12))
                                 .foregroundColor(PcColor.inkMuted)
 
                             if selectedAddress == nil {
                                 Text("Choose an address to see courier options.")
-                                    .font(.system(size: 13))
+                                    .font(.pc(13))
                                     .foregroundColor(PcColor.inkMuted)
                             } else if loadingQuotes {
                                 ProgressView()
@@ -309,7 +309,7 @@ struct CheckoutScreen: View {
                         .fill(step.1 ? PcColor.brand : PcColor.brandSoft)
                         .frame(height: 4)
                     Text(step.0)
-                        .font(.system(size: 11, weight: .bold))
+                        .font(.pc(11, weight: .bold))
                         .foregroundColor(step.1 ? PcColor.brand : PcColor.inkMuted)
                 }
             }
@@ -323,25 +323,25 @@ struct CheckoutScreen: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack {
                     Text(address.label)
-                        .font(.system(size: 14, weight: .bold))
+                        .font(.pc(14, weight: .bold))
                         .foregroundColor(PcColor.ink)
                     if address.isDefault {
                         Text("DEFAULT")
-                            .font(.system(size: 10, weight: .bold))
+                            .font(.pc(10, weight: .bold))
                             .foregroundColor(PcColor.brand)
                     }
                     Spacer()
                 }
                 Text(address.recipientName)
-                    .font(.system(size: 13))
+                    .font(.pc(13))
                     .foregroundColor(PcColor.ink)
                 Text([address.addressLine, address.city, address.postalCode]
                     .filter { !$0.isEmpty }
                     .joined(separator: ", "))
-                    .font(.system(size: 12))
+                    .font(.pc(12))
                     .foregroundColor(PcColor.inkMuted)
                 Text(address.phone)
-                    .font(.system(size: 12))
+                    .font(.pc(12))
                     .foregroundColor(PcColor.inkMuted)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -366,15 +366,15 @@ struct CheckoutScreen: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(quote.courier)
-                        .font(.system(size: 14, weight: .bold))
+                        .font(.pc(14, weight: .bold))
                         .foregroundColor(PcColor.ink)
                     Text(quote.eta)
-                        .font(.system(size: 12))
+                        .font(.pc(12))
                         .foregroundColor(PcColor.inkMuted)
                 }
                 Spacer()
                 Text(formatIDR(quote.cost))
-                    .font(.system(size: 14, weight: .bold))
+                    .font(.pc(14, weight: .bold))
                     .foregroundColor(PcColor.ink)
             }
             .padding(14)
@@ -396,10 +396,10 @@ struct CheckoutScreen: View {
                 courier == nil ? "—" : formatIDR(shippingCost)
             )
             HStack {
-                Text("Total").font(.system(size: 16, weight: .heavy)).foregroundColor(PcColor.ink)
+                Text("Total").font(.pc(16, weight: .heavy)).foregroundColor(PcColor.ink)
                 Spacer()
                 Text(formatIDR(productsTotal + shippingCost))
-                    .font(.system(size: 16, weight: .heavy))
+                    .font(.pc(16, weight: .heavy))
                     .foregroundColor(PcColor.ink)
             }
             PcPrimaryButton(title: "Continue to payment", loading: placing, enabled: canPlace) {
@@ -412,9 +412,9 @@ struct CheckoutScreen: View {
 
     private func summaryLine(_ label: String, _ value: String) -> some View {
         HStack {
-            Text(label).font(.system(size: 13)).foregroundColor(PcColor.inkMuted)
+            Text(label).font(.pc(13)).foregroundColor(PcColor.inkMuted)
             Spacer()
-            Text(value).font(.system(size: 13)).foregroundColor(PcColor.ink)
+            Text(value).font(.pc(13)).foregroundColor(PcColor.ink)
         }
     }
 
@@ -535,7 +535,7 @@ private struct AddAddressForm: View {
             TextField("Street address", text: $addressLine, axis: .vertical)
                 .textFieldStyle(.roundedBorder)
 
-            Text("City").font(.system(size: 12, weight: .bold)).foregroundColor(PcColor.ink)
+            Text("City").font(.pc(12, weight: .bold)).foregroundColor(PcColor.ink)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     // Only cities the shipping service can price.
@@ -617,10 +617,10 @@ struct PaymentScreen: View {
                 if let amount {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Amount due")
-                            .font(.system(size: 13))
+                            .font(.pc(13))
                             .foregroundColor(PcColor.inkMuted)
                         Text(formatIDR(amount))
-                            .font(.system(size: 30, weight: .heavy))
+                            .font(.pc(30, weight: .heavy))
                             .foregroundColor(PcColor.ink)
                     }
                 }
@@ -637,17 +637,17 @@ struct PaymentScreen: View {
                     Text(status == .cancelled
                          ? "This order was cancelled and its stock released."
                          : "This order is already paid.")
-                        .font(.system(size: 14))
+                        .font(.pc(14))
                         .foregroundColor(PcColor.ink)
                     PcPrimaryButton(title: "View order", action: onPaid)
                 } else if confirming {
                     ProgressView()
                     Text("Confirming your payment… this can take a few seconds.")
-                        .font(.system(size: 13))
+                        .font(.pc(13))
                         .foregroundColor(PcColor.inkMuted)
                 } else if let redirectUrl {
                     Text("You'll finish paying on Midtrans' secure page, then come back here.")
-                        .font(.system(size: 14))
+                        .font(.pc(14))
                         .foregroundColor(PcColor.ink)
 
                     PcPrimaryButton(
@@ -666,7 +666,7 @@ struct PaymentScreen: View {
                     }
 
                     Text("Secured by Midtrans. Card details never touch PetCommerce.")
-                        .font(.system(size: 11))
+                        .font(.pc(11))
                         .foregroundColor(PcColor.inkMuted)
                 } else {
                     ProgressView()
@@ -747,12 +747,12 @@ struct OrderConfirmedScreen: View {
 
                 ZStack {
                     Circle().fill(PcColor.mint).frame(width: 88, height: 88)
-                    Text("✓").font(.system(size: 44, weight: .bold)).foregroundColor(PcColor.ink)
+                    Text("✓").font(.pc(44, weight: .bold)).foregroundColor(PcColor.ink)
                 }
 
                 Text(store.activePet.map { "\($0.name)'s pack is on the way!" }
                      ?? "Your order is in!")
-                    .font(.system(size: 26, weight: .heavy))
+                    .font(.pc(26, weight: .heavy))
                     .foregroundColor(PcColor.ink)
                     .multilineTextAlignment(.center)
 
@@ -777,7 +777,7 @@ struct OrderConfirmedScreen: View {
                     Text(order.status == .waitingForPayment
                          ? "This order holds its stock until it's paid."
                          : "We'll update the status here as it moves.")
-                        .font(.system(size: 13))
+                        .font(.pc(13))
                         .foregroundColor(PcColor.inkMuted)
                 } else {
                     ProgressView()
@@ -796,9 +796,9 @@ struct OrderConfirmedScreen: View {
 
     private func detail(_ label: String, _ value: String) -> some View {
         HStack {
-            Text(label).font(.system(size: 13)).foregroundColor(PcColor.inkMuted)
+            Text(label).font(.pc(13)).foregroundColor(PcColor.inkMuted)
             Spacer()
-            Text(value).font(.system(size: 13, weight: .bold)).foregroundColor(PcColor.ink)
+            Text(value).font(.pc(13, weight: .bold)).foregroundColor(PcColor.ink)
         }
     }
 

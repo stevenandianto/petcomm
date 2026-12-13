@@ -19,13 +19,13 @@ struct MeetYourPetScreen: View {
         PcScreen {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Step 2 of 2")
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.pc(12, weight: .bold))
                     .foregroundColor(PcColor.brand)
                 Text("Who are we\nshopping for?")
                     .font(.pcDisplay(32))
                     .foregroundColor(PcColor.ink)
                 Text("This is what makes your catalog yours — we only show what suits them.")
-                    .font(.system(size: 14))
+                    .font(.pc(14))
                     .foregroundColor(PcColor.inkMuted)
 
                 LazyVGrid(columns: columns, spacing: 12) {
@@ -34,9 +34,9 @@ struct MeetYourPetScreen: View {
                             selected = type
                         } label: {
                             VStack(spacing: 6) {
-                                Text(type.emoji).font(.system(size: 32))
+                                Text(type.emoji).font(.pc(32))
                                 Text(type.label)
-                                    .font(.system(size: 13, weight: .bold))
+                                    .font(.pc(13, weight: .bold))
                                     .foregroundColor(selected == type ? .white : PcColor.ink)
                             }
                             .frame(maxWidth: .infinity)
@@ -124,17 +124,17 @@ struct PetProfileScreen: View {
                                 Text(uploading
                                      ? "Uploading…"
                                      : (photoUrl != nil || pendingImage != nil ? "Change photo" : "Add a photo"))
-                                    .font(.system(size: 15, weight: .bold))
+                                    .font(.pc(15, weight: .bold))
                                     .foregroundColor(PcColor.brand)
                             }
                             .disabled(uploading)
                             Text("JPEG, PNG or WebP · up to 5 MB")
-                                .font(.system(size: 11))
+                                .font(.pc(11))
                                 .foregroundColor(PcColor.inkMuted)
                         }
                     }
 
-                    Text("Species").font(.system(size: 14, weight: .bold)).foregroundColor(PcColor.ink)
+                    Text("Species").font(.pc(14, weight: .bold)).foregroundColor(PcColor.ink)
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
                             // Chips rather than free text: petType must match a product's

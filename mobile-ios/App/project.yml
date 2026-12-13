@@ -27,6 +27,8 @@ targets:
       # Referenced by UILaunchScreen below. Without it the launch window falls back to
       # the system background, which flashes white before the cream UI appears.
       - path: Assets.xcassets
+      # Plus Jakarta Sans (OFL), registered below in UIAppFonts and used by Font.pc.
+      - path: Fonts
     dependencies:
       - package: PetCommerceCore
         product: PetCommerceCore
@@ -36,6 +38,12 @@ targets:
         CFBundleDisplayName: PetCommerce
         CFBundleShortVersionString: "0.1.0"
         CFBundleVersion: "1"
+        UIAppFonts:
+          - PlusJakartaSans-Regular.ttf
+          - PlusJakartaSans-Medium.ttf
+          - PlusJakartaSans-SemiBold.ttf
+          - PlusJakartaSans-Bold.ttf
+          - PlusJakartaSans-ExtraBold.ttf
         UILaunchScreen:
           UIColorName: LaunchBackground
         UISupportedInterfaceOrientations:

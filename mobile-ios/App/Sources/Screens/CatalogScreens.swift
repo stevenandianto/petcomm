@@ -75,14 +75,14 @@ struct HomeScreen: View {
                 Text(activePet != nil
                      ? "Hi \(store.user?.firstName ?? "there") — picking for"
                      : "Hi \(store.user?.firstName ?? "there")")
-                    .font(.system(size: 12))
+                    .font(.pc(12))
                     .foregroundColor(PcColor.inkMuted)
                 Text(activePet.map { pet in
                     [pet.name, pet.breed.isEmpty ? nil : pet.breed]
                         .compactMap { $0 }
                         .joined(separator: " · ")
                 } ?? "Let's set up your pet")
-                    .font(.system(size: 16, weight: .bold))
+                    .font(.pc(16, weight: .bold))
                     .foregroundColor(PcColor.ink)
             }
             Spacer()
@@ -92,7 +92,7 @@ struct HomeScreen: View {
     private var hero: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("FOR \((activePet?.name ?? "").uppercased())")
-                .font(.system(size: 10, weight: .bold))
+                .font(.pc(10, weight: .bold))
                 .foregroundColor(.white)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 4)
@@ -100,14 +100,14 @@ struct HomeScreen: View {
                 .clipShape(Capsule())
 
             Text("Picked for\n\(activePet?.name ?? "your pet").")
-                .font(.system(size: 26, weight: .heavy))
+                .font(.pc(26, weight: .heavy))
                 .foregroundColor(.white)
 
             Button {
                 onBrowse(nil)
             } label: {
                 Text("Shop the edit")
-                    .font(.system(size: 14, weight: .bold))
+                    .font(.pc(14, weight: .bold))
                     .foregroundColor(PcColor.ink)
                     .padding(.horizontal, 18)
                     .padding(.vertical, 12)
@@ -127,7 +127,7 @@ struct HomeScreen: View {
                 ForEach(ProductCategory.allCases, id: \.self) { category in
                     Button { onBrowse(category) } label: {
                         Text(category.label)
-                            .font(.system(size: 13, weight: .bold))
+                            .font(.pc(13, weight: .bold))
                             .foregroundColor(PcColor.ink)
                             .padding(.horizontal, 16)
                             .padding(.vertical, 12)
@@ -143,10 +143,10 @@ struct HomeScreen: View {
     private var picked: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("PICKED FOR \((activePet?.name ?? "").uppercased())")
-                .font(.system(size: 11, weight: .bold))
+                .font(.pc(11, weight: .bold))
                 .foregroundColor(PcColor.brand)
             Text("What \(petType?.label.lowercased() ?? "pet")s reach for")
-                .font(.system(size: 22, weight: .heavy))
+                .font(.pc(22, weight: .heavy))
                 .foregroundColor(PcColor.ink)
 
             if let error {
@@ -273,7 +273,7 @@ struct BrowseScreen: View {
 
                     if !query.isEmpty {
                         Text("Results for “\(query)”")
-                            .font(.system(size: 15, weight: .bold))
+                            .font(.pc(15, weight: .bold))
                             .foregroundColor(PcColor.ink)
                     }
 
@@ -392,10 +392,10 @@ struct ProductDetailScreen: View {
                             }
 
                             Text(product.brand.uppercased())
-                                .font(.system(size: 11, weight: .bold))
+                                .font(.pc(11, weight: .bold))
                                 .foregroundColor(PcColor.inkMuted)
                             Text(product.name)
-                                .font(.system(size: 24, weight: .heavy))
+                                .font(.pc(24, weight: .heavy))
                                 .foregroundColor(PcColor.ink)
 
                             if product.rating > 0 {
@@ -404,31 +404,31 @@ struct ProductDetailScreen: View {
                                     product.rating,
                                     product.reviewCount
                                 ))
-                                .font(.system(size: 13))
+                                .font(.pc(13))
                                 .foregroundColor(PcColor.inkMuted)
                             }
 
                             Text(formatIDR(product.price))
-                                .font(.system(size: 26, weight: .heavy))
+                                .font(.pc(26, weight: .heavy))
                                 .foregroundColor(PcColor.ink)
                             Text("\(product.weightGrams) g")
-                                .font(.system(size: 12))
+                                .font(.pc(12))
                                 .foregroundColor(PcColor.inkMuted)
 
                             Text(stockLabel(product))
-                                .font(.system(size: 13, weight: .bold))
+                                .font(.pc(13, weight: .bold))
                                 .foregroundColor(product.stock <= 5 ? PcColor.coral : PcColor.inkMuted)
 
                             if !product.description.isEmpty {
                                 Text(product.description)
-                                    .font(.system(size: 14))
+                                    .font(.pc(14))
                                     .foregroundColor(PcColor.ink)
                                     .padding(.top, 6)
                             }
 
                             if inCart > 0 {
                                 Text("\(inCart) already in your cart")
-                                    .font(.system(size: 13, weight: .bold))
+                                    .font(.pc(13, weight: .bold))
                                     .foregroundColor(PcColor.brand)
                             }
                         }
@@ -447,7 +447,7 @@ struct ProductDetailScreen: View {
 
     private func badge(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 11, weight: .bold))
+            .font(.pc(11, weight: .bold))
             .foregroundColor(PcColor.brand)
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
