@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { AdminShell } from "@/components/AdminShell";
 import { api, ApiError, type ProductInput } from "@/lib/api";
 import {
+  CATEGORY_LABEL,
+  PET_TYPE_LABEL,
   formatIDR,
   type PetType,
   type Product,
@@ -11,16 +13,8 @@ import {
 } from "@/lib/types";
 
 /** Product management (PRD §4): add, edit, update stock, delete. */
-const CATEGORIES: ProductCategory[] = [
-  "food",
-  "treats",
-  "toys",
-  "health",
-  "accessories",
-  "grooming",
-];
-
-const PET_TYPES: PetType[] = ["cat", "dog", "rabbit", "bird", "fish", "other"];
+const CATEGORIES = Object.keys(CATEGORY_LABEL) as ProductCategory[];
+const PET_TYPES = Object.keys(PET_TYPE_LABEL) as PetType[];
 
 const EMPTY: ProductInput = {
   brand: "",
@@ -53,7 +47,7 @@ export default function AdminProductsPage() {
       const { products } = await api.listProducts();
       setProducts(products);
     } catch {
-      setError("Could not load the catalog.");
+      setError("Katalog gagal dimuat.");
     } finally {
       setLoading(false);
     }
@@ -98,8 +92,8 @@ export default function AdminProductsPage() {
     } catch (err) {
       setFormError(
         err instanceof ApiError && err.status === 400
-          ? "Check the fields — a name, a weight of at least 1 gram, and a valid category are required."
-          : "Could not save this product."
+          ? "Cek lagi isiannya. Nama, berat minimal 1 gram, dan kategori yang valid wajib diisi."
+          : "Produk gagal disimpan."
       );
     } finally {
       setSaving(false);
@@ -111,7 +105,7 @@ export default function AdminProductsPage() {
     // from the UI.
     if (
       !window.confirm(
-        `Delete "${product.name}" permanently? Past orders will no longer be able to show its name.`
+        `Hapus "${product.name}" selamanya? Pesanan lama tidak akan bisa menampilkan namanya lagi.`
       )
     ) {
       return;
@@ -122,8 +116,8 @@ export default function AdminProductsPage() {
     } catch (err) {
       setError(
         err instanceof ApiError && err.status === 404
-          ? "That product was already gone."
-          : "Could not delete it."
+          ? "Produk itu sudah terhapus."
+          : "Produk gagal dihapus."
       );
     }
   }
@@ -147,7 +141,7 @@ export default function AdminProductsPage() {
         prev.map((p) => (p.id === product.id ? { ...p, stock: next } : p))
       );
     } catch {
-      setError("Could not update stock.");
+      setError("Stok gagal diperbarui.");
       await load();
     }
   }
@@ -156,7 +150,7 @@ export default function AdminProductsPage() {
     <AdminShell>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-extrabold">Products</h1>
+          <h1 className="font-display text-3xl font-extrabold">Produk</h1>
           <p className="mt-1 text-sm text-ink-500">
             {products.length} in the catalog
           </p>
@@ -178,13 +172,13 @@ export default function AdminProductsPage() {
           className="mt-6 rounded-lg bg-white p-6 shadow-card"
         >
           <h2 className="font-display text-xl font-extrabold">
-            {editingId ? "Edit product" : "New product"}
+            {editingId ? "Ubah produk" : "Produk baru"}
           </h2>
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <label className="block">
               <span className="text-xs font-bold uppercase tracking-wide text-ink-500">
-                Name
+                Nama
               </span>
               <input
                 required
@@ -196,7 +190,7 @@ export default function AdminProductsPage() {
             </label>
             <label className="block">
               <span className="text-xs font-bold uppercase tracking-wide text-ink-500">
-                Brand
+                Merek
               </span>
               <input
                 maxLength={60}
@@ -209,7 +203,7 @@ export default function AdminProductsPage() {
 
           <label className="mt-4 block">
             <span className="text-xs font-bold uppercase tracking-wide text-ink-500">
-              Description
+              Deskripsi
             </span>
             <textarea
               rows={3}
@@ -223,7 +217,7 @@ export default function AdminProductsPage() {
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
             <label className="block">
               <span className="text-xs font-bold uppercase tracking-wide text-ink-500">
-                Price (Rp)
+                Harga (Rp)
               </span>
               <input
                 type="number"
@@ -236,7 +230,7 @@ export default function AdminProductsPage() {
             </label>
             <label className="block">
               <span className="text-xs font-bold uppercase tracking-wide text-ink-500">
-                Stock
+                Stok
               </span>
               <input
                 type="number"
@@ -249,7 +243,7 @@ export default function AdminProductsPage() {
             </label>
             <label className="block">
               <span className="text-xs font-bold uppercase tracking-wide text-ink-500">
-                Weight (grams)
+                Berat (gram)
               </span>
               <input
                 type="number"
@@ -264,7 +258,7 @@ export default function AdminProductsPage() {
               />
               {/* Shipping is billed by weight, so this is not optional metadata. */}
               <span className="mt-1 block text-xs text-ink-400">
-                Used to quote shipping
+                Dipakai untuk menghitung ongkir
               </span>
             </label>
           </div>
@@ -272,42 +266,42 @@ export default function AdminProductsPage() {
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <label className="block">
               <span className="text-xs font-bold uppercase tracking-wide text-ink-500">
-                Category
+                Kategori
               </span>
               <select
                 value={form.category}
                 onChange={(e) =>
                   setForm({ ...form, category: e.target.value as ProductCategory })
                 }
-                className="field mt-1.5 capitalize"
+                className="field mt-1.5"
               >
                 {CATEGORIES.map((c) => (
                   <option key={c} value={c}>
-                    {c}
+                    {CATEGORY_LABEL[c]}
                   </option>
                 ))}
               </select>
             </label>
             <label className="block">
               <span className="text-xs font-bold uppercase tracking-wide text-ink-500">
-                For which pet
+                Untuk hewan apa
               </span>
               <select
                 value={form.petCategory}
                 onChange={(e) =>
                   setForm({ ...form, petCategory: e.target.value as PetType })
                 }
-                className="field mt-1.5 capitalize"
+                className="field mt-1.5"
               >
                 {PET_TYPES.map((p) => (
                   <option key={p} value={p}>
-                    {p}
+                    {PET_TYPE_LABEL[p]}
                   </option>
                 ))}
               </select>
               {/* This is the value the personalised homepage matches on. */}
               <span className="mt-1 block text-xs text-ink-400">
-                Decides whose home page shows it
+                Menentukan beranda siapa yang menampilkannya
               </span>
             </label>
           </div>
@@ -323,10 +317,10 @@ export default function AdminProductsPage() {
 
           <div className="mt-5 flex gap-3">
             <button type="submit" disabled={saving} className="btn-primary disabled:opacity-60">
-              {saving ? "Saving…" : editingId ? "Save changes" : "Create product"}
+              {saving ? "Menyimpan…" : editingId ? "Simpan perubahan" : "Buat produk"}
             </button>
             <button type="button" onClick={() => setShowForm(false)} className="btn-ghost">
-              Cancel
+              Batal
             </button>
           </div>
         </form>
@@ -343,11 +337,11 @@ export default function AdminProductsPage() {
           <table className="w-full min-w-[46rem] text-sm">
             <thead className="border-b border-cream-200 text-left text-xs uppercase tracking-wide text-ink-400">
               <tr>
-                <th className="px-5 py-3">Product</th>
-                <th className="px-5 py-3">For</th>
-                <th className="px-5 py-3 text-right">Price</th>
-                <th className="px-5 py-3 text-right">Weight</th>
-                <th className="px-5 py-3 text-center">Stock</th>
+                <th className="px-5 py-3">Produk</th>
+                <th className="px-5 py-3">Untuk</th>
+                <th className="px-5 py-3 text-right">Harga</th>
+                <th className="px-5 py-3 text-right">Berat</th>
+                <th className="px-5 py-3 text-center">Stok</th>
                 <th className="px-5 py-3" />
               </tr>
             </thead>
@@ -357,10 +351,10 @@ export default function AdminProductsPage() {
                   <td className="px-5 py-3">
                     <span className="block font-semibold">{product.name}</span>
                     <span className="font-mono text-[11px] uppercase text-ink-400">
-                      {product.brand} · {product.category}
+                      {product.brand} · {CATEGORY_LABEL[product.category] ?? product.category}
                     </span>
                   </td>
-                  <td className="px-5 py-3 capitalize">{product.petCategory}</td>
+                  <td className="px-5 py-3">{PET_TYPE_LABEL[product.petCategory] ?? product.petCategory}</td>
                   <td className="px-5 py-3 text-right">{formatIDR(product.price)}</td>
                   <td className="px-5 py-3 text-right text-ink-500">
                     {product.weightGrams} g
@@ -371,7 +365,7 @@ export default function AdminProductsPage() {
                         onClick={() => void adjustStock(product, -1)}
                         disabled={product.stock === 0}
                         className="grid h-7 w-7 place-items-center rounded-sm bg-cream font-bold disabled:opacity-30"
-                        aria-label={`Decrease stock of ${product.name}`}
+                        aria-label={`Kurangi stok ${product.name}`}
                       >
                         −
                       </button>
@@ -385,7 +379,7 @@ export default function AdminProductsPage() {
                       <button
                         onClick={() => void adjustStock(product, 1)}
                         className="grid h-7 w-7 place-items-center rounded-sm bg-cream font-bold"
-                        aria-label={`Increase stock of ${product.name}`}
+                        aria-label={`Tambah stok ${product.name}`}
                       >
                         +
                       </button>
@@ -396,13 +390,13 @@ export default function AdminProductsPage() {
                       onClick={() => startEdit(product)}
                       className="font-semibold text-brand"
                     >
-                      Edit
+                      Ubah
                     </button>
                     <button
                       onClick={() => void handleDelete(product)}
                       className="ml-4 font-semibold text-ink-400 hover:text-accent-coral"
                     >
-                      Delete
+                      Hapus
                     </button>
                   </td>
                 </tr>
@@ -411,7 +405,7 @@ export default function AdminProductsPage() {
           </table>
           {products.length === 0 && (
             <p className="px-5 py-10 text-center text-ink-400">
-              No products yet. Add the first one.
+              Belum ada produk. Tambahkan yang pertama.
             </p>
           )}
         </div>

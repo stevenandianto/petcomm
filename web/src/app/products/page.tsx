@@ -7,13 +7,11 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { ProductCard } from "@/components/ProductCard";
 import { api } from "@/lib/api";
 import { enrichProduct } from "@/lib/product-helpers";
-import { Product, ProductCategory, PetType } from "@/lib/types";
+import { CATEGORY_LABEL, PET_TYPE_LABEL, Product, ProductCategory, PetType } from "@/lib/types";
 
 const PETS: { key: PetType | "all"; label: string }[] = [
-  { key: "all", label: "All pets" },
-  { key: "cat", label: "Cat" },
-  { key: "dog", label: "Dog" },
-  { key: "rabbit", label: "Rabbit" },
+  { key: "all", label: "Semua hewan" },
+  ...(["cat", "dog", "rabbit"] as const).map((key) => ({ key, label: PET_TYPE_LABEL[key] })),
 ];
 
 const CATS: (ProductCategory | "all")[] = [
@@ -27,9 +25,9 @@ const CATS: (ProductCategory | "all")[] = [
 ];
 
 const SORTS = {
-  loved: { label: "Most loved", compare: (a: Product, b: Product) => b.rating - a.rating },
-  cheap: { label: "Price: low to high", compare: (a: Product, b: Product) => a.price - b.price },
-  pricey: { label: "Price: high to low", compare: (a: Product, b: Product) => b.price - a.price },
+  loved: { label: "Paling disukai", compare: (a: Product, b: Product) => b.rating - a.rating },
+  cheap: { label: "Harga terendah", compare: (a: Product, b: Product) => a.price - b.price },
+  pricey: { label: "Harga tertinggi", compare: (a: Product, b: Product) => b.price - a.price },
 } as const;
 
 type SortKey = keyof typeof SORTS;
@@ -80,7 +78,7 @@ function ProductsBrowser() {
         setProducts(data.products.map(enrichProduct));
       })
       .catch((e) => {
-        if (!cancelled) setError(e instanceof Error ? e.message : "Request failed");
+        if (!cancelled) setError(e instanceof Error ? e.message : "Permintaan gagal");
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -105,13 +103,13 @@ function ProductsBrowser() {
         {q && (
           <div className="mb-5 flex items-center gap-3">
             <p className="text-lg">
-              Results for <strong>&ldquo;{q}&rdquo;</strong>
+              Hasil untuk <strong>&ldquo;{q}&rdquo;</strong>
             </p>
             <button
               onClick={() => setParam("q", null)}
               className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-semibold shadow-card"
             >
-              Clear <X size={14} aria-hidden />
+              Hapus <X size={14} aria-hidden />
             </button>
           </div>
         )}
@@ -135,11 +133,11 @@ function ProductsBrowser() {
             <button
               key={c}
               onClick={() => setParam("category", c)}
-              className={`relative px-3 py-2 text-sm font-medium capitalize transition ${
+              className={`relative px-3 py-2 text-sm font-medium transition ${
                 cat === c ? "text-brand" : "text-ink-500 hover:text-ink"
               }`}
             >
-              {c === "all" ? "All" : c}
+              {c === "all" ? "Semua" : CATEGORY_LABEL[c]}
               {cat === c && (
                 <span className="absolute inset-x-2 -bottom-px h-0.5 rounded bg-brand" />
               )}
@@ -150,19 +148,19 @@ function ProductsBrowser() {
         <div className="mt-5 flex items-center justify-between gap-4">
           <p className="text-sm text-ink-500">
             {loading ? (
-              "Loading…"
+              "Memuat…"
             ) : (
               <>
                 <strong className="text-ink">
-                  {sorted.length} {sorted.length === 1 ? "item" : "items"}
+                  {sorted.length} produk
                 </strong>{" "}
-                for {pet === "all" ? "all pets" : `${pet}s`}
+                untuk {pet === "all" ? "semua hewan" : PET_TYPE_LABEL[pet]?.toLowerCase() ?? pet}
               </>
             )}
           </p>
           {/* Was a decorative button labelled "Most loved" that did nothing. */}
           <label className="flex items-center gap-2 text-sm">
-            <span className="text-ink-400">Sort</span>
+            <span className="text-ink-400">Urutkan</span>
             <select
               value={sort}
               onChange={(e) => setParam("sort", e.target.value)}
@@ -179,7 +177,7 @@ function ProductsBrowser() {
 
         {error && (
           <div className="mt-5 rounded-sm bg-accent-coral/15 px-4 py-3 text-sm text-accent-coral">
-            Could not load products. Please try again.
+            Produk gagal dimuat. Coba lagi, ya.
           </div>
         )}
 
@@ -202,8 +200,8 @@ function ProductsBrowser() {
         {!loading && !error && sorted.length === 0 && (
           <p className="py-20 text-center text-ink-400">
             {q
-              ? `Nothing matched “${q}”. Try a different search.`
-              : "No products match those filters yet."}
+              ? `Tidak ada yang cocok dengan “${q}”. Coba kata lain.`
+              : "Belum ada produk yang cocok dengan filter ini."}
           </p>
         )}
       </main>

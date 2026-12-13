@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AdminShell } from "@/components/AdminShell";
 import { api, ApiError } from "@/lib/api";
-import { formatIDR, type Order, type OrderStatus } from "@/lib/types";
+import { ORDER_STATUS_LABEL, formatIDR, type Order, type OrderStatus } from "@/lib/types";
 
 /**
  * Order management (PRD §4): see paid orders, enter a tracking number to mark them
@@ -14,12 +14,12 @@ import { formatIDR, type Order, type OrderStatus } from "@/lib/types";
  * waiting-to-be-shipped.
  */
 const FILTERS: { key: OrderStatus | "all"; label: string }[] = [
-  { key: "paid", label: "To ship" },
-  { key: "shipped", label: "Shipped" },
-  { key: "completed", label: "Completed" },
-  { key: "waiting_for_payment", label: "Unpaid" },
-  { key: "cancelled", label: "Cancelled" },
-  { key: "all", label: "All" },
+  { key: "paid", label: "Perlu dikirim" },
+  { key: "shipped", label: "Dikirim" },
+  { key: "completed", label: "Selesai" },
+  { key: "waiting_for_payment", label: "Belum dibayar" },
+  { key: "cancelled", label: "Dibatalkan" },
+  { key: "all", label: "Semua" },
 ];
 
 const STATUS_TONE: Record<OrderStatus, string> = {
@@ -53,8 +53,8 @@ export default function AdminOrdersPage() {
     } catch (err) {
       setError(
         err instanceof ApiError && err.status === 403
-          ? "This account does not have the admin role."
-          : "Could not load orders."
+          ? "Akun ini tidak punya peran admin."
+          : "Pesanan gagal dimuat."
       );
     } finally {
       setLoading(false);
@@ -86,12 +86,12 @@ export default function AdminOrdersPage() {
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
         setShipError(
-          "This order is no longer awaiting shipment — it may already have a tracking number. Reload to see its current state."
+          "Pesanan ini sudah tidak menunggu dikirim, mungkin sudah ada nomor resinya. Muat ulang untuk melihat statusnya sekarang."
         );
       } else if (err instanceof ApiError && err.status === 400) {
-        setShipError("That tracking number looks too short to be real.");
+        setShipError("Nomor resi ini terlalu pendek.");
       } else {
-        setShipError("Could not mark it shipped. Please try again.");
+        setShipError("Gagal menandai dikirim. Coba lagi, ya.");
       }
     } finally {
       setShipping(false);
@@ -102,13 +102,13 @@ export default function AdminOrdersPage() {
     <AdminShell>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-extrabold">Orders</h1>
+          <h1 className="font-display text-3xl font-extrabold">Pesanan</h1>
           <p className="mt-1 text-sm text-ink-500">
-            Enter a courier tracking number to move a paid order to shipped.
+            Masukkan nomor resi kurir untuk mengubah pesanan yang sudah dibayar jadi dikirim.
           </p>
         </div>
         <button onClick={() => void load()} className="btn-ghost btn-sm">
-          Refresh
+          Muat ulang
         </button>
       </div>
 
@@ -143,8 +143,8 @@ export default function AdminOrdersPage() {
       {!loading && !error && orders.length === 0 && (
         <p className="mt-10 rounded-lg bg-white p-10 text-center text-ink-400 shadow-card">
           {filter === "paid"
-            ? "Nothing waiting to ship."
-            : "No orders with that status."}
+            ? "Tidak ada pesanan yang menunggu dikirim."
+            : "Tidak ada pesanan dengan status ini."}
         </p>
       )}
 
@@ -178,7 +178,7 @@ export default function AdminOrdersPage() {
                       {order.postalCode ? ` ${order.postalCode}` : ""}
                     </p>
                     <p className="mt-1 text-sm text-ink-500">
-                      Courier chosen: <strong>{order.courier}</strong> ·{" "}
+                      Kurir pilihan: <strong>{order.courier}</strong> ·{" "}
                       {formatIDR(order.shippingCost)}
                     </p>
                     {order.trackingNumber && (
@@ -194,14 +194,14 @@ export default function AdminOrdersPage() {
                         STATUS_TONE[order.status]
                       }`}
                     >
-                      {order.status.replace(/_/g, " ")}
+                      {ORDER_STATUS_LABEL[order.status]}
                     </span>
                     {order.status === "paid" && openId !== order.id && (
                       <button
                         onClick={() => openShipForm(order)}
                         className="btn-primary btn-sm"
                       >
-                        Mark shipped
+                        Tandai dikirim
                       </button>
                     )}
                   </div>
@@ -218,7 +218,7 @@ export default function AdminOrdersPage() {
                     <div className="flex flex-wrap items-end gap-3">
                       <label className="flex-1">
                         <span className="text-xs font-bold uppercase tracking-wide text-ink-500">
-                          Tracking number
+                          Nomor resi
                         </span>
                         <input
                           required
@@ -232,7 +232,7 @@ export default function AdminOrdersPage() {
                       </label>
                       <label className="w-44">
                         <span className="text-xs font-bold uppercase tracking-wide text-ink-500">
-                          Courier
+                          Kurir
                         </span>
                         <input
                           value={courier}
@@ -245,19 +245,19 @@ export default function AdminOrdersPage() {
                         disabled={shipping || tracking.trim().length < 4}
                         className="btn-primary px-5 py-3 disabled:opacity-60"
                       >
-                        {shipping ? "Saving…" : "Confirm shipped"}
+                        {shipping ? "Menyimpan…" : "Konfirmasi dikirim"}
                       </button>
                       <button
                         type="button"
                         onClick={() => setOpenId(null)}
                         className="btn-ghost px-4 py-3"
                       >
-                        Cancel
+                        Batal
                       </button>
                     </div>
                     <p className="mt-2 text-xs text-ink-400">
-                      The customer sees this number on their order, and can then confirm
-                      delivery themselves.
+                      Pelanggan melihat nomor ini di pesanannya, lalu bisa mengonfirmasi
+                      sendiri kalau paket sudah diterima.
                     </p>
                     {shipError && (
                       <p

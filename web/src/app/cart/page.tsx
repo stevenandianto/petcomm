@@ -53,19 +53,19 @@ export default function CartPage() {
     for (const { line, product } of results) {
       if (!product) {
         // Withdrawn from the catalog while it sat in the cart.
-        messages.push("An item is no longer available and was removed.");
+        messages.push("Ada produk yang sudah tidak tersedia, jadi kami hapus.");
         remove(line.productId);
         continue;
       }
       if (product.stock <= 0) {
-        messages.push(`${product.name} is out of stock and was removed.`);
+        messages.push(`${product.name} stoknya habis, jadi kami hapus.`);
         remove(line.productId);
         continue;
       }
       // FR-3.1: automatic validation when the quantity exceeds available stock.
       if (line.quantity > product.stock) {
         messages.push(
-          `Only ${product.stock} of ${product.name} left — your quantity was reduced.`
+          `${product.name} tinggal ${product.stock}, jadi jumlahnya kami kurangi.`
         );
         setQuantity(line.productId, product.stock, product.stock);
         next.push({ product, quantity: product.stock });
@@ -104,11 +104,11 @@ export default function CartPage() {
       <SiteHeader />
       <main className="mx-auto max-w-3xl px-4 py-8">
         <h1 className="font-display text-4xl font-extrabold">
-          Cart
+          Keranjang
           {itemCount > 0 && (
             <span className="text-ink-400">
               {" "}
-              · {itemCount} {itemCount === 1 ? "item" : "items"}
+              · {itemCount} barang
             </span>
           )}
         </h1>
@@ -127,7 +127,7 @@ export default function CartPage() {
               type="button"
               onClick={() => setNotices([])}
               className="shrink-0 font-semibold text-ink-500 hover:text-ink"
-              aria-label="Dismiss notices"
+              aria-label="Tutup pemberitahuan"
             >
               <X size={20} aria-hidden />
             </button>
@@ -146,13 +146,13 @@ export default function CartPage() {
           <div className="mt-8 rounded-lg bg-white p-10 text-center shadow-card">
             <ShoppingCart size={48} aria-hidden className="mx-auto text-brand" />
             <p className="mt-4 font-display text-2xl font-extrabold">
-              Your cart is empty.
+              Keranjangmu masih kosong.
             </p>
             <p className="mt-2 text-ink-500">
-              Everything you add shows up here, ready to check out.
+              Semua yang kamu tambahkan muncul di sini, siap untuk checkout.
             </p>
             <Link href="/products" className="btn-primary mt-6 inline-flex">
-              Browse the catalog
+              Lihat katalog
             </Link>
           </div>
         )}
@@ -187,7 +187,7 @@ export default function CartPage() {
                     </p>
                     {quantity >= product.stock && (
                       <p className="mt-0.5 text-xs font-semibold text-accent-coral">
-                        Max available: {product.stock}
+                        Maks. tersedia: {product.stock}
                       </p>
                     )}
                   </div>
@@ -199,7 +199,7 @@ export default function CartPage() {
                         setQuantity(product.id, quantity - 1, product.stock)
                       }
                       className="text-lg font-bold text-ink-500"
-                      aria-label={`Decrease ${product.name}`}
+                      aria-label={`Kurangi ${product.name}`}
                     >
                       −
                     </button>
@@ -211,7 +211,7 @@ export default function CartPage() {
                       }
                       disabled={quantity >= product.stock}
                       className="text-lg font-bold text-ink-500 disabled:opacity-30"
-                      aria-label={`Increase ${product.name}`}
+                      aria-label={`Tambah ${product.name}`}
                     >
                       +
                     </button>
@@ -226,7 +226,7 @@ export default function CartPage() {
                       onClick={() => remove(product.id)}
                       className="text-xs font-semibold text-ink-400 hover:text-accent-coral"
                     >
-                      Remove
+                      Hapus
                     </button>
                   </div>
                 </li>
@@ -236,7 +236,7 @@ export default function CartPage() {
             <div className="mt-6 rounded-md bg-white p-6 shadow-card">
               <div className="flex items-center justify-between">
                 <span className="text-ink-500">
-                  Subtotal · {itemCount} {itemCount === 1 ? "item" : "items"}
+                  Subtotal · {itemCount} barang
                 </span>
                 <span className="font-display text-2xl font-extrabold">
                   {formatIDR(subtotal)}
@@ -245,8 +245,8 @@ export default function CartPage() {
               {/* Shipping is quoted at checkout from the destination and total weight;
                   it is deliberately not guessed at here. */}
               <p className="mt-1 text-sm text-ink-400">
-                Shipping is calculated at checkout, from your address and the total
-                weight.
+                Ongkir dihitung saat checkout, dari alamat dan total berat
+                pesananmu.
               </p>
 
               <Link href="/checkout" className="btn-primary mt-5 w-full">
@@ -256,7 +256,7 @@ export default function CartPage() {
                 href="/products"
                 className="mt-3 block text-center text-sm font-semibold text-brand"
               >
-                Keep shopping
+                Lanjut belanja
               </Link>
             </div>
           </>

@@ -51,17 +51,17 @@ describe("product buy box (FR-3.1)", () => {
     const user = userEvent.setup();
     renderBuyBox(makeProduct());
 
-    expect(await screen.findByText(/Add to cart · Rp78\.000/)).toBeInTheDocument();
-    await user.click(screen.getByLabelText("Increase quantity"));
-    expect(screen.getByText(/Add to cart · Rp156\.000/)).toBeInTheDocument();
+    expect(await screen.findByText(/Tambah ke keranjang · Rp78\.000/)).toBeInTheDocument();
+    await user.click(screen.getByLabelText("Tambah jumlah"));
+    expect(screen.getByText(/Tambah ke keranjang · Rp156\.000/)).toBeInTheDocument();
   });
 
   it("will not let the quantity go below one", async () => {
     const user = userEvent.setup();
     renderBuyBox(makeProduct());
-    await screen.findByText(/Add to cart/);
+    await screen.findByText(/Tambah ke keranjang/);
 
-    const decrease = screen.getByLabelText("Decrease quantity");
+    const decrease = screen.getByLabelText("Kurangi jumlah");
     expect(decrease).toBeDisabled();
     await user.click(decrease);
     expect(screen.getByText("1")).toBeInTheDocument();
@@ -70,9 +70,9 @@ describe("product buy box (FR-3.1)", () => {
   it("stops the quantity at the available stock", async () => {
     const user = userEvent.setup();
     renderBuyBox(makeProduct({ stock: 2 }));
-    await screen.findByText(/Add to cart/);
+    await screen.findByText(/Tambah ke keranjang/);
 
-    const increase = screen.getByLabelText("Increase quantity");
+    const increase = screen.getByLabelText("Tambah jumlah");
     await user.click(increase); // 2
     expect(increase).toBeDisabled();
     expect(screen.getByText("2")).toBeInTheDocument();
@@ -83,32 +83,32 @@ describe("product buy box (FR-3.1)", () => {
   it("counts what is already in the cart against the limit", async () => {
     const user = userEvent.setup();
     renderBuyBox(makeProduct({ stock: 2 }));
-    await screen.findByText(/Add to cart/);
+    await screen.findByText(/Tambah ke keranjang/);
 
-    await user.click(screen.getByText(/Add to cart/));
-    expect(await screen.findByText(/1 in your cart/)).toBeInTheDocument();
+    await user.click(screen.getByText(/Tambah ke keranjang/));
+    expect(await screen.findByText(/1 di keranjangmu/)).toBeInTheDocument();
 
-    await user.click(screen.getByText(/Add to cart/));
+    await user.click(screen.getByText(/Tambah ke keranjang/));
     expect(
-      await screen.findByText(/All 2 in stock are already in your cart/)
+      await screen.findByText(/Semua 2 stok sudah ada di keranjangmu/)
     ).toBeInTheDocument();
-    expect(screen.getByText(/Add to cart/)).toBeDisabled();
+    expect(screen.getByText(/Tambah ke keranjang/)).toBeDisabled();
   });
 
   it("refuses to sell a product with no stock", async () => {
     renderBuyBox(makeProduct({ stock: 0 }));
-    expect(await screen.findByText(/out of stock/i)).toBeInTheDocument();
-    expect(screen.queryByText(/Add to cart/)).not.toBeInTheDocument();
+    expect(await screen.findByText(/stok habis/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Tambah ke keranjang/)).not.toBeInTheDocument();
   });
 
   it("confirms the item was added and offers the cart", async () => {
     const user = userEvent.setup();
     renderBuyBox(makeProduct());
-    await screen.findByText(/Add to cart/);
+    await screen.findByText(/Tambah ke keranjang/);
 
-    await user.click(screen.getByText(/Add to cart/));
-    expect(await screen.findByText(/Added to your cart/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /View cart/ })).toHaveAttribute(
+    await user.click(screen.getByText(/Tambah ke keranjang/));
+    expect(await screen.findByText(/Sudah masuk keranjang/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Lihat keranjang/ })).toHaveAttribute(
       "href",
       "/cart"
     );
@@ -116,6 +116,6 @@ describe("product buy box (FR-3.1)", () => {
 
   it("reports the real stock figure", async () => {
     renderBuyBox(makeProduct({ stock: 7 }));
-    expect(await screen.findByText(/7 in stock/)).toBeInTheDocument();
+    expect(await screen.findByText(/Stok 7/)).toBeInTheDocument();
   });
 });

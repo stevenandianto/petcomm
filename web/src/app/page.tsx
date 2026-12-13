@@ -6,8 +6,8 @@ import { Sparkles, Truck } from "lucide-react";
 
 const FEATURES = [
   {
-    title: "Tailored by pet",
-    body: "Mochi the cat sees different shelves than Bruno the dog.",
+    title: "Sesuai hewanmu",
+    body: "Mochi si kucing lihat rak yang beda dari Bruno si anjing.",
     icon: (
       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M12 5v14M5 12h14" />
@@ -15,8 +15,8 @@ const FEATURES = [
     ),
   },
   {
-    title: "Vet-curated",
-    body: "Every product reviewed by licensed Indonesian vets.",
+    title: "Pilihan dokter hewan",
+    body: "Setiap produk dicek dokter hewan berlisensi di Indonesia.",
     icon: (
       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z" />
@@ -24,8 +24,8 @@ const FEATURES = [
     ),
   },
   {
-    title: "Fast couriers",
-    body: "JNE, SiCepat, GoSend instant — 2-day average.",
+    title: "Kurir cepat",
+    body: "JNE, SiCepat, GoSend Instan. Rata-rata 2 hari sampai.",
     icon: (
       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M3 7h11v8H3zM14 10h4l3 3v2h-7" />
@@ -34,8 +34,8 @@ const FEATURES = [
     ),
   },
   {
-    title: "Easy returns",
-    body: "14-day no-questions returns. Even on opened bags.",
+    title: "Retur gampang",
+    body: "Retur 14 hari tanpa banyak tanya. Kemasan sudah dibuka pun bisa.",
     icon: (
       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M9 14 4 9l5-5" /><path d="M4 9h11a5 5 0 0 1 0 10h-3" />
@@ -47,18 +47,18 @@ const FEATURES = [
 const STEPS = [
   {
     n: "01",
-    title: "Tell us about your pet",
-    body: "Breed, age, weight, food preferences. Skip what you don't know — we'll ask later.",
+    title: "Ceritakan soal hewanmu",
+    body: "Ras, umur, berat, makanan favorit. Lewati yang belum kamu tahu, nanti kami tanya lagi.",
   },
   {
     n: "02",
-    title: "Get a personalised aisle",
-    body: "Curated food, treats, toys & health pairings vet-approved for their profile.",
+    title: "Dapat rak khusus buat dia",
+    body: "Makanan, camilan, mainan, dan produk kesehatan yang disetujui dokter hewan untuk profilnya.",
   },
   {
     n: "03",
-    title: "Subscribe & save",
-    body: "Auto-deliver kibble every 4–8 weeks. Pause, edit, or cancel anytime.",
+    title: "Langganan lebih hemat",
+    body: "Kibble dikirim otomatis tiap 4–8 minggu. Bisa jeda, ubah, atau batal kapan saja.",
   },
 ];
 
@@ -71,18 +71,18 @@ export default function LandingPage() {
       <nav className="flex items-center gap-6 py-2">
         <Logo />
         <div className="ml-2 hidden items-center gap-5 text-sm font-medium text-ink-700 md:flex">
-          <Link href="/products">Shop</Link>
-          <span>Why PetCommerce</span>
-          <span>Vet network</span>
-          <span>Brands</span>
-          <span>Help</span>
+          <Link href="/products">Belanja</Link>
+          <span>Kenapa PetCommerce</span>
+          <span>Jaringan dokter hewan</span>
+          <span>Merek</span>
+          <span>Bantuan</span>
         </div>
         <div className="ml-auto flex items-center gap-3">
           <Link href="/signin" className="text-sm font-medium">
-            Sign in
+            Masuk
           </Link>
           <Link href="/signup" className="btn-dark btn-sm">
-            Get started →
+            Mulai →
           </Link>
         </div>
       </nav>
@@ -90,24 +90,24 @@ export default function LandingPage() {
       {/* hero */}
       <section className="grid items-center gap-8 py-10 md:grid-cols-2 md:py-16">
         <div className="animate-fade-up">
-          <span className="chip"><Sparkles size={14} aria-hidden /> Personalised by pet, vet-curated</span>
+          <span className="chip"><Sparkles size={14} aria-hidden /> Sesuai hewanmu, pilihan dokter hewan</span>
           <h1 className="mt-5 font-display text-5xl font-extrabold leading-[1.05] tracking-tight md:text-6xl">
-            The pet aisle,
+            Belanja kebutuhan anabul,
             <br />
-            made <span className="text-brand">just for them.</span>
+            <span className="text-brand">pas buat dia.</span>
           </h1>
           <p className="mt-5 max-w-md text-ink-500">
-            Tell us about your pet. We&apos;ll curate food, treats, and toys
-            vet-approved for their breed, age, and quirks — delivered anywhere in
-            Indonesia.
+            Ceritakan soal hewanmu. Kami pilihkan makanan, camilan, dan mainan
+            yang disetujui dokter hewan untuk ras, umur, dan kebiasaannya, dikirim ke
+            seluruh Indonesia.
           </p>
 
           {/* pet picker */}
           <div className="mt-7 flex items-center gap-3 rounded-md border border-cream-200 bg-white p-3">
             <span className="px-2 text-xs font-bold uppercase tracking-wide text-ink-400">
-              Start
+              Mulai
               <br />
-              with
+              dari
             </span>
             <div className="flex gap-2">
               {PETS.map((p, i) => (
@@ -122,13 +122,13 @@ export default function LandingPage() {
               ))}
             </div>
             <Link href="/signup" className="btn-primary ml-auto btn-sm">
-              Continue →
+              Lanjut →
             </Link>
           </div>
 
           <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-400">
             <span className="font-semibold uppercase tracking-wide">
-              Trusted by 49,000+ pet parents
+              Dipercaya 49.000+ pet parent
             </span>
             <span className="opacity-50">·</span>
             <span>DETIK · Kompas · Jakarta Post · Tempo</span>
@@ -150,7 +150,7 @@ export default function LandingPage() {
             <div className="absolute bottom-10 right-6 flex items-center gap-2 rounded-sm bg-white px-3 py-2 shadow-lift">
               <span className="grid h-7 w-7 place-items-center rounded-full bg-accent-mint text-mint-700"><Truck size={16} aria-hidden /></span>
               <div className="text-xs">
-                <p className="font-bold">Arrives tomorrow</p>
+                <p className="font-bold">Sampai besok</p>
                 <p className="text-ink-400">JNE, SiCepat &amp; GoSend</p>
               </div>
             </div>
@@ -179,17 +179,17 @@ export default function LandingPage() {
       <section className="grid gap-8 py-14 md:grid-cols-2">
         <div>
           <p className="font-mono text-xs font-bold uppercase tracking-widest text-brand">
-            How it works
+            Cara kerjanya
           </p>
           <h2 className="mt-3 font-display text-4xl font-extrabold leading-tight">
-            Set up your pet&apos;s shelf in 90 seconds.
+            Siapkan rak hewanmu dalam 90 detik.
           </h2>
           <p className="mt-4 max-w-sm text-ink-500">
-            One profile per pet. We use breed, age, and dietary notes to build their
-            personalised aisle — and re-tune as they grow.
+            Satu profil untuk tiap hewan. Kami pakai ras, umur, dan catatan makannya untuk
+            menyusun rak khususnya, lalu menyesuaikan lagi seiring dia tumbuh.
           </p>
           <Link href="/signup" className="btn-dark mt-7">
-            Create your account →
+            Buat akunmu →
           </Link>
         </div>
         <div className="space-y-3">
@@ -219,23 +219,23 @@ export default function LandingPage() {
       <section className="my-6 grid items-center gap-6 rounded-lg bg-ink p-8 text-white md:grid-cols-2 md:p-12">
         <div>
           <h2 className="font-display text-3xl font-extrabold leading-tight">
-            Build your pet&apos;s shelf.
+            Siapkan rak hewanmu.
             <br />
-            Sign up takes 90 seconds.
+            Daftar cuma 90 detik.
           </h2>
           <p className="mt-3 text-sm text-white/60">
-            One free account, as many pets as you like.
+            Satu akun gratis, hewannya boleh sebanyak apa pun.
           </p>
         </div>
         <div className="flex flex-col gap-3">
           <Link href="/signup" className="btn-primary w-full">
-            Create your account
+            Buat akunmu
           </Link>
           <Link
             href="/signin"
             className="w-full rounded-sm border border-white/20 px-6 py-3.5 text-center font-semibold text-white transition hover:bg-white/10"
           >
-            I already have one — sign in
+            Sudah punya akun? Masuk
           </Link>
         </div>
       </section>
@@ -244,11 +244,11 @@ export default function LandingPage() {
       <footer className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-cream-200 py-8 text-sm text-ink-400 sm:flex-row">
         <Logo size={24} />
         <div className="flex gap-5">
-          <span>About</span>
-          <span>Vet network</span>
-          <span>Careers</span>
-          <span>Privacy</span>
-          <span>Terms</span>
+          <span>Tentang</span>
+          <span>Jaringan dokter hewan</span>
+          <span>Karier</span>
+          <span>Privasi</span>
+          <span>Ketentuan</span>
         </div>
         <span>© 2026 PetCommerce</span>
       </footer>

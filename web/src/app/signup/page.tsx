@@ -11,10 +11,10 @@ import { ApiError } from "@/lib/api";
 
 const CITIES = ["Jakarta", "Bandung", "Surabaya", "Bali", "Yogyakarta", "Other"];
 const PERKS = [
-  "Vet-curated catalog — no junk",
-  "JNE, SiCepat & GoSend delivery",
-  "One profile per pet, as many as you like",
-  "Re-tunes as your pet grows",
+  "Katalog pilihan dokter hewan, tanpa produk abal-abal",
+  "Dikirim lewat JNE, SiCepat & GoSend",
+  "Satu profil untuk tiap hewan, sebanyak apa pun",
+  "Menyesuaikan seiring hewanmu tumbuh",
 ];
 
 function passwordStrength(pw: string): { score: number; label: string } {
@@ -23,7 +23,7 @@ function passwordStrength(pw: string): { score: number; label: string } {
   if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
   if (/\d/.test(pw)) score++;
   if (/[^A-Za-z0-9]/.test(pw)) score++;
-  const labels = ["too short", "weak", "okay", "good", "strong"];
+  const labels = ["terlalu pendek", "lemah", "lumayan", "bagus", "kuat"];
   return { score, label: labels[score] };
 }
 
@@ -64,12 +64,12 @@ export default function SignUpPage() {
       router.replace("/pet-profile");
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
-        setError("That email is already registered. Try signing in instead.");
+        setError("Email ini sudah terdaftar. Coba masuk saja.");
       } else if (err instanceof ApiError && err.isRateLimited) {
         const mins = Math.ceil((err.retryAfter ?? 3600) / 60);
-        setError(`Too many sign-ups from this connection. Try again in ${mins} minutes.`);
+        setError(`Terlalu banyak pendaftaran dari koneksi ini. Coba lagi dalam ${mins} menit.`);
       } else {
-        setError(err instanceof Error ? err.message : "Could not create your account.");
+        setError(err instanceof Error ? err.message : "Akun gagal dibuat.");
       }
       setSubmitting(false);
     }
@@ -80,9 +80,9 @@ export default function SignUpPage() {
       <div className="mx-auto flex max-w-6xl items-center justify-between">
         <Logo />
         <p className="text-sm text-ink-500">
-          Already have an account?{" "}
+          Sudah punya akun?{" "}
           <Link href="/signin" className="font-semibold text-brand">
-            Sign in →
+            Masuk →
           </Link>
         </p>
       </div>
@@ -100,11 +100,11 @@ export default function SignUpPage() {
             </div>
           </div>
           <h2 className="mt-4 font-display text-3xl font-extrabold leading-tight">
-            Build your pet&apos;s shelf in 90 seconds.
+            Siapkan rak hewanmu dalam 90 detik.
           </h2>
           <p className="mt-3 text-ink-500">
-            One free account. Add as many pets as you like. We&apos;ll tune the aisle
-            to each one.
+            Satu akun gratis. Tambah hewan sebanyak apa pun. Kami sesuaikan raknya
+            untuk masing-masing.
           </p>
           <ul className="mt-6 space-y-3">
             {PERKS.map((perk) => (
@@ -122,9 +122,9 @@ export default function SignUpPage() {
         <section className="rounded-lg bg-white p-7 shadow-card">
           <ol className="flex items-center gap-2 text-sm">
             {[
-              { n: 1, label: "Your account", active: true },
-              { n: 2, label: "Tell us about your pet" },
-              { n: 3, label: "Personalise your aisle" },
+              { n: 1, label: "Akunmu", active: true },
+              { n: 2, label: "Ceritakan soal hewanmu" },
+              { n: 3, label: "Atur rak khususmu" },
             ].map((s) => (
               <li key={s.n} className="flex flex-1 items-center gap-2">
                 <span
@@ -142,10 +142,10 @@ export default function SignUpPage() {
           </ol>
 
           <h1 className="mt-7 font-display text-4xl font-extrabold">
-            Create your account
+            Buat akunmu
           </h1>
           <p className="mt-1 text-sm text-ink-500">
-            Step 1 of 3 · You can add your pet right after.
+            Langkah 1 dari 3 · Hewanmu bisa ditambah setelah ini.
           </p>
 
           {/* Social sign-on appears in the design but has no backend yet. */}
@@ -155,7 +155,7 @@ export default function SignUpPage() {
                 key={provider}
                 type="button"
                 disabled
-                title="Social sign-up is not available yet"
+                title="Daftar lewat media sosial belum tersedia"
                 className="btn-ghost cursor-not-allowed gap-2 px-3 py-3 text-sm opacity-40"
               >
                 {provider}
@@ -163,11 +163,11 @@ export default function SignUpPage() {
             ))}
           </div>
           <p className="mt-2 text-center text-xs text-ink-400">
-            Social sign-up coming soon — use your email for now.
+            Daftar lewat media sosial segera hadir. Untuk sekarang, pakai email dulu.
           </p>
 
           <div className="my-5 flex items-center gap-3 text-xs uppercase tracking-wide text-ink-400">
-            <span className="h-px flex-1 bg-cream-200" /> or with email{" "}
+            <span className="h-px flex-1 bg-cream-200" /> atau pakai email{" "}
             <span className="h-px flex-1 bg-cream-200" />
           </div>
 
@@ -175,7 +175,7 @@ export default function SignUpPage() {
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block">
                 <span className="text-xs font-bold uppercase tracking-wide text-ink-500">
-                  Full name
+                  Nama lengkap
                 </span>
                 <input
                   autoComplete="name"
@@ -183,12 +183,12 @@ export default function SignUpPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className="field mt-1.5"
-                  placeholder="Your full name"
+                  placeholder="Nama lengkapmu"
                 />
               </label>
               <label className="block">
                 <span className="text-xs font-bold uppercase tracking-wide text-ink-500">
-                  Phone
+                  No. HP
                 </span>
                 <input
                   type="tel"
@@ -199,7 +199,7 @@ export default function SignUpPage() {
                   placeholder="+62 812 …"
                 />
                 <span className="mt-1 block text-xs text-ink-400">
-                  For courier updates
+                  Untuk info dari kurir
                 </span>
               </label>
             </div>
@@ -221,7 +221,7 @@ export default function SignUpPage() {
 
             <label className="mt-4 block">
               <span className="text-xs font-bold uppercase tracking-wide text-ink-500">
-                Password
+                Kata sandi
               </span>
               <input
                 type="password"
@@ -231,7 +231,7 @@ export default function SignUpPage() {
                 className="field mt-1.5"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="At least 8 characters"
+                placeholder="Minimal 8 karakter"
               />
               <div className="mt-2 flex items-center gap-2">
                 <div className="flex flex-1 gap-1">
@@ -245,7 +245,7 @@ export default function SignUpPage() {
                   ))}
                 </div>
                 <span className="text-xs text-ink-400">
-                  Strength: {label}
+                  Kekuatan: {label}
                   {password && ` · ${password.length} chars`}
                 </span>
               </div>
@@ -253,7 +253,7 @@ export default function SignUpPage() {
 
             <div className="mt-5">
               <span className="text-xs font-bold uppercase tracking-wide text-ink-500">
-                Your city
+                Kotamu
               </span>
               <div className="mt-2 flex flex-wrap gap-2">
                 {CITIES.map((c) => (
@@ -267,7 +267,7 @@ export default function SignUpPage() {
                         : "bg-cream text-ink-700 hover:bg-cream-200"
                     }`}
                   >
-                    {c}
+                    {c === "Other" ? "Lainnya" : c}
                   </button>
                 ))}
               </div>
@@ -281,7 +281,7 @@ export default function SignUpPage() {
                   onChange={(e) => setAgree(e.target.checked)}
                   className="mt-0.5 h-5 w-5 accent-brand"
                 />
-                <span>I agree to the Terms of Service and Privacy Policy</span>
+                <span>Saya setuju dengan Ketentuan Layanan dan Kebijakan Privasi</span>
               </label>
               <label className="flex items-start gap-3">
                 <input
@@ -291,9 +291,9 @@ export default function SignUpPage() {
                   className="mt-0.5 h-5 w-5 accent-brand"
                 />
                 <span>
-                  Send me deals, vet tips &amp; restock alerts
+                  Kirimi saya promo, tips dokter hewan &amp; info stok baru
                   <span className="block text-xs text-ink-400">
-                    About 1-2 emails per month. Unsubscribe anytime.
+                    Sekitar 1–2 email per bulan. Bisa berhenti kapan saja.
                   </span>
                 </span>
               </label>
@@ -313,11 +313,11 @@ export default function SignUpPage() {
               disabled={!canSubmit || submitting}
               className="btn-primary mt-6 w-full disabled:opacity-60"
             >
-              {submitting ? "Creating your account…" : "Continue · Meet your pet →"}
+              {submitting ? "Membuat akunmu…" : "Lanjut · Kenalan dengan hewanmu →"}
             </button>
             {!agree && (
               <p className="mt-2 text-center text-xs text-ink-400">
-                Accept the terms to continue.
+                Setujui ketentuan untuk lanjut.
               </p>
             )}
           </form>

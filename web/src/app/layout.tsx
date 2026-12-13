@@ -4,19 +4,19 @@ import { AuthProvider } from "@/components/AuthProvider";
 import { CartProvider } from "@/components/CartProvider";
 
 export const metadata: Metadata = {
-  title: "PetCommerce — The pet aisle, made just for them",
+  title: "PetCommerce — Belanja kebutuhan anabul, pas buat dia",
   description:
-    "Vet-curated food, treats, and toys — picked for the pet you have, not just the species. Delivered anywhere in Indonesia.",
+    "Makanan, camilan, dan mainan pilihan dokter hewan, dipilih untuk hewanmu, bukan cuma jenisnya. Dikirim ke seluruh Indonesia.",
   openGraph: {
     title: "PetCommerce",
-    description: "The pet aisle, made just for them.",
+    description: "Belanja kebutuhan anabul, pas buat dia.",
     type: "website",
   },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="id">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

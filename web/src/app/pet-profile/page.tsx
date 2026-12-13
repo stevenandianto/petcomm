@@ -6,17 +6,13 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { PetIcon } from "@/components/PetIcon";
 import { useAuth } from "@/components/AuthProvider";
 import { api, ApiError, assetUrl, type PetInput } from "@/lib/api";
-import type { Pet, PetType } from "@/lib/types";
+import { PET_TYPE_LABEL, type Pet, type PetType } from "@/lib/types";
 
 /** Species options mirror the backend enum. */
-const SPECIES: { key: PetType; label: string }[] = [
-  { key: "cat", label: "Cat" },
-  { key: "dog", label: "Dog" },
-  { key: "rabbit", label: "Rabbit" },
-  { key: "bird", label: "Bird" },
-  { key: "fish", label: "Fish" },
-  { key: "other", label: "Other" },
-];
+const SPECIES = (Object.keys(PET_TYPE_LABEL) as PetType[]).map((key) => ({
+  key,
+  label: PET_TYPE_LABEL[key],
+}));
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 
@@ -91,7 +87,7 @@ export default function PetProfilePage() {
     // Checked here as well as server-side, so the user finds out before uploading
     // several megabytes.
     if (file.size > MAX_PHOTO_BYTES) {
-      setError("That image is larger than 5 MB. Please pick a smaller one.");
+      setError("Gambar ini lebih dari 5 MB. Pilih yang lebih kecil, ya.");
       e.target.value = "";
       return;
     }
@@ -123,8 +119,8 @@ export default function PetProfilePage() {
           // The pet saved; only the photo failed. Say so precisely rather than
           // implying the whole thing was lost.
           setError(
-            `${pet.name} was saved, but the photo did not upload: ${
-              err instanceof Error ? err.message : "unknown error"
+            `${pet.name} sudah tersimpan, tapi fotonya gagal diunggah: ${
+              err instanceof Error ? err.message : "error tidak diketahui"
             }`
           );
           setSaving(false);
@@ -140,9 +136,9 @@ export default function PetProfilePage() {
       router.replace("/home");
     } catch (err) {
       if (err instanceof ApiError && err.status === 400) {
-        setError("Please check the details — a name and species are required.");
+        setError("Cek lagi datanya. Nama dan jenis hewan wajib diisi.");
       } else {
-        setError(err instanceof Error ? err.message : "Could not save this pet.");
+        setError(err instanceof Error ? err.message : "Data hewan gagal disimpan.");
       }
       setSaving(false);
     }
@@ -157,7 +153,7 @@ export default function PetProfilePage() {
       if (editingId === pet.id) resetForm();
       await refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not remove this pet.");
+      setError(err instanceof Error ? err.message : "Data hewan gagal dihapus.");
     }
   }
 
@@ -167,13 +163,13 @@ export default function PetProfilePage() {
     <div className="min-h-screen">
       <SiteHeader />
       <main className="mx-auto max-w-3xl px-4 py-8">
-        <span className="chip">Step 2 of 3 · Meet your pet</span>
+        <span className="chip">Langkah 2 dari 3 · Kenalan dengan hewanmu</span>
         <h1 className="mt-4 font-display text-4xl font-extrabold">
-          Tell us who they are.
+          Ceritakan siapa dia.
         </h1>
         <p className="mt-2 max-w-xl text-ink-500">
-          We&apos;ll tune food, treats, and toys to fit them — not just their species.
-          You can add more pets later.
+          Kami sesuaikan makanan, camilan, dan mainan untuknya, bukan cuma untuk jenisnya.
+          Hewan lain bisa ditambah nanti.
         </p>
 
         {loading && status === "authenticated" && (
@@ -183,7 +179,7 @@ export default function PetProfilePage() {
         {!loading && pets.length > 0 && (
           <section className="mt-8">
             <h2 className="text-xs font-bold uppercase tracking-wide text-ink-500">
-              Your pets
+              Hewanmu
             </h2>
             <ul className="mt-3 flex flex-wrap gap-3">
               {pets.map((pet) => (
@@ -208,22 +204,22 @@ export default function PetProfilePage() {
                   <span className="text-sm">
                     <strong className="block">{pet.name}</strong>
                     <span className="text-ink-400">
-                      {pet.breed || pet.petType}
-                      {pet.ageYears ? ` · ${pet.ageYears} yr` : ""}
+                      {pet.breed || PET_TYPE_LABEL[pet.petType]}
+                      {pet.ageYears ? ` · ${pet.ageYears} th` : ""}
                     </span>
                   </span>
                   <button
                     onClick={() => startEditing(pet)}
                     className="ml-2 text-sm font-semibold text-brand"
                   >
-                    Edit
+                    Ubah
                   </button>
                   <button
                     onClick={() => void handleDelete(pet)}
                     className="text-sm font-semibold text-ink-400 hover:text-accent-coral"
-                    aria-label={`Remove ${pet.name}`}
+                    aria-label={`Hapus ${pet.name}`}
                   >
-                    Remove
+                    Hapus
                   </button>
                 </li>
               ))}
@@ -244,7 +240,7 @@ export default function PetProfilePage() {
           className="mt-8 rounded-lg bg-white p-7 shadow-card"
         >
           <h2 className="font-display text-2xl font-extrabold">
-            {editingId ? `Edit ${name || "pet"}` : "Add a pet"}
+            {editingId ? `Ubah ${name || "hewan"}` : "Tambah hewan"}
           </h2>
 
           {/* photo */}
@@ -270,7 +266,7 @@ export default function PetProfilePage() {
                 onClick={() => fileInput.current?.click()}
                 className="btn-ghost btn-sm"
               >
-                {previewSrc ? "Change photo" : "Add a photo"}
+                {previewSrc ? "Ganti foto" : "Tambah foto"}
               </button>
               {photoFile && (
                 <button
@@ -281,16 +277,16 @@ export default function PetProfilePage() {
                   }}
                   className="ml-2 text-sm font-semibold text-ink-400"
                 >
-                  Clear
+                  Hapus
                 </button>
               )}
-              <p className="mt-1 text-xs text-ink-400">JPEG, PNG or WebP · up to 5 MB</p>
+              <p className="mt-1 text-xs text-ink-400">JPEG, PNG, atau WebP · maks. 5 MB</p>
             </div>
           </div>
 
           <label className="mt-6 block">
             <span className="text-xs font-bold uppercase tracking-wide text-ink-500">
-              Name
+              Nama
             </span>
             <input
               required
@@ -298,13 +294,13 @@ export default function PetProfilePage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="field mt-1.5"
-              placeholder="e.g. Mochi"
+              placeholder="mis. Mochi"
             />
           </label>
 
           <fieldset className="mt-5">
             <legend className="text-xs font-bold uppercase tracking-wide text-ink-500">
-              Species
+              Jenis hewan
             </legend>
             <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-6">
               {SPECIES.map((s) => (
@@ -325,26 +321,26 @@ export default function PetProfilePage() {
               ))}
             </div>
             <p className="mt-2 text-xs text-ink-400">
-              This is what personalises your home page.
+              Ini yang membuat halaman berandamu jadi personal.
             </p>
           </fieldset>
 
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <label className="block">
               <span className="text-xs font-bold uppercase tracking-wide text-ink-500">
-                Breed <span className="font-normal text-ink-400">(optional)</span>
+                Ras <span className="font-normal text-ink-400">(opsional)</span>
               </span>
               <input
                 maxLength={60}
                 value={breed}
                 onChange={(e) => setBreed(e.target.value)}
                 className="field mt-1.5"
-                placeholder="e.g. British Shorthair"
+                placeholder="mis. British Shorthair"
               />
             </label>
             <label className="block">
               <span className="text-xs font-bold uppercase tracking-wide text-ink-500">
-                Age in years <span className="font-normal text-ink-400">(optional)</span>
+                Umur (tahun) <span className="font-normal text-ink-400">(opsional)</span>
               </span>
               <input
                 type="number"
@@ -373,7 +369,7 @@ export default function PetProfilePage() {
               disabled={saving || !name.trim()}
               className="btn-primary flex-1 disabled:opacity-60"
             >
-              {saving ? "Saving…" : editingId ? "Save changes" : "Save & continue →"}
+              {saving ? "Menyimpan…" : editingId ? "Simpan perubahan" : "Simpan & lanjut →"}
             </button>
             {pets.length > 0 && (
               <button
@@ -381,7 +377,7 @@ export default function PetProfilePage() {
                 onClick={() => router.replace("/home")}
                 className="btn-ghost"
               >
-                Done
+                Selesai
               </button>
             )}
           </div>
@@ -391,14 +387,14 @@ export default function PetProfilePage() {
               onClick={() => router.replace("/home")}
               className="mt-3 w-full text-center text-sm font-semibold text-ink-400"
             >
-              I&apos;ll do it later
+              Nanti saja
             </button>
           )}
         </form>
 
         {user && (
           <p className="mt-6 text-center text-xs text-ink-400">
-            Signed in as {user.email}
+            Masuk sebagai {user.email}
           </p>
         )}
       </main>

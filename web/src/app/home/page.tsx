@@ -11,26 +11,16 @@ import { ProductCard } from "@/components/ProductCard";
 import { useAuth } from "@/components/AuthProvider";
 import { api, assetUrl } from "@/lib/api";
 import { enrichProduct } from "@/lib/product-helpers";
-import type { Pet, PetType, Product, ProductCategory } from "@/lib/types";
+import { CATEGORY_LABEL, PET_TYPE_LABEL, type Pet, type Product, type ProductCategory } from "@/lib/types";
 
-const CATEGORIES: { name: string; key: ProductCategory; Icon: LucideIcon }[] = [
-  { name: "Food", key: "food", Icon: Soup },
-  { name: "Treats", key: "treats", Icon: Bone },
-  { name: "Toys", key: "toys", Icon: ToyBrick },
-  { name: "Health", key: "health", Icon: HeartPulse },
-  { name: "Accessories", key: "accessories", Icon: Ribbon },
-  { name: "Grooming", key: "grooming", Icon: Scissors },
+const CATEGORIES: { key: ProductCategory; Icon: LucideIcon }[] = [
+  { key: "food", Icon: Soup },
+  { key: "treats", Icon: Bone },
+  { key: "toys", Icon: ToyBrick },
+  { key: "health", Icon: HeartPulse },
+  { key: "accessories", Icon: Ribbon },
+  { key: "grooming", Icon: Scissors },
 ];
-
-/** Plural noun for a species, for headings like "What cats reach for first". */
-const SPECIES_PLURAL: Record<PetType, string> = {
-  cat: "cats",
-  dog: "dogs",
-  rabbit: "rabbits",
-  bird: "birds",
-  fish: "fish",
-  other: "pets",
-};
 
 export default function HomePage() {
   const { user, status } = useAuth();
@@ -80,6 +70,7 @@ export default function HomePage() {
   }, [activePet, status]);
 
   const firstName = user?.name?.split(" ")[0];
+  const species = activePet ? (PET_TYPE_LABEL[activePet.petType] ?? activePet.petType).toLowerCase() : "";
   const shopHref = activePet ? `/products?pet=${activePet.petType}` : "/products";
 
   return (
@@ -94,33 +85,33 @@ export default function HomePage() {
             {activePet ? (
               <>
                 <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wide">
-                  <Sparkles size={14} aria-hidden /> Personalised for
+                  <Sparkles size={14} aria-hidden /> Khusus untuk
                   <span className="rounded-full bg-white px-2 py-0.5 text-brand">
                     {activePet.name}
                   </span>
                 </span>
-                <h1 className="mt-4 max-w-sm font-display text-4xl font-extrabold capitalize leading-tight">
+                <h1 className="mt-4 max-w-sm font-display text-4xl font-extrabold leading-tight">
                   {activePet.petType === "other"
-                    ? "Picked for your pet."
-                    : `${activePet.petType} essentials, in one place.`}
+                    ? "Pilihan untuk hewanmu."
+                    : `Semua kebutuhan ${species}, di satu tempat.`}
                 </h1>
                 <p className="mt-3 max-w-sm text-sm text-white/80">
                   {activePet.breed ? `${activePet.breed} · ` : ""}
-                  {activePet.ageYears ? `${activePet.ageYears} yr · ` : ""}
-                  Vet-curated food, treats, and toys from Indonesian brands.
+                  {activePet.ageYears ? `${activePet.ageYears} th · ` : ""}
+                  Makanan, camilan, dan mainan pilihan dokter hewan dari merek Indonesia.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-3">
                   <Link
                     href={shopHref}
                     className="rounded-sm bg-white px-5 py-3 text-sm font-semibold text-ink"
                   >
-                    Shop the {activePet.petType} edit
+                    Belanja untuk {species}
                   </Link>
                   <Link
                     href="/pet-profile"
                     className="rounded-sm bg-white/15 px-5 py-3 text-sm font-semibold backdrop-blur"
                   >
-                    Edit {activePet.name}&apos;s profile
+                    Ubah profil {activePet.name}
                   </Link>
                 </div>
                 <PetIcon type={activePet.petType} size={72} className="absolute bottom-4 right-10 text-white/90" />
@@ -128,27 +119,27 @@ export default function HomePage() {
             ) : (
               <>
                 <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wide">
-                  <Sparkles size={14} aria-hidden /> One step left
+                  <Sparkles size={14} aria-hidden /> Tinggal satu langkah
                 </span>
                 <h1 className="mt-4 max-w-md font-display text-4xl font-extrabold leading-tight">
-                  {firstName ? `${firstName}, tell us about your pet.` : "Tell us about your pet."}
+                  {firstName ? `${firstName}, ceritakan soal hewanmu.` : "Ceritakan soal hewanmu."}
                 </h1>
                 <p className="mt-3 max-w-sm text-sm text-white/80">
-                  Add one profile and this page rebuilds itself around them — food,
-                  treats, and toys for their species, not just any animal.
+                  Tambah satu profil, dan halaman ini menyesuaikan diri: makanan,
+                  camilan, dan mainan untuk jenis hewannya, bukan sembarang hewan.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-3">
                   <Link
                     href="/pet-profile"
                     className="rounded-sm bg-white px-5 py-3 text-sm font-semibold text-ink"
                   >
-                    Add your pet
+                    Tambah hewanmu
                   </Link>
                   <Link
                     href="/products"
                     className="rounded-sm bg-white/15 px-5 py-3 text-sm font-semibold backdrop-blur"
                   >
-                    Browse everything
+                    Lihat semua produk
                   </Link>
                 </div>
                 <PawPrint size={72} aria-hidden className="absolute bottom-4 right-10 text-white/90" />
@@ -160,7 +151,7 @@ export default function HomePage() {
           <div className="flex flex-col gap-4">
             <div className="rounded-lg bg-white p-6 shadow-card">
               <p className="font-mono text-xs font-bold uppercase tracking-wide text-brand">
-                Your pets
+                Hewanmu
               </p>
               {pets.length > 0 ? (
                 <>
@@ -191,7 +182,7 @@ export default function HomePage() {
                           <span className="text-sm">
                             <strong className="block">{pet.name}</strong>
                             <span className="text-ink-400">
-                              {pet.breed || pet.petType}
+                              {pet.breed || PET_TYPE_LABEL[pet.petType]}
                             </span>
                           </span>
                         </button>
@@ -202,20 +193,20 @@ export default function HomePage() {
                     href="/pet-profile"
                     className="mt-4 inline-block text-sm font-semibold text-brand"
                   >
-                    + Add another pet
+                    + Tambah hewan lain
                   </Link>
                 </>
               ) : (
                 <>
                   <p className="mt-3 text-sm text-ink-500">
-                    No pet profiles yet. Adding one is what turns this page into
-                    theirs.
+                    Belum ada profil hewan. Tambah satu supaya halaman ini jadi
+                    miliknya.
                   </p>
                   <Link
                     href="/pet-profile"
                     className="mt-4 inline-block rounded-sm bg-ink px-4 py-2 text-sm font-semibold text-white"
                   >
-                    Add a pet
+                    Tambah hewan
                   </Link>
                 </>
               )}
@@ -238,7 +229,7 @@ export default function HomePage() {
               <span className="grid h-12 w-12 place-items-center rounded-sm bg-brand-soft text-xl">
                 <c.Icon size={24} aria-hidden />
               </span>
-              <span className="text-sm font-semibold">{c.name}</span>
+              <span className="text-sm font-semibold">{CATEGORY_LABEL[c.key]}</span>
             </Link>
           ))}
         </section>
@@ -248,12 +239,12 @@ export default function HomePage() {
           <div className="flex items-end justify-between gap-4">
             <div>
               <p className="font-mono text-xs font-bold uppercase tracking-widest text-brand">
-                {activePet ? `Picked for ${activePet.name}` : "From the catalog"}
+                {activePet ? `Pilihan untuk ${activePet.name}` : "Dari katalog"}
               </p>
               <h2 className="mt-1 font-display text-3xl font-extrabold">
                 {activePet
-                  ? `What ${SPECIES_PLURAL[activePet.petType]} reach for first`
-                  : "Everything in the aisle"}
+                  ? `Favorit para ${species}`
+                  : "Semua produk di rak"}
               </h2>
             </div>
             <Link
@@ -261,7 +252,7 @@ export default function HomePage() {
               className="hidden shrink-0 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white sm:block"
             >
               {/* Was a hardcoded "View all 124". */}
-              View all{products.length ? ` ${products.length}` : ""} →
+              Lihat semua{products.length ? ` ${products.length}` : ""} →
             </Link>
           </div>
 
@@ -273,7 +264,7 @@ export default function HomePage() {
             </div>
           ) : loadFailed ? (
             <p className="mt-5 rounded-sm bg-accent-coral/15 px-4 py-3 text-sm text-accent-coral">
-              Couldn&apos;t load products. Check your connection and refresh.
+              Produk gagal dimuat. Cek koneksimu lalu muat ulang halaman.
             </p>
           ) : products.length > 0 ? (
             <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -284,8 +275,8 @@ export default function HomePage() {
           ) : (
             <p className="py-16 text-center text-ink-400">
               {activePet
-                ? `Nothing stocked for ${SPECIES_PLURAL[activePet.petType]} yet — check back soon.`
-                : "The catalog is empty right now."}
+                ? `Belum ada produk untuk ${species}. Cek lagi nanti, ya.`
+                : "Katalog masih kosong."}
             </p>
           )}
         </section>

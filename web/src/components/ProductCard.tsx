@@ -41,7 +41,7 @@ export function ProductCard({ product }: { product: Product }) {
         )}
         {soldOut && (
           <span className="absolute right-2 top-2 rounded-xs bg-error px-1.5 py-0.5 text-micro text-white">
-            Sold out
+            Habis
           </span>
         )}
       </Link>
@@ -69,14 +69,14 @@ export function ProductCard({ product }: { product: Product }) {
           className="btn-ghost mt-3 w-full btn-sm disabled:cursor-not-allowed disabled:opacity-50"
         >
           {soldOut
-            ? "Sold out"
+            ? "Habis"
             : headroom <= 0
-              ? `All ${product.stock} in your cart`
+              ? `Semua ${product.stock} sudah di keranjang`
               : justAdded
-                ? <><Check size={20} aria-hidden /> Added</>
+                ? <><Check size={20} aria-hidden /> Ditambahkan</>
                 : inCart > 0
-                  ? `Add another (${inCart} in cart)`
-                  : "Add to cart"}
+                  ? `Tambah lagi (${inCart} di keranjang)`
+                  : "Tambah ke keranjang"}
         </button>
       </div>
     </div>

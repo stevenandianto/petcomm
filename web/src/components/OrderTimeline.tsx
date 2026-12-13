@@ -37,16 +37,16 @@ export function OrderTimeline({ order }: { order: Order }) {
       <ol className="mt-4 space-y-4">
         <TimelineRow
           done
-          label="Order placed"
+          label="Pesanan dibuat"
           when={formatWhen(order.createdAt)}
           last={false}
         />
         <TimelineRow
           done
           tone="cancelled"
-          label="Cancelled"
+          label="Dibatalkan"
           when={formatWhen(order.cancelledAt)}
-          detail="Payment was not completed, so the reserved stock was released."
+          detail="Pembayaran tidak selesai, jadi stok yang ditahan sudah dilepas."
           last
         />
       </ol>
@@ -54,16 +54,16 @@ export function OrderTimeline({ order }: { order: Order }) {
   }
 
   const steps: Step[] = [
-    { label: "Order placed", at: order.createdAt },
-    { label: "Payment received", at: order.paidAt },
+    { label: "Pesanan dibuat", at: order.createdAt },
+    { label: "Pembayaran diterima", at: order.paidAt },
     {
-      label: "Shipped",
+      label: "Dikirim",
       at: order.shippedAt,
       detail: order.trackingNumber
         ? `${order.courier} · ${order.trackingNumber}`
         : undefined,
     },
-    { label: "Delivered", at: order.completedAt },
+    { label: "Diterima", at: order.completedAt },
   ];
 
   return (
@@ -125,7 +125,7 @@ function TimelineRow({
         {when ? (
           <span className="block text-sm text-ink-400">{when}</span>
         ) : (
-          <span className="block text-sm text-ink-400">Not yet</span>
+          <span className="block text-sm text-ink-400">Belum</span>
         )}
         {detail && (
           <span className="mt-1 block font-mono text-xs text-ink-500">{detail}</span>

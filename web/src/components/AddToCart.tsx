@@ -32,7 +32,7 @@ export function AddToCart({ product }: { product: Product }) {
   if (outOfStock) {
     return (
       <div className="mt-5 rounded-sm bg-cream px-4 py-4 text-sm font-semibold text-ink-500">
-        Out of stock — we&apos;ll restock this soon.
+        Stok habis. Kami akan segera menyetok ulang.
       </div>
     );
   }
@@ -46,7 +46,7 @@ export function AddToCart({ product }: { product: Product }) {
             onClick={() => setQuantity((q) => Math.max(1, q - 1))}
             disabled={quantity <= 1}
             className="text-lg font-bold text-ink-500 disabled:opacity-30"
-            aria-label="Decrease quantity"
+            aria-label="Kurangi jumlah"
           >
             −
           </button>
@@ -58,7 +58,7 @@ export function AddToCart({ product }: { product: Product }) {
             onClick={() => setQuantity((q) => Math.min(headroom, q + 1))}
             disabled={quantity >= headroom}
             className="text-lg font-bold text-ink-500 disabled:opacity-30"
-            aria-label="Increase quantity"
+            aria-label="Tambah jumlah"
           >
             +
           </button>
@@ -70,15 +70,15 @@ export function AddToCart({ product }: { product: Product }) {
           disabled={!canAdd || !ready}
           className="btn-primary flex-1 disabled:opacity-60"
         >
-          Add to cart · {formatIDR(product.price * quantity)}
+          Tambah ke keranjang · {formatIDR(product.price * quantity)}
         </button>
       </div>
 
       <p className="mt-2 text-sm text-ink-400">
         {headroom === 0
-          ? `All ${product.stock} in stock are already in your cart.`
-          : `${product.stock} in stock`}
-        {inCart > 0 && ` · ${inCart} in your cart`}
+          ? `Semua ${product.stock} stok sudah ada di keranjangmu.`
+          : `Stok ${product.stock}`}
+        {inCart > 0 && ` · ${inCart} di keranjangmu`}
       </p>
 
       {added && (
@@ -86,9 +86,9 @@ export function AddToCart({ product }: { product: Product }) {
           role="status"
           className="mt-3 flex items-center gap-3 rounded-sm bg-accent-mint px-4 py-3 text-sm font-semibold text-mint-700"
         >
-          Added to your cart.
+          Sudah masuk keranjang.
           <Link href="/cart" className="ml-auto whitespace-nowrap underline">
-            View cart →
+            Lihat keranjang →
           </Link>
         </div>
       )}
