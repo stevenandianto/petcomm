@@ -31,7 +31,7 @@ func (h *AddressHandler) List(c *gin.Context) {
 	if err := h.DB.Where("user_id = ?", userID).
 		Order("is_default desc, created_at").
 		Find(&addresses).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not fetch addresses"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Alamat gagal dimuat."})
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"addresses": addresses})
@@ -42,7 +42,7 @@ func (h *AddressHandler) Create(c *gin.Context) {
 
 	var req addressReq
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": msgBadInput})
 		return
 	}
 
@@ -73,7 +73,7 @@ func (h *AddressHandler) Create(c *gin.Context) {
 		return tx.Create(&address).Error
 	})
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not save address"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Alamat gagal disimpan."})
 		return
 	}
 
@@ -90,7 +90,7 @@ func (h *AddressHandler) Update(c *gin.Context) {
 
 	var req addressReq
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": msgBadInput})
 		return
 	}
 
@@ -116,7 +116,7 @@ func (h *AddressHandler) Update(c *gin.Context) {
 		return tx.Save(&address).Error
 	})
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not update address"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Alamat gagal diperbarui."})
 		return
 	}
 
@@ -149,7 +149,7 @@ func (h *AddressHandler) Delete(c *gin.Context) {
 		return tx.Model(&next).Update("is_default", true).Error
 	})
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not delete address"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Alamat gagal dihapus."})
 		return
 	}
 
@@ -169,13 +169,13 @@ func clearDefault(tx *gorm.DB, userID uuid.UUID) error {
 func (h *AddressHandler) owned(c *gin.Context, userID uuid.UUID) (models.Address, bool) {
 	id, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid address id"})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "ID alamat tidak valid."})
 		return models.Address{}, false
 	}
 
 	var address models.Address
 	if err := h.DB.Where("id = ? AND user_id = ?", id, userID).First(&address).Error; err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "address not found"})
+		c.JSON(http.StatusNotFound, gin.H{"error": "Alamat tidak ditemukan."})
 		return models.Address{}, false
 	}
 	return address, true

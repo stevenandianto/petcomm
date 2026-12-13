@@ -30,7 +30,7 @@ func (h *ProductHandler) List(c *gin.Context) {
 
 	var products []models.Product
 	if err := q.Order("rating desc").Find(&products).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not fetch products"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Produk gagal dimuat."})
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"products": products})
@@ -40,7 +40,7 @@ func (h *ProductHandler) Get(c *gin.Context) {
 	id := c.Param("id")
 	var product models.Product
 	if err := h.DB.Where("id = ?", id).First(&product).Error; err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "product not found"})
+		c.JSON(http.StatusNotFound, gin.H{"error": "Produk tidak ditemukan."})
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"product": product})

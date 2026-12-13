@@ -55,7 +55,7 @@ func (h *OrderHandler) Checkout(c *gin.Context) {
 
 	var req checkoutReq
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": msgBadInput})
 		return
 	}
 
@@ -126,25 +126,25 @@ func (h *OrderHandler) Checkout(c *gin.Context) {
 		var oos *outOfStockError
 		if errors.As(err, &oos) {
 			c.JSON(http.StatusConflict, gin.H{
-				"error":     "insufficient stock",
+				"error":     "Stok tidak cukup.",
 				"product":   oos.Product,
 				"available": oos.Available,
 			})
 			return
 		}
 		if errors.Is(err, errProductNotFound) {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "one or more products not found"})
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Ada produk yang sudah tidak tersedia."})
 			return
 		}
 		if errors.Is(err, errShippingUnavailable) {
 			c.JSON(http.StatusBadGateway, gin.H{
-				"error":   "could not calculate shipping for this destination and courier",
+				"error":   "Ongkir untuk alamat dan kurir ini belum bisa dihitung.",
 				"courier": req.Courier,
 				"city":    req.Address.City,
 			})
 			return
 		}
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "checkout failed"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Checkout gagal. Coba lagi, ya."})
 		return
 	}
 
@@ -162,7 +162,7 @@ func (h *OrderHandler) List(c *gin.Context) {
 	var orders []models.Order
 	if err := h.DB.Preload("Items").Where("user_id = ?", userID).
 		Order("created_at desc").Find(&orders).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not fetch orders"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Pesanan gagal dimuat."})
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"orders": orders})
@@ -180,7 +180,7 @@ func (h *OrderHandler) Received(c *gin.Context) {
 
 	orderID, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid order id"})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "ID pesanan tidak valid."})
 		return
 	}
 
@@ -193,14 +193,14 @@ func (h *OrderHandler) Received(c *gin.Context) {
 			"completed_at": time.Now(),
 		})
 	if res.Error != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not update order"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Pesanan gagal diperbarui."})
 		return
 	}
 	if res.RowsAffected == 0 {
 		// Could be someone else's order, a missing one, or one not yet shipped. A
 		// single response avoids revealing which.
 		c.JSON(http.StatusConflict, gin.H{
-			"error": "this order cannot be confirmed as received",
+			"error": "Pesanan ini belum bisa dikonfirmasi diterima.",
 		})
 		return
 	}
@@ -220,14 +220,14 @@ func (h *OrderHandler) Pay(c *gin.Context) {
 
 	if h.Payments == nil || !h.Payments.Configured() {
 		c.JSON(http.StatusServiceUnavailable, gin.H{
-			"error": "payments are not configured on this deployment",
+			"error": "Pembayaran belum diatur di server ini.",
 		})
 		return
 	}
 
 	orderID, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid order id"})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "ID pesanan tidak valid."})
 		return
 	}
 
@@ -235,13 +235,13 @@ func (h *OrderHandler) Pay(c *gin.Context) {
 	if err := h.DB.Preload("Items").
 		Where("id = ? AND user_id = ?", orderID, userID).
 		First(&order).Error; err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "order not found"})
+		c.JSON(http.StatusNotFound, gin.H{"error": "Pesanan tidak ditemukan."})
 		return
 	}
 
 	if order.Status != models.StatusWaitingForPayment {
 		c.JSON(http.StatusConflict, gin.H{
-			"error":  "this order is not awaiting payment",
+			"error":  "Pesanan ini tidak sedang menunggu pembayaran.",
 			"status": order.Status,
 		})
 		return
@@ -260,7 +260,7 @@ func (h *OrderHandler) Pay(c *gin.Context) {
 
 	items, err := h.paymentItems(order)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not build payment items"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Rincian pembayaran gagal disiapkan."})
 		return
 	}
 
@@ -277,10 +277,10 @@ func (h *OrderHandler) Pay(c *gin.Context) {
 	})
 	if err != nil {
 		if errors.Is(err, services.ErrPaymentRejected) {
-			c.JSON(http.StatusBadGateway, gin.H{"error": "the payment gateway refused this order"})
+			c.JSON(http.StatusBadGateway, gin.H{"error": "Payment gateway menolak pesanan ini."})
 			return
 		}
-		c.JSON(http.StatusBadGateway, gin.H{"error": "could not reach the payment gateway"})
+		c.JSON(http.StatusBadGateway, gin.H{"error": "Payment gateway tidak bisa dihubungi."})
 		return
 	}
 
@@ -360,7 +360,7 @@ func (h *OrderHandler) Get(c *gin.Context) {
 
 	orderID, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid order id"})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "ID pesanan tidak valid."})
 		return
 	}
 
@@ -368,7 +368,7 @@ func (h *OrderHandler) Get(c *gin.Context) {
 	if err := h.DB.Preload("Items").
 		Where("id = ? AND user_id = ?", orderID, userID).
 		First(&order).Error; err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "order not found"})
+		c.JSON(http.StatusNotFound, gin.H{"error": "Pesanan tidak ditemukan."})
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"order": order})

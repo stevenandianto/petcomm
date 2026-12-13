@@ -34,19 +34,19 @@ type registerReq struct {
 func (h *AuthHandler) Register(c *gin.Context) {
 	var req registerReq
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": msgBadInput})
 		return
 	}
 
 	var existing models.User
 	if err := h.DB.Where("email = ?", req.Email).First(&existing).Error; err == nil {
-		c.JSON(http.StatusConflict, gin.H{"error": "email already registered"})
+		c.JSON(http.StatusConflict, gin.H{"error": "Email ini sudah terdaftar."})
 		return
 	}
 
 	hash, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not hash password"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Akun gagal dibuat. Coba lagi, ya."})
 		return
 	}
 
@@ -59,7 +59,7 @@ func (h *AuthHandler) Register(c *gin.Context) {
 		MarketingOptIn: req.MarketingOptIn,
 	}
 	if err := h.DB.Create(&user).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not create user"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Akun gagal dibuat. Coba lagi, ya."})
 		return
 	}
 
@@ -80,17 +80,17 @@ type loginReq struct {
 func (h *AuthHandler) Login(c *gin.Context) {
 	var req loginReq
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": msgBadInput})
 		return
 	}
 
 	var user models.User
 	if err := h.DB.Where("email = ?", req.Email).First(&user).Error; err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "invalid credentials"})
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Email atau kata sandi salah."})
 		return
 	}
 	if bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(req.Password)) != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "invalid credentials"})
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Email atau kata sandi salah."})
 		return
 	}
 
@@ -113,7 +113,7 @@ func (h *AuthHandler) Me(c *gin.Context) {
 		// A valid token for a deleted user: clear the cookie so the client stops
 		// presenting it.
 		h.clearCookie(c)
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "user no longer exists"})
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Akun ini sudah tidak ada."})
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"user": user})
@@ -137,7 +137,7 @@ func (h *AuthHandler) clearCookie(c *gin.Context) {
 func (h *AuthHandler) issueToken(c *gin.Context, user models.User, keepSignedIn bool) {
 	token, err := h.Auth.GenerateToken(user.ID, user.Role)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not issue token"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal masuk. Coba lagi, ya."})
 		return
 	}
 	// maxAge 0 makes it a session cookie: gone when the browser closes. The JWT

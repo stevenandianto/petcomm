@@ -87,7 +87,7 @@ func (rl *RateLimiter) ByIP(bucket string, limit int, window time.Duration) gin.
 			}
 			c.Header("Retry-After", strconv.Itoa(int(retryAfter.Seconds()+0.999)))
 			c.AbortWithStatusJSON(http.StatusTooManyRequests, gin.H{
-				"error":      "too many attempts, please try again later",
+				"error":      "Terlalu banyak percobaan. Coba lagi nanti, ya.",
 				"retryAfter": int(retryAfter.Seconds() + 0.999),
 			})
 			return

@@ -40,7 +40,7 @@ func (a *Auth) Required() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		tokenStr := a.extractToken(c)
 		if tokenStr == "" {
-			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "missing token"})
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Kamu perlu masuk dulu."})
 			return
 		}
 		token, err := jwt.Parse(tokenStr, func(t *jwt.Token) (interface{}, error) {
@@ -50,14 +50,14 @@ func (a *Auth) Required() gin.HandlerFunc {
 			return []byte(a.Secret), nil
 		})
 		if err != nil || !token.Valid {
-			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "invalid token"})
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Sesimu sudah berakhir. Silakan masuk lagi."})
 			return
 		}
 		claims, _ := token.Claims.(jwt.MapClaims)
 		sub, _ := claims["sub"].(string)
 		userID, err := uuid.Parse(sub)
 		if err != nil {
-			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "invalid subject"})
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Sesimu sudah berakhir. Silakan masuk lagi."})
 			return
 		}
 		c.Set("userID", userID)
@@ -79,16 +79,16 @@ func (a *Auth) RequireAdmin(db *gorm.DB) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		userID, ok := c.Get("userID")
 		if !ok {
-			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "unauthenticated"})
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Kamu perlu masuk dulu."})
 			return
 		}
 		var user models.User
 		if err := db.Select("id", "role").First(&user, "id = ?", userID).Error; err != nil {
-			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "forbidden"})
+			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "Kamu tidak punya akses ke halaman ini."})
 			return
 		}
 		if user.Role != models.RoleAdmin {
-			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "admin role required"})
+			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "Butuh akun dengan peran admin."})
 			return
 		}
 		c.Next()

@@ -23,13 +23,13 @@ type ShippingHandler struct {
 func (h *ShippingHandler) Quotes(c *gin.Context) {
 	city := c.Query("city")
 	if city == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "city is required"})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Kota wajib diisi."})
 		return
 	}
 
 	weight, err := strconv.Atoi(c.DefaultQuery("weightGrams", "0"))
 	if err != nil || weight < 0 {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "weightGrams must be a non-negative integer"})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Berat harus berupa angka 0 atau lebih."})
 		return
 	}
 
@@ -40,12 +40,12 @@ func (h *ShippingHandler) Quotes(c *gin.Context) {
 			// address is a normal thing for a user to type, not a failed request.
 			c.JSON(http.StatusOK, gin.H{
 				"quotes": []services.Quote{},
-				"error":  "we don't ship to that city yet",
+				"error":  "Kami belum mengirim ke kota itu.",
 				"cities": h.Shipping.Cities(),
 			})
 			return
 		}
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not price shipping"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Ongkir gagal dihitung."})
 		return
 	}
 
