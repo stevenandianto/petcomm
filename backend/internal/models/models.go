@@ -82,6 +82,10 @@ type Pet struct {
 	Breed    string    `json:"breed"`
 	AgeYears int       `json:"ageYears"`
 	PhotoURL string    `json:"photoUrl"`
+	// Pet Passport health profile (PRD Menu 3). Set through PUT /pets/:id/health, not
+	// the profile form, so editing name or breed can't wipe them.
+	WeightKg  float64 `gorm:"type:numeric(5,2);not null;default:0" json:"weightKg"`
+	Allergies string  `gorm:"not null;default:''" json:"allergies"`
 }
 
 func (p *Pet) BeforeCreate(*gorm.DB) error {
@@ -283,11 +287,43 @@ type Booking struct {
 	Pet         *Pet       `gorm:"constraint:OnDelete:CASCADE" json:"pet,omitempty"`
 	CreatedAt   time.Time  `json:"createdAt"`
 	CancelledAt *time.Time `json:"cancelledAt,omitempty"`
+	// VaccineStatus is worked out from the pet's passport when listing (none, active,
+	// expired); it is not stored.
+	VaccineStatus string `gorm:"-" json:"vaccineStatus,omitempty"`
 }
 
 func (b *Booking) BeforeCreate(*gorm.DB) error {
 	if b.ID == uuid.Nil {
 		b.ID = uuid.New()
+	}
+	return nil
+}
+
+// ---- Pet Passport (PRD Menu 3) ------------------------------------------------
+
+// HealthRecordKinds are the three things the PRD asks the passport to track.
+var HealthRecordKinds = []string{"vaccine", "flea", "deworm"}
+
+// HealthRecord is one entry in a pet's passport: a vaccine, flea or deworming dose.
+//
+// Dates are calendar days ("2026-12-14"), stored as text: a day has no time zone, and a
+// timestamp would show the day before for anyone west of the server.
+type HealthRecord struct {
+	ID    uuid.UUID `gorm:"type:uuid;primaryKey" json:"id"`
+	PetID uuid.UUID `gorm:"type:uuid;index;not null" json:"petId"`
+	// Deleting a pet deletes its passport.
+	Pet       *Pet      `gorm:"constraint:OnDelete:CASCADE" json:"-"`
+	Kind      string    `gorm:"not null" json:"kind"`
+	Name      string    `gorm:"not null" json:"name"`
+	GivenOn   string    `gorm:"not null" json:"givenOn"`
+	NextDueOn string    `gorm:"not null;default:''" json:"nextDueOn"` // empty: none planned
+	Note      string    `gorm:"not null;default:''" json:"note"`
+	CreatedAt time.Time `json:"createdAt"`
+}
+
+func (r *HealthRecord) BeforeCreate(*gorm.DB) error {
+	if r.ID == uuid.Nil {
+		r.ID = uuid.New()
 	}
 	return nil
 }

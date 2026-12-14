@@ -6,6 +6,7 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { SiteHeader } from "@/components/SiteHeader";
 import { BookingStatusPill } from "@/components/BookingStatusPill";
+import { VaccinePill } from "@/components/VaccinePill";
 import { api, ApiError } from "@/lib/api";
 import { formatIDR, formatSlotDate, formatSlotTime, type Booking } from "@/lib/types";
 
@@ -84,6 +85,11 @@ function BookingsList() {
                     {b.pet?.name ? `${b.pet.name} · ` : ""}
                     {formatSlotDate(b.startsAt)}, jam {formatSlotTime(b.startsAt)}
                   </p>
+                  {b.status === "confirmed" && b.vaccineStatus && (
+                    <Link href={b.petId ? `/passport/${b.petId}` : "/passport"} className="mt-2 inline-block">
+                      <VaccinePill status={b.vaccineStatus} />
+                    </Link>
+                  )}
                 </div>
                 <BookingStatusPill status={b.status} />
               </div>

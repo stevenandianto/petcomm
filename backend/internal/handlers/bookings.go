@@ -232,6 +232,10 @@ func (h *BookingHandler) List(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Booking gagal dimuat."})
 		return
 	}
+	if err := attachVaccineStatus(h.DB, bookings); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Booking gagal dimuat."})
+		return
+	}
 	c.JSON(http.StatusOK, gin.H{"bookings": bookings})
 }
 
@@ -273,6 +277,10 @@ func (h *BookingHandler) AdminList(c *gin.Context) {
 	const limit = 200
 	var bookings []models.Booking
 	if err := query.Limit(limit).Find(&bookings).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Booking gagal dimuat."})
+		return
+	}
+	if err := attachVaccineStatus(h.DB, bookings); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Booking gagal dimuat."})
 		return
 	}

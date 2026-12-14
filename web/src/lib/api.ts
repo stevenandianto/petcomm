@@ -2,6 +2,8 @@ import {
   Address,
   Booking,
   BookingStatus,
+  HealthRecord,
+  HealthRecordKind,
   Order,
   OrderStatus,
   Pet,
@@ -259,6 +261,25 @@ export const api = {
   listBookings: () => request<{ bookings: Booking[] }>("/bookings"),
   cancelBooking: (id: string) =>
     request<{ ok: boolean }>(`/bookings/${id}/cancel`, { method: "POST" }),
+
+  // Pet Passport (PRD Menu 3).
+  passport: (petId: string) =>
+    request<{ pet: Pet; records: HealthRecord[] }>(`/pets/${petId}/passport`),
+  updateHealth: (petId: string, body: { weightKg: number; allergies: string }) =>
+    request<{ pet: Pet }>(`/pets/${petId}/health`, {
+      method: "PUT",
+      body: JSON.stringify(body),
+    }),
+  addHealthRecord: (
+    petId: string,
+    body: { kind: HealthRecordKind; name: string; givenOn: string; nextDueOn?: string; note?: string }
+  ) =>
+    request<{ record: HealthRecord }>(`/pets/${petId}/records`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  deleteHealthRecord: (petId: string, recordId: string) =>
+    request<{ ok: boolean }>(`/pets/${petId}/records/${recordId}`, { method: "DELETE" }),
 
   // PRD §4 Admin panel. Every one of these is role-gated server-side; the UI hiding
   // them is convenience, not access control.

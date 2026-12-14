@@ -44,6 +44,7 @@ func AutoMigrate(db *gorm.DB) error {
 		&models.OrderItem{},
 		&models.Service{},
 		&models.Booking{},
+		&models.HealthRecord{},
 	)
 }
 

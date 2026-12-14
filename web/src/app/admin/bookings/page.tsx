@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AdminShell } from "@/components/AdminShell";
 import { BookingStatusPill } from "@/components/BookingStatusPill";
+import { VaccinePill } from "@/components/VaccinePill";
 import { api, ApiError } from "@/lib/api";
 import {
   formatIDR,
@@ -108,6 +109,11 @@ export default function AdminBookingsPage() {
                 <p className="mt-1 text-sm text-ink-500">
                   {b.service?.name} · {b.pet?.name} · {formatIDR(b.price)}
                 </p>
+                {b.vaccineStatus && (
+                  <div className="mt-2">
+                    <VaccinePill status={b.vaccineStatus} />
+                  </div>
+                )}
                 {b.note && <p className="mt-2 text-sm text-ink-700">“{b.note}”</p>}
               </div>
               <BookingStatusPill status={b.status} />
