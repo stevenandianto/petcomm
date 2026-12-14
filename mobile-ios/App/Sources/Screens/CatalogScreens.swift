@@ -20,8 +20,11 @@ struct HomeScreen: View {
     var onSearch: (String) -> Void
     var onBrowse: (ProductCategory?) -> Void
     var onAddPet: () -> Void
+    var onPassport: (String) -> Void
 
     @State private var products: [Product]?
+    /// PRD Home: "Jadwal Vaksin Berikutnya". A failed load just hides the card.
+    @State private var doses: [UpcomingDose] = []
     @State private var error: String?
 
     private var activePet: Pet? { store.activePet }
@@ -58,6 +61,7 @@ struct HomeScreen: View {
                         )
                     } else {
                         hero
+                        if !doses.isEmpty { upcoming }
                         categories
                         picked
                     }
@@ -66,6 +70,34 @@ struct HomeScreen: View {
             }
         }
         .task(id: petType?.rawValue) { await load() }
+        .task(id: store.pets.map(\.id)) {
+            doses = store.pets.isEmpty ? [] : ((try? await store.api.upcomingDoses()) ?? [])
+        }
+    }
+
+    private var upcoming: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("JADWAL BERIKUTNYA")
+                .font(.pc(11, weight: .bold))
+                .foregroundColor(PcColor.brand)
+            ForEach(doses.prefix(3)) { dose in
+                Button { onPassport(dose.petId) } label: {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text("\(dose.petName) · \(dose.kindLabel) \(dose.name)")
+                            .font(.pc(14, weight: .bold))
+                            .foregroundColor(PcColor.ink)
+                        DueBadge(nextDueOn: dose.nextDueOn)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, 6)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(16)
+        .background(PcColor.card)
+        .clipShape(RoundedRectangle(cornerRadius: 24))
     }
 
     private var header: some View {

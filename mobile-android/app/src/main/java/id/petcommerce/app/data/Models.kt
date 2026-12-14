@@ -492,6 +492,23 @@ private val passportDay = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.forLa
 
 fun String.asPassportDay(): String? = asDay()?.format(passportDay)
 
+/** The next planned dose of one kind for one of the user's pets (Home card). */
+@JsonClass(generateAdapter = true)
+data class UpcomingDose(
+    val petId: String,
+    val petName: String,
+    val kind: String,
+    val name: String,
+    /** YYYY-MM-DD on the Jakarta calendar; may already be past. */
+    val nextDueOn: String,
+) {
+    val kindLabel: String
+        get() = HealthKind.fromWire(kind)?.label ?: kind
+}
+
+@JsonClass(generateAdapter = true)
+data class UpcomingEnvelope(val upcoming: List<UpcomingDose> = emptyList())
+
 @JsonClass(generateAdapter = true)
 data class PassportEnvelope(val pet: Pet, val records: List<HealthRecord> = emptyList())
 

@@ -6,12 +6,16 @@ import {
   Bone, HeartPulse, PawPrint, Ribbon, Scissors, Soup, Sparkles, ToyBrick, type LucideIcon,
 } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
+import { DueBadge } from "@/components/DueBadge";
 import { PetIcon } from "@/components/PetIcon";
 import { ProductCard } from "@/components/ProductCard";
 import { useAuth } from "@/components/AuthProvider";
 import { api, assetUrl } from "@/lib/api";
 import { enrichProduct } from "@/lib/product-helpers";
-import { CATEGORY_LABEL, PET_TYPE_LABEL, type Pet, type Product, type ProductCategory } from "@/lib/types";
+import {
+  CATEGORY_LABEL, HEALTH_RECORD_LABEL, PET_TYPE_LABEL,
+  type Pet, type Product, type ProductCategory, type UpcomingDose,
+} from "@/lib/types";
 
 const CATEGORIES: { key: ProductCategory; Icon: LucideIcon }[] = [
   { key: "food", Icon: Soup },
@@ -36,6 +40,20 @@ export default function HomePage() {
   useEffect(() => {
     if (!activePetId && pets.length > 0) setActivePetId(pets[0].id);
   }, [pets, activePetId]);
+
+  // PRD Home: "Jadwal Vaksin Berikutnya". Soonest first, overdue ones on top.
+  const [doses, setDoses] = useState<UpcomingDose[] | null>(null);
+  useEffect(() => {
+    if (pets.length === 0) return;
+    let cancelled = false;
+    api
+      .upcomingDoses()
+      .then(({ upcoming }) => !cancelled && setDoses(upcoming))
+      .catch(() => !cancelled && setDoses(null));
+    return () => {
+      cancelled = true;
+    };
+  }, [pets]);
 
   const activePet = pets.find((p) => p.id === activePetId) ?? pets[0] ?? null;
 
@@ -211,6 +229,40 @@ export default function HomePage() {
                 </>
               )}
             </div>
+            {pets.length > 0 && doses && (
+              <div className="card rounded-lg p-6">
+                <p className="font-mono text-xs font-bold uppercase tracking-wide text-brand">
+                  Jadwal berikutnya
+                </p>
+                {doses.length > 0 ? (
+                  <ul className="mt-4 space-y-3">
+                    {doses.slice(0, 3).map((d) => (
+                      <li key={`${d.petId}-${d.kind}`}>
+                        <Link href={`/passport/${d.petId}`} className="block rounded-md p-2 hover:bg-cream">
+                          <span className="block text-sm">
+                            <strong>{d.petName}</strong>
+                            <span className="text-ink-400">
+                              {" "}· {HEALTH_RECORD_LABEL[d.kind]} {d.name}
+                            </span>
+                          </span>
+                          <span className="mt-2 inline-block">
+                            <DueBadge nextDueOn={d.nextDueOn} />
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-3 text-sm text-ink-500">
+                    Belum ada jadwal. Catat vaksin atau obat di Pet Passport supaya
+                    pengingatnya muncul di sini.
+                  </p>
+                )}
+                <Link href="/passport" className="mt-4 inline-block text-sm font-semibold text-brand">
+                  Buka Pet Passport
+                </Link>
+              </div>
+            )}
           </div>
         </section>
 

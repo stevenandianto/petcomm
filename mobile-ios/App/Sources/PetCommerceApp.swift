@@ -109,7 +109,8 @@ private struct MainTabs: View {
                     onProduct: { homePath.append(Route.product(id: $0)) },
                     onSearch: { homePath.append(Route.browse(query: $0, category: nil)) },
                     onBrowse: { homePath.append(Route.browse(query: nil, category: $0)) },
-                    onAddPet: { homePath.append(Route.meetPet) }
+                    onAddPet: { homePath.append(Route.meetPet) },
+                    onPassport: { homePath.append(Route.passport(petId: $0)) }
                 )
                 .withRoutes(path: $homePath, tab: $tab)
             }

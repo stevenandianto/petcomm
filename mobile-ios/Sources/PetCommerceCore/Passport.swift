@@ -37,6 +37,23 @@ public struct HealthRecord: Codable, Identifiable, Equatable, Sendable {
     }
 }
 
+/// The next planned dose of one kind for one of the user's pets (Home card).
+public struct UpcomingDose: Decodable, Identifiable, Equatable, Sendable {
+    public let petId: String
+    public let petName: String
+    public let kind: String
+    public let name: String
+    /// YYYY-MM-DD on the Jakarta calendar; may already be past.
+    public let nextDueOn: String
+
+    public var id: String { "\(petId)-\(kind)" }
+    public var kindLabel: String { HealthKind(rawValue: kind)?.label ?? kind }
+}
+
+public struct UpcomingEnvelope: Decodable, Sendable {
+    public let upcoming: [UpcomingDose]
+}
+
 public struct PassportEnvelope: Decodable, Sendable {
     public let pet: Pet
     public let records: [HealthRecord]

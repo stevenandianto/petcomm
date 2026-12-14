@@ -264,16 +264,9 @@ func (h *PartnerHandler) Customers(c *gin.Context) {
 		}
 	}
 
-	// Records are newest first: the first vaccine seen per pet is its latest dose.
 	latestVaccine := map[uuid.UUID]models.HealthRecord{}
 	nextDue := map[uuid.UUID]string{}
-	latestOfKind := map[[2]string]bool{}
-	for _, r := range records {
-		key := [2]string{r.PetID.String(), r.Kind}
-		if latestOfKind[key] {
-			continue
-		}
-		latestOfKind[key] = true
+	for _, r := range latestDoses(records) {
 		if r.Kind == "vaccine" {
 			latestVaccine[r.PetID] = r
 		}

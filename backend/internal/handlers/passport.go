@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"net/http"
+	"sort"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -140,6 +141,62 @@ func (h *PetHandler) DeleteRecord(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"ok": true})
+}
+
+// latestDoses keeps the newest record of each kind per pet: that dose's next due day
+// is the one that counts. Records must come newest first.
+func latestDoses(records []models.HealthRecord) []models.HealthRecord {
+	seen := map[[2]string]bool{}
+	out := make([]models.HealthRecord, 0, len(records))
+	for _, r := range records {
+		key := [2]string{r.PetID.String(), r.Kind}
+		if !seen[key] {
+			seen[key] = true
+			out = append(out, r)
+		}
+	}
+	return out
+}
+
+type upcomingDose struct {
+	PetID     uuid.UUID `json:"petId"`
+	PetName   string    `json:"petName"`
+	Kind      string    `json:"kind"`
+	Name      string    `json:"name"`
+	NextDueOn string    `json:"nextDueOn"`
+}
+
+// Upcoming lists the next planned dose of each kind for each of the caller's pets,
+// soonest first, overdue ones included (PRD Home: "Jadwal Vaksin Berikutnya").
+func (h *PetHandler) Upcoming(c *gin.Context) {
+	userID := c.MustGet("userID").(uuid.UUID)
+	var pets []models.Pet
+	var records []models.HealthRecord
+	if err := h.DB.Where("user_id = ?", userID).Find(&pets).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Jadwal gagal dimuat."})
+		return
+	}
+	names := map[uuid.UUID]string{}
+	ids := make([]uuid.UUID, 0, len(pets))
+	for _, p := range pets {
+		names[p.ID] = p.Name
+		ids = append(ids, p.ID)
+	}
+	upcoming := []upcomingDose{}
+	if len(ids) > 0 {
+		if err := h.DB.Where("pet_id IN ?", ids).
+			Order("given_on desc, created_at desc").Find(&records).Error; err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Jadwal gagal dimuat."})
+			return
+		}
+	}
+	for _, r := range latestDoses(records) {
+		if r.NextDueOn != "" {
+			upcoming = append(upcoming, upcomingDose{r.PetID, names[r.PetID], r.Kind, r.Name, r.NextDueOn})
+		}
+	}
+	sort.SliceStable(upcoming, func(i, j int) bool { return upcoming[i].NextDueOn < upcoming[j].NextDueOn })
+	c.JSON(http.StatusOK, gin.H{"upcoming": upcoming})
 }
 
 // Vaccine status attached to a booking (PRD: Passport → Services cross-link).

@@ -36,6 +36,7 @@ import id.petcommerce.app.data.Pet
 import id.petcommerce.app.data.PetType
 import id.petcommerce.app.data.Product
 import id.petcommerce.app.data.ProductCategory
+import id.petcommerce.app.data.UpcomingDose
 import id.petcommerce.app.network.ApiException
 import id.petcommerce.app.ui.LocalAppContainer
 import id.petcommerce.app.ui.components.EmptyState
@@ -69,6 +70,7 @@ fun HomeScreen(
     onSearch: (String) -> Unit,
     onBrowse: (category: String?) -> Unit,
     onAddPet: () -> Unit,
+    onPassport: (petId: String) -> Unit,
 ) {
     val container = LocalAppContainer.current
     val cartLines by container.cartStore.lines.collectAsState()
@@ -78,6 +80,16 @@ fun HomeScreen(
     var reloadToken by remember { mutableStateOf(0) }
 
     val petType = PetType.fromWire(activePet?.petType)
+
+    // PRD Home: "Jadwal Vaksin Berikutnya". A failed load just hides the card.
+    var doses by remember { mutableStateOf<List<UpcomingDose>>(emptyList()) }
+    LaunchedEffect(pets) {
+        doses = try {
+            if (pets.isEmpty()) emptyList() else container.repository.upcomingDoses()
+        } catch (e: ApiException) {
+            emptyList()
+        }
+    }
 
     LaunchedEffect(petType, reloadToken) {
         products = null
@@ -179,6 +191,10 @@ fun HomeScreen(
                 Column {
                     HeroBanner(petName = activePet.name, onShop = { onBrowse(null) })
                     Spacer(Modifier.height(16.dp))
+                    if (doses.isNotEmpty()) {
+                        UpcomingCard(doses.take(3), onPassport)
+                        Spacer(Modifier.height(16.dp))
+                    }
                     CategoryRow(onPick = { onBrowse(it.wire) })
                     Spacer(Modifier.height(20.dp))
                     Text(
@@ -266,6 +282,36 @@ private fun HeroBanner(petName: String, onShop: () -> Unit) {
                     .padding(horizontal = 18.dp, vertical = 12.dp),
             ) {
                 Text("Lihat pilihannya", fontWeight = FontWeight.Bold, color = PcColors.Ink, fontSize = 14.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun UpcomingCard(doses: List<UpcomingDose>, onPassport: (String) -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(24.dp))
+            .background(PcColors.Card)
+            .padding(16.dp),
+    ) {
+        Text("JADWAL BERIKUTNYA", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = PcColors.Brand)
+        doses.forEach { dose ->
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable { onPassport(dose.petId) }
+                    .padding(vertical = 8.dp),
+            ) {
+                Text(
+                    "${dose.petName} · ${dose.kindLabel} ${dose.name}",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = PcColors.Ink,
+                )
+                DueBadge(dose.nextDueOn)
             }
         }
     }

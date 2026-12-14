@@ -298,6 +298,7 @@ private fun AppNavigation(session: SessionViewModel, state: SessionState) {
                         nav.navigate("${Route.BROWSE}?category=${category.orEmpty()}")
                     },
                     onAddPet = { nav.navigate(Route.MEET_PET) },
+                    onPassport = { id -> nav.navigate("${Route.PASSPORT}/$id") },
                 )
             }
 

@@ -605,6 +605,24 @@ final class PassportTests: XCTestCase {
         XCTAssertEqual(passport.records[1].nextDueOn, "")
     }
 
+    func testUpcomingDosesDecode() async throws {
+        let json = """
+        {"upcoming":[{"petId":"p1","petName":"Mochi","kind":"flea","name":"Revolution","nextDueOn":"2026-12-01"},
+        {"petId":"p1","petName":"Mochi","kind":"vaccine","name":"Tricat","nextDueOn":"2027-01-10"}]}
+        """
+        let api = PetCommerceAPI(
+            baseURL: baseURL,
+            transport: StubTransport(status: 200, json: json),
+            tokenStore: InMemoryTokenStore(token: "t")
+        )
+
+        let doses = try await api.upcomingDoses()
+
+        XCTAssertEqual(doses.map(\.kindLabel), ["Obat kutu", "Vaksin"])
+        XCTAssertEqual(doses[0].id, "p1-flea")
+        XCTAssertEqual(doses[1].nextDueOn, "2027-01-10")
+    }
+
     func testDueStateGradesTheNextDose() {
         let today = "2026-12-14"
         XCTAssertNil(dueState("", today: today))

@@ -250,6 +250,12 @@ public actor PetCommerceAPI {
 
     // ---- Pet Passport ---------------------------------------------------------
 
+    /// Next planned dose per pet and kind, soonest (or most overdue) first.
+    public func upcomingDoses() async throws -> [UpcomingDose] {
+        let envelope: UpcomingEnvelope = try await send(.get("passport/upcoming"))
+        return envelope.upcoming
+    }
+
     public func passport(petId: String) async throws -> PassportEnvelope {
         try await send(.get("pets/\(petId)/passport"))
     }

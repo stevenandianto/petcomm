@@ -5,6 +5,7 @@ import {
   Customer,
   HealthRecord,
   HealthRecordKind,
+  UpcomingDose,
   Order,
   PartnerSummary,
   OrderStatus,
@@ -274,6 +275,7 @@ export const api = {
   // Pet Passport (PRD Menu 3).
   passport: (petId: string) =>
     request<{ pet: Pet; records: HealthRecord[] }>(`/pets/${petId}/passport`),
+  upcomingDoses: () => request<{ upcoming: UpcomingDose[] }>("/passport/upcoming"),
   updateHealth: (petId: string, body: { weightKg: number; allergies: string }) =>
     request<{ pet: Pet }>(`/pets/${petId}/health`, {
       method: "PUT",

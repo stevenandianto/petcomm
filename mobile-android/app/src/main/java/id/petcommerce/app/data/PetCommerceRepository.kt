@@ -206,6 +206,9 @@ class PetCommerceRepository(
 
     suspend fun passport(petId: String): PassportEnvelope = call { api.passport(petId) }
 
+    /** Next planned dose per pet and kind, soonest (or most overdue) first. */
+    suspend fun upcomingDoses(): List<UpcomingDose> = call { api.upcomingDoses() }.upcoming
+
     suspend fun updateHealth(petId: String, weightKg: Double, allergies: String): Pet =
         call { api.updateHealth(petId, HealthRequest(weightKg, allergies)) }.pet
 

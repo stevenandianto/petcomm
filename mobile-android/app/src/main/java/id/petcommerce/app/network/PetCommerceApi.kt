@@ -16,6 +16,7 @@ import id.petcommerce.app.data.OkEnvelope
 import id.petcommerce.app.data.OrderEnvelope
 import id.petcommerce.app.data.OrdersEnvelope
 import id.petcommerce.app.data.PassportEnvelope
+import id.petcommerce.app.data.UpcomingEnvelope
 import id.petcommerce.app.data.PaymentSessionEnvelope
 import id.petcommerce.app.data.PetEnvelope
 import id.petcommerce.app.data.PetRequest
@@ -160,6 +161,9 @@ interface PetCommerceApi {
     suspend fun payBooking(@Path("id") id: String): Response<PaymentSessionEnvelope>
 
     // ---- Pet Passport ----------------------------------------------------------
+
+    @GET("passport/upcoming")
+    suspend fun upcomingDoses(): Response<UpcomingEnvelope>
 
     @GET("pets/{id}/passport")
     suspend fun passport(@Path("id") petId: String): Response<PassportEnvelope>
