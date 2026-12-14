@@ -15,8 +15,8 @@ const FEATURES = [
     ),
   },
   {
-    title: "Pilihan dokter hewan",
-    body: "Setiap produk dicek dokter hewan berlisensi di Indonesia.",
+    title: "Stok selalu dicek",
+    body: "Stok dicek lagi waktu checkout, jadi yang kamu bayar memang ada.",
     icon: (
       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z" />
@@ -34,11 +34,11 @@ const FEATURES = [
     ),
   },
   {
-    title: "Retur gampang",
-    body: "Retur 14 hari tanpa banyak tanya. Kemasan sudah dibuka pun bisa.",
+    title: "Bayar aman",
+    body: "Pembayaran diproses Midtrans. Status pesanan langsung update.",
     icon: (
       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
-        <path d="M9 14 4 9l5-5" /><path d="M4 9h11a5 5 0 0 1 0 10h-3" />
+        <rect x="3" y="6" width="18" height="12" rx="2" /><path d="M3 10h18" />
       </svg>
     ),
   },
@@ -53,12 +53,12 @@ const STEPS = [
   {
     n: "02",
     title: "Dapat rak khusus buat dia",
-    body: "Makanan, camilan, mainan, dan produk kesehatan yang disetujui dokter hewan untuk profilnya.",
+    body: "Makanan, camilan, mainan, dan produk kesehatan sesuai jenis hewannya.",
   },
   {
     n: "03",
-    title: "Langganan lebih hemat",
-    body: "Kibble dikirim otomatis tiap 4–8 minggu. Bisa jeda, ubah, atau batal kapan saja.",
+    title: "Checkout dan pantau",
+    body: "Pilih kurir, bayar, lalu pantau status pesanannya sampai tiba.",
   },
 ];
 
@@ -73,7 +73,6 @@ export default function LandingPage() {
         <div className="ml-2 hidden items-center gap-5 text-sm font-medium text-ink-700 md:flex">
           <Link href="/products">Belanja</Link>
           <span>Kenapa PetCommerce</span>
-          <span>Jaringan dokter hewan</span>
           <span>Merek</span>
           <span>Bantuan</span>
         </div>
@@ -90,7 +89,7 @@ export default function LandingPage() {
       {/* hero */}
       <section className="grid items-center gap-8 py-10 md:grid-cols-2 md:py-16">
         <div className="animate-fade-up">
-          <span className="chip"><Sparkles size={14} aria-hidden /> Sesuai hewanmu, pilihan dokter hewan</span>
+          <span className="chip"><Sparkles size={14} aria-hidden /> Sesuai hewanmu</span>
           <h1 className="mt-5 font-display text-5xl font-extrabold leading-[1.05] tracking-tight md:text-6xl">
             Belanja kebutuhan anabul,
             <br />
@@ -98,8 +97,7 @@ export default function LandingPage() {
           </h1>
           <p className="mt-5 max-w-md text-ink-500">
             Ceritakan soal hewanmu. Kami pilihkan makanan, camilan, dan mainan
-            yang disetujui dokter hewan untuk ras, umur, dan kebiasaannya, dikirim ke
-            seluruh Indonesia.
+            yang sesuai jenis hewanmu, dikirim ke seluruh Indonesia.
           </p>
 
           {/* pet picker */}
@@ -238,7 +236,6 @@ export default function LandingPage() {
         <Logo size={24} />
         <div className="flex gap-5">
           <span>Tentang</span>
-          <span>Jaringan dokter hewan</span>
           <span>Karier</span>
           <span>Privasi</span>
           <span>Ketentuan</span>
