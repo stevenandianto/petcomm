@@ -61,6 +61,8 @@ import id.petcommerce.app.ui.screens.MeetYourPetScreen
 import id.petcommerce.app.ui.screens.OrderConfirmedScreen
 import id.petcommerce.app.ui.screens.OrderDetailScreen
 import id.petcommerce.app.ui.screens.OrdersScreen
+import id.petcommerce.app.ui.screens.PassportListScreen
+import id.petcommerce.app.ui.screens.PassportScreen
 import id.petcommerce.app.ui.screens.PaymentScreen
 import id.petcommerce.app.ui.screens.PetProfileScreen
 import id.petcommerce.app.ui.screens.ProductDetailScreen
@@ -99,6 +101,8 @@ private object Route {
     const val SERVICES = "services"
     const val BOOK_SERVICE = "bookService"
     const val BOOKINGS = "bookings"
+    const val PASSPORTS = "passports"
+    const val PASSPORT = "passport"
 }
 
 /** The five bottom-nav destinations (slides 32–39 all show this bar). */
@@ -388,6 +392,7 @@ private fun AppNavigation(session: SessionViewModel, state: SessionState) {
                     onAddPet = { nav.navigate(Route.MEET_PET) },
                     onServices = { nav.navigate(Route.SERVICES) },
                     onBookings = { nav.navigate(Route.BOOKINGS) },
+                    onPassport = { nav.navigate(Route.PASSPORTS) },
                     onSignOut = {
                         session.signOut()
                         nav.navigate(Route.WELCOME) {
@@ -423,6 +428,21 @@ private fun AppNavigation(session: SessionViewModel, state: SessionState) {
                 BookingsScreen(
                     onBack = { nav.popBackStack() },
                     onServices = { nav.navigate(Route.SERVICES) { launchSingleTop = true } },
+                )
+            }
+
+            composable(Route.PASSPORTS) {
+                PassportListScreen(
+                    onBack = { nav.popBackStack() },
+                    onPet = { id -> nav.navigate("${Route.PASSPORT}/$id") },
+                    onAddPet = { nav.navigate(Route.MEET_PET) },
+                )
+            }
+
+            composable("${Route.PASSPORT}/{petId}") { entry ->
+                PassportScreen(
+                    petId = entry.arguments?.getString("petId").orEmpty(),
+                    onBack = { nav.popBackStack() },
                 )
             }
         }

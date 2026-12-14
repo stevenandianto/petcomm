@@ -58,6 +58,17 @@ public struct Booking: Codable, Identifiable, Equatable, Sendable {
     public let status: String
     public let service: Service?
     public let pet: Pet?
+    /// none, active or expired, from the pet's Pet Passport on the booking day.
+    public let vaccineStatus: String
+
+    public var vaccineLabel: String? {
+        switch vaccineStatus {
+        case "active": return "Vaksin aktif"
+        case "expired": return "Vaksin lewat"
+        case "none": return "Belum ada vaksin"
+        default: return nil
+        }
+    }
 
     public var statusLabel: String {
         switch status {
@@ -86,6 +97,7 @@ public struct Booking: Codable, Identifiable, Equatable, Sendable {
         status = try c.decode(String.self, forKey: .status)
         service = try c.decodeIfPresent(Service.self, forKey: .service)
         pet = try c.decodeIfPresent(Pet.self, forKey: .pet)
+        vaccineStatus = try c.decodeIfPresent(String.self, forKey: .vaccineStatus) ?? ""
     }
 }
 

@@ -404,6 +404,11 @@ struct BookingsScreen: View {
                 .joined(separator: " · "))
                 .font(.pc(12))
                 .foregroundColor(PcColor.inkMuted)
+            if booking.status == "confirmed", let vaccine = booking.vaccineLabel {
+                Text(vaccine)
+                    .font(.pc(12, weight: .bold))
+                    .foregroundColor(booking.vaccineStatus == "active" ? PcColor.mintInk : PcColor.coral)
+            }
             if !booking.note.isEmpty {
                 Text("“\(booking.note)”")
                     .font(.pc(12))

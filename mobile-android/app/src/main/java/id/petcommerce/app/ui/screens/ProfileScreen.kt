@@ -46,6 +46,7 @@ fun ProfileScreen(
     onAddPet: () -> Unit,
     onServices: () -> Unit,
     onBookings: () -> Unit,
+    onPassport: () -> Unit,
     onSignOut: () -> Unit,
 ) {
     Column(
@@ -134,6 +135,7 @@ fun ProfileScreen(
             listOf(
                 "Booking grooming, daycare, klinik" to onServices,
                 "Booking-ku" to onBookings,
+                "Pet Passport (vaksin & obat)" to onPassport,
             ).forEach { (label, onClick) ->
                 Row(
                     Modifier
