@@ -263,6 +263,15 @@ export interface HealthRecord {
   createdAt: string;
 }
 
+/** The next planned dose of one kind for one of the user's pets (Home card). */
+export interface UpcomingDose {
+  petId: string;
+  petName: string;
+  kind: HealthRecordKind;
+  name: string;
+  nextDueOn: string;
+}
+
 export type VaccineStatus = "none" | "active" | "expired";
 
 export const VACCINE_STATUS_LABEL: Record<VaccineStatus, string> = {

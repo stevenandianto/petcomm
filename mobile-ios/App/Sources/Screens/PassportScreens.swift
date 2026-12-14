@@ -10,7 +10,7 @@ private func message(for error: Error, fallback: String) -> String {
 }
 
 /// "Berikutnya 14 Des 2026", coloured by how close it is.
-private struct DueBadge: View {
+struct DueBadge: View {
     let nextDueOn: String
 
     var body: some View {

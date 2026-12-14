@@ -177,6 +177,7 @@ func main() {
 
 			// Pet Passport (PRD Menu 3).
 			secured.GET("/pets/:id/passport", petH.Passport)
+			secured.GET("/passport/upcoming", petH.Upcoming)
 			secured.PUT("/pets/:id/health", petH.UpdateHealth)
 			secured.POST("/pets/:id/records", petH.AddRecord)
 			secured.DELETE("/pets/:id/records/:recordId", petH.DeleteRecord)

@@ -67,7 +67,7 @@ private fun List<HealthRecord>.nextDue(): HealthRecord? =
 
 /** "Berikutnya 14 Des 2026", coloured by how close it is. */
 @Composable
-private fun DueBadge(nextDueOn: String) {
+internal fun DueBadge(nextDueOn: String) {
     val state = dueState(nextDueOn) ?: return
     val (bg, fg) = when (state) {
         DueState.Overdue -> PcColors.Peach to PcColors.Coral

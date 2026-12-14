@@ -19,6 +19,7 @@ func passportRouter(db *gorm.DB, users map[string]uuid.UUID) *gin.Engine {
 	r := gin.New()
 	auth := func(c *gin.Context) { c.Set("userID", users[c.Request.Header.Get("X-Test-User")]) }
 	r.GET("/pets/:id/passport", auth, h.Passport)
+	r.GET("/passport/upcoming", auth, h.Upcoming)
 	r.PUT("/pets/:id", auth, h.Update)
 	r.PUT("/pets/:id/health", auth, h.UpdateHealth)
 	r.POST("/pets/:id/records", auth, h.AddRecord)
@@ -140,5 +141,51 @@ func TestBookingsCarryVaccineStatus(t *testing.T) {
 		if b.VaccineStatus != want[b.PetID] {
 			t.Errorf("pet %s: vaccine status %q, want %q", b.PetID, b.VaccineStatus, want[b.PetID])
 		}
+	}
+}
+
+func TestUpcomingDosesForHome(t *testing.T) {
+	db := requireDB(t)
+	owner := makeUser(t, db, "owner@example.test", models.RoleCustomer)
+	other := makeUser(t, db, "other@example.test", models.RoleCustomer)
+	mochi := makePet(t, db, owner.ID, models.PetCat)
+	rex := makePet(t, db, owner.ID, models.PetDog)
+	db.Model(&rex).Update("name", "Rex")
+	stranger := makePet(t, db, other.ID, models.PetCat)
+	records := []models.HealthRecord{
+		// An older vaccine whose due day has been replaced by the newer dose.
+		{PetID: mochi.ID, Kind: "vaccine", Name: "F3 lama", GivenOn: day(-400), NextDueOn: day(-35)},
+		{PetID: mochi.ID, Kind: "vaccine", Name: "F3", GivenOn: day(-30), NextDueOn: day(335)},
+		{PetID: mochi.ID, Kind: "flea", Name: "Tetes kutu", GivenOn: day(-25), NextDueOn: day(5)},
+		{PetID: rex.ID, Kind: "deworm", Name: "Obat cacing", GivenOn: day(-100), NextDueOn: day(-10)},
+		{PetID: rex.ID, Kind: "vaccine", Name: "Rabies", GivenOn: day(-10)}, // no next dose planned
+		{PetID: stranger.ID, Kind: "vaccine", Name: "Bukan punyamu", GivenOn: day(-5), NextDueOn: day(1)},
+	}
+	if err := db.Create(&records).Error; err != nil {
+		t.Fatal(err)
+	}
+	r := passportRouter(db, map[string]uuid.UUID{"owner": owner.ID, "nobody": uuid.New()})
+
+	w := doJSON(r, http.MethodGet, "/passport/upcoming", "owner", nil)
+	if w.Code != http.StatusOK {
+		t.Fatalf("upcoming: %d %s", w.Code, w.Body)
+	}
+	var got struct{ Upcoming []upcomingDose }
+	if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"Rex/Obat cacing/" + day(-10), "Mochi/Tetes kutu/" + day(5), "Mochi/F3/" + day(335)}
+	if len(got.Upcoming) != len(want) {
+		t.Fatalf("want %d doses, got %+v", len(want), got.Upcoming)
+	}
+	for i, d := range got.Upcoming {
+		if s := d.PetName + "/" + d.Name + "/" + d.NextDueOn; s != want[i] {
+			t.Errorf("dose %d: got %s, want %s", i, s, want[i])
+		}
+	}
+
+	w = doJSON(r, http.MethodGet, "/passport/upcoming", "nobody", nil)
+	if w.Code != http.StatusOK || w.Body.String() != `{"upcoming":[]}` {
+		t.Errorf("no pets: %d %s", w.Code, w.Body)
 	}
 }
