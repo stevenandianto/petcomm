@@ -287,6 +287,15 @@ type Booking struct {
 	Pet         *Pet       `gorm:"constraint:OnDelete:CASCADE" json:"pet,omitempty"`
 	CreatedAt   time.Time  `json:"createdAt"`
 	CancelledAt *time.Time `json:"cancelledAt,omitempty"`
+	// PaidAt is set when Midtrans settles an online payment; nil means it is paid at
+	// the shop (or not yet). It is separate from Status, which tracks the visit.
+	PaidAt *time.Time `json:"paidAt,omitempty"`
+	// The current Snap session. PaymentAttempt numbers the gateway order id
+	// ("BK-<id>-<attempt>"): Midtrans never reuses an order id, so an expired or
+	// denied payment needs a new one to try again.
+	PaymentToken       string `gorm:"not null;default:''" json:"-"`
+	PaymentRedirectURL string `gorm:"not null;default:''" json:"-"`
+	PaymentAttempt     int    `gorm:"not null;default:0" json:"-"`
 	// VaccineStatus is worked out from the pet's passport when listing (none, active,
 	// expired); it is not stored.
 	VaccineStatus string `gorm:"-" json:"vaccineStatus,omitempty"`

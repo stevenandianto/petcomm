@@ -156,6 +156,9 @@ interface PetCommerceApi {
     @POST("bookings/{id}/cancel")
     suspend fun cancelBooking(@Path("id") id: String): Response<OkEnvelope>
 
+    @POST("bookings/{id}/payment")
+    suspend fun payBooking(@Path("id") id: String): Response<PaymentSessionEnvelope>
+
     // ---- Pet Passport ----------------------------------------------------------
 
     @GET("pets/{id}/passport")

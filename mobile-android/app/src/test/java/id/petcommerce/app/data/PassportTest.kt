@@ -34,4 +34,15 @@ class PassportTest {
         assertEquals(DueState.Soon, dueState("2026-12-28", today))
         assertEquals(DueState.Ok, dueState("2026-12-29", today))
     }
+
+    @Test
+    fun `a paid booking is neither payable nor cancellable in the app`() {
+        val future = java.time.Instant.now().plusSeconds(86_400).toString()
+        val unpaid = Booking(id = "b1", startsAt = future, price = 85_000, status = "confirmed")
+        val paid = unpaid.copy(paidAt = "2026-12-14T04:00:00Z")
+
+        org.junit.Assert.assertTrue(unpaid.canPay)
+        org.junit.Assert.assertFalse(paid.canPay)
+        org.junit.Assert.assertFalse(paid.canCancel)
+    }
 }

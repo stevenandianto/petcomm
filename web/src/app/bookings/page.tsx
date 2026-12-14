@@ -11,7 +11,11 @@ import { api, ApiError } from "@/lib/api";
 import { formatIDR, formatSlotDate, formatSlotTime, type Booking } from "@/lib/types";
 
 function BookingsList() {
-  const newId = useSearchParams().get("new");
+  const params = useSearchParams();
+  const newId = params.get("new");
+  // Midtrans sends the customer back here with the transaction status appended.
+  const returned = params.get("transaction_status");
+  const [paying, setPaying] = useState<string | null>(null);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -32,6 +36,22 @@ function BookingsList() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  async function pay(id: string) {
+    setPaying(id);
+    setError(null);
+    try {
+      const { redirectUrl } = await api.payBooking(id);
+      window.location.href = redirectUrl;
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 503) {
+        setError("Pembayaran online belum diatur di server ini. Bayar di tempat dulu, ya.");
+      } else {
+        setError(err instanceof ApiError ? err.message : "Pembayaran gagal dimulai.");
+      }
+      setPaying(null);
+    }
+  }
 
   async function cancel(id: string) {
     if (!window.confirm("Batalkan booking ini?")) return;
@@ -54,7 +74,17 @@ function BookingsList() {
 
         {newId && (
           <p className="mt-5 rounded-sm bg-accent-mint px-4 py-3 text-sm font-semibold text-mint-700">
-            Booking terkonfirmasi. Bayar di tempat waktu kamu datang.
+            Booking terkonfirmasi. Bayar sekarang di bawah, atau di tempat waktu kamu datang.
+          </p>
+        )}
+        {(returned === "settlement" || returned === "capture") && (
+          <p className="mt-5 rounded-sm bg-accent-mint px-4 py-3 text-sm font-semibold text-mint-700">
+            Pembayaran diterima. Status lunas muncul begitu Midtrans mengonfirmasi.
+          </p>
+        )}
+        {returned === "pending" && (
+          <p className="mt-5 rounded-sm bg-accent-gold/30 px-4 py-3 text-sm font-semibold text-ink">
+            Pembayaran belum selesai. Selesaikan sesuai instruksi Midtrans, lalu cek lagi di sini.
           </p>
         )}
         {loading && <div className="mt-6 h-28 animate-pulse rounded-md bg-cream" />}
@@ -93,18 +123,40 @@ function BookingsList() {
                 </div>
                 <BookingStatusPill status={b.status} />
               </div>
-              <div className="mt-3 flex items-center justify-between text-sm">
-                <span className="text-ink-500">{formatIDR(b.price)} · bayar di tempat</span>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm">
+                {b.paidAt ? (
+                  <span className="font-semibold text-mint-700">{formatIDR(b.price)} · Lunas</span>
+                ) : (
+                  <span className="text-ink-500">{formatIDR(b.price)} · belum dibayar</span>
+                )}
                 {b.status === "confirmed" && new Date(b.startsAt) > new Date() && (
-                  <button
-                    onClick={() => void cancel(b.id)}
-                    disabled={cancelling === b.id}
-                    className="font-semibold text-ink-400 hover:text-ink"
-                  >
-                    {cancelling === b.id ? "Membatalkan…" : "Batalkan"}
-                  </button>
+                  <div className="flex items-center gap-4">
+                    {!b.paidAt && (
+                      <button
+                        onClick={() => void cancel(b.id)}
+                        disabled={cancelling === b.id}
+                        className="font-semibold text-ink-400 hover:text-ink"
+                      >
+                        {cancelling === b.id ? "Membatalkan…" : "Batalkan"}
+                      </button>
+                    )}
+                    {!b.paidAt && (
+                      <button
+                        onClick={() => void pay(b.id)}
+                        disabled={paying === b.id}
+                        className="btn-primary btn-sm"
+                      >
+                        {paying === b.id ? "Membuka pembayaran…" : "Bayar sekarang"}
+                      </button>
+                    )}
+                  </div>
                 )}
               </div>
+              {b.paidAt && b.status === "confirmed" && (
+                <p className="mt-2 text-xs text-ink-500">
+                  Sudah dibayar. Mau batal? Hubungi toko untuk refund.
+                </p>
+              )}
             </li>
           ))}
         </ul>

@@ -213,6 +213,8 @@ export interface Booking {
   pet?: Pet;
   createdAt: string;
   cancelledAt?: string;
+  /** Set once Midtrans settles an online payment; absent means pay at the shop. */
+  paidAt?: string;
   /** From the pet's passport on the booking day. */
   vaccineStatus?: VaccineStatus;
 }

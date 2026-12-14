@@ -70,6 +70,11 @@ func (h *PaymentHandler) Webhook(c *gin.Context) {
 		return
 	}
 
+	if strings.HasPrefix(notif.OrderID, bookingOrderPrefix) {
+		h.bookingNotification(c, notif)
+		return
+	}
+
 	orderID, err := uuid.Parse(notif.OrderID)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid order id"})

@@ -124,7 +124,7 @@ export default function BookServicePage() {
             <p className="mt-2 text-ink-500">{service.description}</p>
             <p className="mt-2 font-display text-xl font-extrabold">
               {formatIDR(service.price)}{" "}
-              <span className="text-sm font-medium text-ink-500">· bayar di tempat</span>
+              <span className="text-sm font-medium text-ink-500">· bayar online atau di tempat</span>
             </p>
 
             <section className="mt-8">

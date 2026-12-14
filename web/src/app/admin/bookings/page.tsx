@@ -107,8 +107,18 @@ export default function AdminBookingsPage() {
                   {formatSlotDate(b.startsAt)}, {formatSlotTime(b.startsAt)}
                 </p>
                 <p className="mt-1 text-sm text-ink-500">
-                  {b.service?.name} · {b.pet?.name} · {formatIDR(b.price)}
+                  {b.service?.name} · {b.pet?.name} · {formatIDR(b.price)} ·{" "}
+                  {b.paidAt ? (
+                    <span className="font-semibold text-mint-700">Lunas online</span>
+                  ) : (
+                    "bayar di tempat"
+                  )}
                 </p>
+                {b.paidAt && b.status === "cancelled" && (
+                  <p className="mt-1 text-sm font-semibold text-accent-coral">
+                    Dibatalkan setelah dibayar: perlu refund.
+                  </p>
+                )}
                 {b.vaccineStatus && (
                   <div className="mt-2">
                     <VaccinePill status={b.vaccineStatus} />

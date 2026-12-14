@@ -383,7 +383,14 @@ data class Booking(
     val pet: Pet? = null,
     /** none, active or expired, from the pet's Pet Passport on the booking day. */
     val vaccineStatus: String = "",
+    /** Set once Midtrans settles an online payment; null means pay at the shop. */
+    val paidAt: String? = null,
 ) {
+    val isPaid: Boolean get() = !paidAt.isNullOrBlank()
+
+    /** Online payment is offered until the visit starts, like cancelling. */
+    val canPay: Boolean get() = canCancel && !isPaid
+
     val vaccineLabel: String?
         get() = when (vaccineStatus) {
             "active" -> "Vaksin aktif"
@@ -404,7 +411,8 @@ data class Booking(
         }
 
     val canCancel: Boolean
-        get() = status == "confirmed" && (startsAt.asInstant()?.isAfter(Instant.now()) ?: false)
+        get() = status == "confirmed" && paidAt.isNullOrBlank() &&
+            (startsAt.asInstant()?.isAfter(Instant.now()) ?: false)
 }
 
 private val slotTime = DateTimeFormatter.ofPattern("HH.mm", Locale.forLanguageTag("id-ID"))

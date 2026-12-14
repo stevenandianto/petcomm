@@ -249,7 +249,7 @@ export const api = {
       method: "POST",
     }),
 
-  // Service bookings (PRD Flow 3). Paid at the shop, so there is no payment step.
+  // Service bookings (PRD Flow 3). Paid online via Midtrans, or at the shop.
   listServices: () => request<{ services: Service[] }>("/services"),
   serviceSlots: (id: string, date: string) =>
     request<{ slots: Slot[] }>(`/services/${id}/slots?date=${date}`),
@@ -261,6 +261,12 @@ export const api = {
   listBookings: () => request<{ bookings: Booking[] }>("/bookings"),
   cancelBooking: (id: string) =>
     request<{ ok: boolean }>(`/bookings/${id}/cancel`, { method: "POST" }),
+  /** Midtrans Snap page for a booking; idempotent like payOrder. */
+  payBooking: (id: string) =>
+    request<{ redirectUrl: string; token: string; reused?: boolean }>(
+      `/bookings/${id}/payment`,
+      { method: "POST" }
+    ),
 
   // Pet Passport (PRD Menu 3).
   passport: (petId: string) =>
