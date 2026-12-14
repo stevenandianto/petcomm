@@ -103,6 +103,8 @@ public struct Pet: Codable, Identifiable, Equatable, Sendable {
     public let breed: String
     public let ageYears: Int
     public let photoUrl: String
+    public let weightKg: Double
+    public let allergies: String
 
     public var type: PetType? { PetType(rawValue: petType) }
 
@@ -114,11 +116,14 @@ public struct Pet: Codable, Identifiable, Equatable, Sendable {
         breed = try c.decodeIfPresent(String.self, forKey: .breed) ?? ""
         ageYears = try c.decodeIfPresent(Int.self, forKey: .ageYears) ?? 0
         photoUrl = try c.decodeIfPresent(String.self, forKey: .photoUrl) ?? ""
+        weightKg = try c.decodeIfPresent(Double.self, forKey: .weightKg) ?? 0
+        allergies = try c.decodeIfPresent(String.self, forKey: .allergies) ?? ""
     }
 
     public init(
         id: String, name: String, petType: String,
-        breed: String = "", ageYears: Int = 0, photoUrl: String = ""
+        breed: String = "", ageYears: Int = 0, photoUrl: String = "",
+        weightKg: Double = 0, allergies: String = ""
     ) {
         self.id = id
         self.name = name
@@ -126,6 +131,8 @@ public struct Pet: Codable, Identifiable, Equatable, Sendable {
         self.breed = breed
         self.ageYears = ageYears
         self.photoUrl = photoUrl
+        self.weightKg = weightKg
+        self.allergies = allergies
     }
 }
 

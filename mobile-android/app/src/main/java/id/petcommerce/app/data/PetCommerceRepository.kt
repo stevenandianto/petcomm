@@ -196,6 +196,20 @@ class PetCommerceRepository(
         call { api.cancelBooking(id) }
     }
 
+    // ---- Pet Passport -----------------------------------------------------------
+
+    suspend fun passport(petId: String): PassportEnvelope = call { api.passport(petId) }
+
+    suspend fun updateHealth(petId: String, weightKg: Double, allergies: String): Pet =
+        call { api.updateHealth(petId, HealthRequest(weightKg, allergies)) }.pet
+
+    suspend fun addHealthRecord(petId: String, request: HealthRecordRequest): HealthRecord =
+        call { api.addHealthRecord(petId, request) }.record
+
+    suspend fun deleteHealthRecord(petId: String, recordId: String) {
+        call { api.deleteHealthRecord(petId, recordId) }
+    }
+
     suspend fun confirmReceived(orderId: String) {
         call(
             onConflict = {

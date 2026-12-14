@@ -500,6 +500,17 @@ private fun BookingCard(booking: Booking, cancelling: Boolean, onCancel: () -> U
             fontSize = 12.sp,
             color = PcColors.InkMuted,
         )
+        if (booking.status == "confirmed") {
+            booking.vaccineLabel?.let {
+                Text(
+                    it,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = if (booking.vaccineStatus == "active") PcColors.MintInk else PcColors.Coral,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+        }
         if (booking.note.isNotBlank()) {
             Text("“${booking.note}”", fontSize = 12.sp, color = PcColors.InkMuted, modifier = Modifier.padding(top = 4.dp))
         }

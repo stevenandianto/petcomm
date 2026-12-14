@@ -8,10 +8,14 @@ import id.petcommerce.app.data.AddressRequest
 import id.petcommerce.app.data.AddressesEnvelope
 import id.petcommerce.app.data.CheckoutRequest
 import id.petcommerce.app.data.CitiesEnvelope
+import id.petcommerce.app.data.HealthRecordEnvelope
+import id.petcommerce.app.data.HealthRecordRequest
+import id.petcommerce.app.data.HealthRequest
 import id.petcommerce.app.data.LoginRequest
 import id.petcommerce.app.data.OkEnvelope
 import id.petcommerce.app.data.OrderEnvelope
 import id.petcommerce.app.data.OrdersEnvelope
+import id.petcommerce.app.data.PassportEnvelope
 import id.petcommerce.app.data.PaymentSessionEnvelope
 import id.petcommerce.app.data.PetEnvelope
 import id.petcommerce.app.data.PetRequest
@@ -151,4 +155,24 @@ interface PetCommerceApi {
 
     @POST("bookings/{id}/cancel")
     suspend fun cancelBooking(@Path("id") id: String): Response<OkEnvelope>
+
+    // ---- Pet Passport ----------------------------------------------------------
+
+    @GET("pets/{id}/passport")
+    suspend fun passport(@Path("id") petId: String): Response<PassportEnvelope>
+
+    @PUT("pets/{id}/health")
+    suspend fun updateHealth(@Path("id") petId: String, @Body body: HealthRequest): Response<PetEnvelope>
+
+    @POST("pets/{id}/records")
+    suspend fun addHealthRecord(
+        @Path("id") petId: String,
+        @Body body: HealthRecordRequest,
+    ): Response<HealthRecordEnvelope>
+
+    @DELETE("pets/{id}/records/{recordId}")
+    suspend fun deleteHealthRecord(
+        @Path("id") petId: String,
+        @Path("recordId") recordId: String,
+    ): Response<OkEnvelope>
 }

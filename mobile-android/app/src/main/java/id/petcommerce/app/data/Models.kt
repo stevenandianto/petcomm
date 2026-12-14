@@ -5,6 +5,7 @@ import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
 import com.squareup.moshi.ToJson
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -43,6 +44,8 @@ data class Pet(
     val breed: String = "",
     val ageYears: Int = 0,
     val photoUrl: String = "",
+    val weightKg: Double = 0.0,
+    val allergies: String = "",
 )
 
 /** The species the backend accepts, in the order the UI offers them (slide 30). */
@@ -378,7 +381,17 @@ data class Booking(
     val status: String,
     val service: Service? = null,
     val pet: Pet? = null,
+    /** none, active or expired, from the pet's Pet Passport on the booking day. */
+    val vaccineStatus: String = "",
 ) {
+    val vaccineLabel: String?
+        get() = when (vaccineStatus) {
+            "active" -> "Vaksin aktif"
+            "expired" -> "Vaksin lewat"
+            "none" -> "Belum ada vaksin"
+            else -> null
+        }
+
     val statusLabel: String
         get() = when (status) {
             "confirmed" -> "Terkonfirmasi"
@@ -420,3 +433,71 @@ data class BookingsEnvelope(val bookings: List<Booking> = emptyList())
 
 @JsonClass(generateAdapter = true)
 data class BookingEnvelope(val booking: Booking)
+
+// ---- Pet Passport (PRD: health profile and vaccine history) --------------------
+
+@JsonClass(generateAdapter = true)
+data class HealthRecord(
+    val id: String,
+    /** vaccine, flea or deworm; kept as the wire string like Booking.status. */
+    val kind: String,
+    val name: String,
+    /** YYYY-MM-DD on the Jakarta calendar. */
+    val givenOn: String,
+    val nextDueOn: String = "",
+    val note: String = "",
+) {
+    val kindLabel: String
+        get() = HealthKind.fromWire(kind)?.label ?: kind
+}
+
+enum class HealthKind(val wire: String, val label: String) {
+    Vaccine("vaccine", "Vaksin"),
+    Flea("flea", "Obat kutu"),
+    Deworm("deworm", "Obat cacing");
+
+    companion object {
+        fun fromWire(value: String): HealthKind? = entries.firstOrNull { it.wire == value }
+    }
+}
+
+enum class DueState { Overdue, Soon, Ok }
+
+/** Today on the Jakarta calendar, the day the backend checks dates against. */
+fun todayInJakarta(): LocalDate = LocalDate.now(ShopZone)
+
+/** Parses a YYYY-MM-DD day, or null when blank or malformed. */
+fun String.asDay(): LocalDate? =
+    takeIf { it.isNotBlank() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+
+/** How close a next dose is: overdue, within 14 days, or later. Null when none is planned. */
+fun dueState(nextDueOn: String, today: LocalDate = todayInJakarta()): DueState? {
+    val due = nextDueOn.asDay() ?: return null
+    return when {
+        due.isBefore(today) -> DueState.Overdue
+        !due.isAfter(today.plusDays(14)) -> DueState.Soon
+        else -> DueState.Ok
+    }
+}
+
+private val passportDay = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.forLanguageTag("id-ID"))
+
+fun String.asPassportDay(): String? = asDay()?.format(passportDay)
+
+@JsonClass(generateAdapter = true)
+data class PassportEnvelope(val pet: Pet, val records: List<HealthRecord> = emptyList())
+
+@JsonClass(generateAdapter = true)
+data class HealthRequest(val weightKg: Double, val allergies: String)
+
+@JsonClass(generateAdapter = true)
+data class HealthRecordRequest(
+    val kind: String,
+    val name: String,
+    val givenOn: String,
+    val nextDueOn: String,
+    val note: String,
+)
+
+@JsonClass(generateAdapter = true)
+data class HealthRecordEnvelope(val record: HealthRecord)

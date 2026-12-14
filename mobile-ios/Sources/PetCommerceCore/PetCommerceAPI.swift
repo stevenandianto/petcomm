@@ -243,6 +243,30 @@ public actor PetCommerceAPI {
         _ = try await send(.post("bookings/\(id)/cancel")) as OkEnvelope
     }
 
+    // ---- Pet Passport ---------------------------------------------------------
+
+    public func passport(petId: String) async throws -> PassportEnvelope {
+        try await send(.get("pets/\(petId)/passport"))
+    }
+
+    public func updateHealth(petId: String, _ request: HealthRequest) async throws -> Pet {
+        let envelope: PetEnvelope = try await send(
+            .put("pets/\(petId)/health", json: try encoder.encode(request))
+        )
+        return envelope.pet
+    }
+
+    public func addHealthRecord(petId: String, _ request: HealthRecordRequest) async throws -> HealthRecord {
+        let envelope: HealthRecordEnvelope = try await send(
+            .post("pets/\(petId)/records", json: try encoder.encode(request))
+        )
+        return envelope.record
+    }
+
+    public func deleteHealthRecord(petId: String, recordId: String) async throws {
+        _ = try await send(.delete("pets/\(petId)/records/\(recordId)")) as OkEnvelope
+    }
+
     // ---- plumbing -----------------------------------------------------------
 
     private func send<T: Decodable>(_ endpoint: Endpoint) async throws -> T {

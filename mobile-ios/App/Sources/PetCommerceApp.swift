@@ -34,6 +34,8 @@ enum Route: Hashable {
     case services
     case bookService(id: String)
     case bookings
+    case passports
+    case passport(petId: String)
 }
 
 struct RootView: View {
@@ -154,7 +156,8 @@ private struct MainTabs: View {
                     onEditPet: { profilePath.append(Route.petProfile(petId: $0, type: nil)) },
                     onAddPet: { profilePath.append(Route.meetPet) },
                     onServices: { profilePath.append(Route.services) },
-                    onBookings: { profilePath.append(Route.bookings) }
+                    onBookings: { profilePath.append(Route.bookings) },
+                    onPassport: { profilePath.append(Route.passports) }
                 )
                 .withRoutes(path: $profilePath, tab: $tab)
             }
@@ -249,6 +252,15 @@ private extension View {
 
             case .bookings:
                 BookingsScreen(onServices: { path.wrappedValue.append(Route.services) })
+
+            case .passports:
+                PassportListScreen(
+                    onPet: { path.wrappedValue.append(Route.passport(petId: $0)) },
+                    onAddPet: { path.wrappedValue.append(Route.meetPet) }
+                )
+
+            case .passport(let petId):
+                PassportScreen(petId: petId)
             }
         }
     }

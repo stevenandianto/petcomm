@@ -381,6 +381,7 @@ struct ProfileScreen: View {
     var onAddPet: () -> Void
     var onServices: () -> Void
     var onBookings: () -> Void
+    var onPassport: () -> Void
 
     var body: some View {
         PcScreen {
@@ -463,6 +464,7 @@ struct ProfileScreen: View {
                         .padding(.top, 8)
                     profileLink("Booking grooming, daycare, klinik", action: onServices)
                     profileLink("Booking-ku", action: onBookings)
+                    profileLink("Pet Passport (vaksin & obat)", action: onPassport)
 
                     PcSecondaryButton(title: "Keluar") {
                         Task { await store.signOut() }

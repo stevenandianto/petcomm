@@ -579,3 +579,44 @@ final class BookingTests: XCTestCase {
         XCTAssertEqual(bookingDays(count: 2, from: now), ["2026-12-15", "2026-12-16"])
     }
 }
+
+// MARK: - Pet Passport
+
+final class PassportTests: XCTestCase {
+
+    func testPassportDecodesHealthAndRecords() async throws {
+        let json = """
+        {"pet":{"id":"p1","name":"Mochi","petType":"cat","weightKg":4.25,"allergies":"ayam"},
+        "records":[{"id":"r1","petId":"p1","kind":"vaccine","name":"Tricat",
+        "givenOn":"2026-01-10","nextDueOn":"2027-01-10","note":"","createdAt":"2026-01-10T03:00:00Z"},
+        {"id":"r2","kind":"flea","name":"Revolution","givenOn":"2026-11-01"}]}
+        """
+        let api = PetCommerceAPI(
+            baseURL: baseURL,
+            transport: StubTransport(status: 200, json: json),
+            tokenStore: InMemoryTokenStore(token: "t")
+        )
+
+        let passport = try await api.passport(petId: "p1")
+
+        XCTAssertEqual(passport.pet.weightKg, 4.25)
+        XCTAssertEqual(passport.pet.allergies, "ayam")
+        XCTAssertEqual(passport.records[0].kindLabel, "Vaksin")
+        XCTAssertEqual(passport.records[1].nextDueOn, "")
+    }
+
+    func testDueStateGradesTheNextDose() {
+        let today = "2026-12-14"
+        XCTAssertNil(dueState("", today: today))
+        XCTAssertEqual(dueState("2026-12-13", today: today), .overdue)
+        XCTAssertEqual(dueState("2026-12-14", today: today), .soon)
+        XCTAssertEqual(dueState("2026-12-28", today: today), .soon)
+        XCTAssertEqual(dueState("2026-12-29", today: today), .ok)
+    }
+
+    /// 20:00 UTC on the 14th is already the 15th in Jakarta.
+    func testTodayIsTheJakartaDay() throws {
+        let now = try XCTUnwrap(parseTimestamp("2026-12-14T20:00:00Z"))
+        XCTAssertEqual(todayInJakarta(now), "2026-12-15")
+    }
+}
