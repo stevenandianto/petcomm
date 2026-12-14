@@ -179,6 +179,23 @@ class PetCommerceRepository(
             onConflict = { ApiException.Conflict(it.error ?: "Pesanan ini nggak sedang menunggu pembayaran.") },
         ) { api.createPayment(orderId) }
 
+    // ---- service bookings (PRD Flow 3) ---------------------------------------
+
+    suspend fun services(): List<Service> = call { api.services() }.services
+
+    /** [date] is YYYY-MM-DD in shop time. */
+    suspend fun slots(serviceId: String, date: String): List<Slot> =
+        call { api.slots(serviceId, date) }.slots
+
+    suspend fun createBooking(serviceId: String, petId: String, startsAt: String, note: String): Booking =
+        call { api.createBooking(BookingRequest(serviceId, petId, startsAt, note)) }.booking
+
+    suspend fun bookings(): List<Booking> = call { api.bookings() }.bookings
+
+    suspend fun cancelBooking(id: String) {
+        call { api.cancelBooking(id) }
+    }
+
     suspend fun confirmReceived(orderId: String) {
         call(
             onConflict = {

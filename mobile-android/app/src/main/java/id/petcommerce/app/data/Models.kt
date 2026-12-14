@@ -337,3 +337,86 @@ fun String?.asInstant(): Instant? =
 /** Human date for the order timeline; null timestamps render as no date at all. */
 fun String?.asShortDateTime(): String? =
     asInstant()?.atZone(ZoneId.systemDefault())?.format(idrGrouping)
+
+// ---- service bookings (PRD Flow 3) -------------------------------------------
+
+/** Bookings are shop times, so they always show in Jakarta time. */
+val ShopZone: ZoneId = ZoneId.of("Asia/Jakarta")
+
+@JsonClass(generateAdapter = true)
+data class Service(
+    val id: String,
+    val kind: String,
+    val name: String,
+    val description: String = "",
+    val price: Long,
+    val durationMinutes: Int,
+    val capacity: Int = 0,
+    /** Empty means any pet type. */
+    val petCategory: String = "",
+) {
+    val kindLabel: String
+        get() = when (kind) {
+            "grooming" -> "Grooming"
+            "daycare" -> "Daycare"
+            "vet" -> "Klinik"
+            else -> kind
+        }
+}
+
+@JsonClass(generateAdapter = true)
+data class Slot(val startsAt: String, val available: Int)
+
+@JsonClass(generateAdapter = true)
+data class Booking(
+    val id: String,
+    val startsAt: String,
+    val price: Long,
+    val note: String = "",
+    // Kept as the wire string: an unknown future status then shows as itself instead
+    // of failing to decode the whole list.
+    val status: String,
+    val service: Service? = null,
+    val pet: Pet? = null,
+) {
+    val statusLabel: String
+        get() = when (status) {
+            "confirmed" -> "Terkonfirmasi"
+            "checked_in" -> "Sudah check-in"
+            "in_progress" -> "Sedang dikerjakan"
+            "ready_for_pickup" -> "Siap dijemput"
+            "completed" -> "Selesai"
+            "cancelled" -> "Dibatalkan"
+            else -> status
+        }
+
+    val canCancel: Boolean
+        get() = status == "confirmed" && (startsAt.asInstant()?.isAfter(Instant.now()) ?: false)
+}
+
+private val slotTime = DateTimeFormatter.ofPattern("HH.mm", Locale.forLanguageTag("id-ID"))
+private val slotDate = DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.forLanguageTag("id-ID"))
+
+fun String?.asSlotTime(): String? = asInstant()?.atZone(ShopZone)?.format(slotTime)
+
+fun String?.asSlotDate(): String? = asInstant()?.atZone(ShopZone)?.format(slotDate)
+
+@JsonClass(generateAdapter = true)
+data class BookingRequest(
+    val serviceId: String,
+    val petId: String,
+    val startsAt: String,
+    val note: String,
+)
+
+@JsonClass(generateAdapter = true)
+data class ServicesEnvelope(val services: List<Service> = emptyList())
+
+@JsonClass(generateAdapter = true)
+data class SlotsEnvelope(val slots: List<Slot> = emptyList())
+
+@JsonClass(generateAdapter = true)
+data class BookingsEnvelope(val bookings: List<Booking> = emptyList())
+
+@JsonClass(generateAdapter = true)
+data class BookingEnvelope(val booking: Booking)

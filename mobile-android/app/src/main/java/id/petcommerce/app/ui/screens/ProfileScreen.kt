@@ -44,6 +44,8 @@ fun ProfileScreen(
     pets: List<Pet>,
     onEditPet: (String) -> Unit,
     onAddPet: () -> Unit,
+    onServices: () -> Unit,
+    onBookings: () -> Unit,
     onSignOut: () -> Unit,
 ) {
     Column(
@@ -126,7 +128,29 @@ fun ProfileScreen(
                 }
             }
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(20.dp))
+            Text("Layanan", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = PcColors.Ink)
+            Spacer(Modifier.height(8.dp))
+            listOf(
+                "Booking grooming, daycare, klinik" to onServices,
+                "Booking-ku" to onBookings,
+            ).forEach { (label, onClick) ->
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(PcColors.Card)
+                        .clickable(onClick = onClick)
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(label, fontWeight = FontWeight.Bold, color = PcColors.Ink)
+                    Text("›", fontWeight = FontWeight.Bold, color = PcColors.Brand)
+                }
+                Spacer(Modifier.height(8.dp))
+            }
+
+            Spacer(Modifier.height(16.dp))
             PcSecondaryButton(
                 text = "Keluar",
                 onClick = onSignOut,

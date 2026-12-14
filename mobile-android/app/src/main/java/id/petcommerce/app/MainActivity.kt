@@ -51,6 +51,8 @@ import id.petcommerce.app.data.PetType
 import id.petcommerce.app.ui.LocalAppContainer
 import id.petcommerce.app.ui.SessionState
 import id.petcommerce.app.ui.SessionViewModel
+import id.petcommerce.app.ui.screens.BookServiceScreen
+import id.petcommerce.app.ui.screens.BookingsScreen
 import id.petcommerce.app.ui.screens.BrowseScreen
 import id.petcommerce.app.ui.screens.CartScreen
 import id.petcommerce.app.ui.screens.CheckoutScreen
@@ -63,6 +65,7 @@ import id.petcommerce.app.ui.screens.PaymentScreen
 import id.petcommerce.app.ui.screens.PetProfileScreen
 import id.petcommerce.app.ui.screens.ProductDetailScreen
 import id.petcommerce.app.ui.screens.ProfileScreen
+import id.petcommerce.app.ui.screens.ServicesScreen
 import id.petcommerce.app.ui.screens.SignInScreen
 import id.petcommerce.app.ui.screens.SignUpScreen
 import id.petcommerce.app.ui.screens.WelcomeScreen
@@ -93,6 +96,9 @@ private object Route {
     const val ORDERS = "orders"
     const val ORDER = "order"
     const val PROFILE = "profile"
+    const val SERVICES = "services"
+    const val BOOK_SERVICE = "bookService"
+    const val BOOKINGS = "bookings"
 }
 
 /** The five bottom-nav destinations (slides 32–39 all show this bar). */
@@ -380,12 +386,43 @@ private fun AppNavigation(session: SessionViewModel, state: SessionState) {
                     pets = user.pets,
                     onEditPet = { petId -> nav.navigate("${Route.PET_PROFILE}?petId=$petId") },
                     onAddPet = { nav.navigate(Route.MEET_PET) },
+                    onServices = { nav.navigate(Route.SERVICES) },
+                    onBookings = { nav.navigate(Route.BOOKINGS) },
                     onSignOut = {
                         session.signOut()
                         nav.navigate(Route.WELCOME) {
                             popUpTo(nav.graph.findStartDestination().id) { inclusive = true }
                         }
                     },
+                )
+            }
+
+            composable(Route.SERVICES) {
+                ServicesScreen(
+                    onBack = { nav.popBackStack() },
+                    onService = { id -> nav.navigate("${Route.BOOK_SERVICE}/$id") },
+                    onMyBookings = { nav.navigate(Route.BOOKINGS) },
+                )
+            }
+
+            composable("${Route.BOOK_SERVICE}/{serviceId}") { entry ->
+                BookServiceScreen(
+                    serviceId = entry.arguments?.getString("serviceId").orEmpty(),
+                    pets = signedIn?.user?.pets.orEmpty(),
+                    onBack = { nav.popBackStack() },
+                    onAddPet = { nav.navigate(Route.MEET_PET) },
+                    onBooked = {
+                        nav.navigate(Route.BOOKINGS) {
+                            popUpTo(Route.SERVICES)
+                        }
+                    },
+                )
+            }
+
+            composable(Route.BOOKINGS) {
+                BookingsScreen(
+                    onBack = { nav.popBackStack() },
+                    onServices = { nav.navigate(Route.SERVICES) { launchSingleTop = true } },
                 )
             }
         }

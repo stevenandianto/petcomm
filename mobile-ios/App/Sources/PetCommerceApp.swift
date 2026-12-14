@@ -31,6 +31,9 @@ enum Route: Hashable {
     case payment(orderId: String)
     case confirmed(orderId: String)
     case order(id: String)
+    case services
+    case bookService(id: String)
+    case bookings
 }
 
 struct RootView: View {
@@ -149,7 +152,9 @@ private struct MainTabs: View {
             NavigationStack(path: $profilePath) {
                 ProfileScreen(
                     onEditPet: { profilePath.append(Route.petProfile(petId: $0, type: nil)) },
-                    onAddPet: { profilePath.append(Route.meetPet) }
+                    onAddPet: { profilePath.append(Route.meetPet) },
+                    onServices: { profilePath.append(Route.services) },
+                    onBookings: { profilePath.append(Route.bookings) }
                 )
                 .withRoutes(path: $profilePath, tab: $tab)
             }
@@ -224,6 +229,26 @@ private extension View {
 
             case .order(let id):
                 OrderDetailScreen(orderId: id)
+
+            case .services:
+                ServicesScreen(
+                    onService: { path.wrappedValue.append(Route.bookService(id: $0)) },
+                    onMyBookings: { path.wrappedValue.append(Route.bookings) }
+                )
+
+            case .bookService(let id):
+                BookServiceScreen(
+                    serviceId: id,
+                    onAddPet: { path.wrappedValue.append(Route.meetPet) },
+                    onBooked: {
+                        // Swap the form for the list, so Back doesn't reopen a sent form.
+                        path.wrappedValue.removeLast()
+                        path.wrappedValue.append(Route.bookings)
+                    }
+                )
+
+            case .bookings:
+                BookingsScreen(onServices: { path.wrappedValue.append(Route.services) })
             }
         }
     }

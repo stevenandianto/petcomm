@@ -1,0 +1,145 @@
+import Foundation
+
+// Service bookings (PRD Flow 3): grooming, daycare and vet at the shop, paid on site.
+
+/// Bookings are shop times, so they always show in Jakarta time whatever the phone says.
+public let shopTimeZone = TimeZone(identifier: "Asia/Jakarta")!
+
+public struct Service: Codable, Identifiable, Equatable, Sendable {
+    public let id: String
+    public let kind: String
+    public let name: String
+    public let description: String
+    public let price: Int
+    public let durationMinutes: Int
+    /// Empty means any pet type.
+    public let petCategory: String
+
+    public var kindLabel: String { serviceKindLabel(kind) }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        kind = try c.decode(String.self, forKey: .kind)
+        name = try c.decode(String.self, forKey: .name)
+        description = try c.decodeIfPresent(String.self, forKey: .description) ?? ""
+        price = try c.decode(Int.self, forKey: .price)
+        durationMinutes = try c.decodeIfPresent(Int.self, forKey: .durationMinutes) ?? 0
+        petCategory = try c.decodeIfPresent(String.self, forKey: .petCategory) ?? ""
+    }
+
+    /// True when this pet may be booked in.
+    public func accepts(_ pet: Pet) -> Bool {
+        petCategory.isEmpty || pet.petType == petCategory
+    }
+}
+
+public func serviceKindLabel(_ kind: String) -> String {
+    switch kind {
+    case "grooming": return "Grooming"
+    case "daycare": return "Daycare"
+    case "vet": return "Klinik"
+    default: return kind
+    }
+}
+
+public struct Slot: Codable, Equatable, Sendable {
+    public let startsAt: String
+    public let available: Int
+}
+
+public struct Booking: Codable, Identifiable, Equatable, Sendable {
+    public let id: String
+    public let startsAt: String
+    public let price: Int
+    public let note: String
+    /// Kept as the wire string: an unknown future status shows as itself instead of
+    /// failing to decode the whole list.
+    public let status: String
+    public let service: Service?
+    public let pet: Pet?
+
+    public var statusLabel: String {
+        switch status {
+        case "confirmed": return "Terkonfirmasi"
+        case "checked_in": return "Sudah check-in"
+        case "in_progress": return "Sedang dikerjakan"
+        case "ready_for_pickup": return "Siap dijemput"
+        case "completed": return "Selesai"
+        case "cancelled": return "Dibatalkan"
+        default: return status
+        }
+    }
+
+    /// The server allows cancelling only a confirmed booking that hasn't started.
+    public func canCancel(now: Date = Date()) -> Bool {
+        guard status == "confirmed", let start = parseTimestamp(startsAt) else { return false }
+        return start > now
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        startsAt = try c.decode(String.self, forKey: .startsAt)
+        price = try c.decodeIfPresent(Int.self, forKey: .price) ?? 0
+        note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
+        status = try c.decode(String.self, forKey: .status)
+        service = try c.decodeIfPresent(Service.self, forKey: .service)
+        pet = try c.decodeIfPresent(Pet.self, forKey: .pet)
+    }
+}
+
+public struct BookingRequest: Encodable, Sendable {
+    public let serviceId: String
+    public let petId: String
+    public let startsAt: String
+    public let note: String
+
+    public init(serviceId: String, petId: String, startsAt: String, note: String) {
+        self.serviceId = serviceId
+        self.petId = petId
+        self.startsAt = startsAt
+        self.note = note
+    }
+}
+
+public struct ServicesEnvelope: Decodable, Sendable { public let services: [Service] }
+public struct SlotsEnvelope: Decodable, Sendable { public let slots: [Slot] }
+public struct BookingsEnvelope: Decodable, Sendable { public let bookings: [Booking] }
+public struct BookingEnvelope: Decodable, Sendable { public let booking: Booking }
+
+private func shopFormatter(_ format: String) -> DateFormatter {
+    let formatter = DateFormatter()
+    formatter.locale = Locale(identifier: "id_ID")
+    formatter.timeZone = shopTimeZone
+    formatter.dateFormat = format
+    return formatter
+}
+
+/// "10.00" — slot times in shop time.
+public func formatSlotTime(_ value: String?) -> String? {
+    parseTimestamp(value).map { shopFormatter("HH.mm").string(from: $0) }
+}
+
+/// "Selasa, 15 Desember" — slot dates in shop time.
+public func formatSlotDate(_ value: String?) -> String? {
+    parseTimestamp(value).map { shopFormatter("EEEE, d MMMM").string(from: $0) }
+}
+
+/// The next `count` days in shop time, as the `YYYY-MM-DD` the slots endpoint takes.
+public func bookingDays(count: Int, from now: Date = Date()) -> [String] {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = shopTimeZone
+    let start = calendar.startOfDay(for: now)
+    let formatter = shopFormatter("yyyy-MM-dd")
+    formatter.calendar = calendar
+    return (0..<count).compactMap { offset in
+        calendar.date(byAdding: .day, value: offset, to: start).map { formatter.string(from: $0) }
+    }
+}
+
+/// "Sel 15" — a day chip for a `YYYY-MM-DD` value.
+public func formatDayChip(_ day: String) -> String {
+    guard let date = shopFormatter("yyyy-MM-dd").date(from: day) else { return day }
+    return shopFormatter("EEE d").string(from: date)
+}
