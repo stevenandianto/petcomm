@@ -176,7 +176,12 @@ export interface Service {
   capacity: number;
   /** Empty means any pet type. */
   petCategory: PetType | "";
+  /** Switched off by the shop: hidden from customers, kept for past bookings. */
+  inactive?: boolean;
 }
+
+/** What the partner dashboard sends to create or change a service. */
+export type ServiceInput = Omit<Service, "id" | "inactive"> & { inactive: boolean };
 
 export interface Slot {
   startsAt: string;
@@ -279,6 +284,49 @@ export function dueState(nextDueOn: string, today = todayInJakarta()): DueState 
   const soon = new Date(`${today}T00:00:00Z`);
   soon.setUTCDate(soon.getUTCDate() + 14);
   return nextDueOn <= soon.toISOString().slice(0, 10) ? "soon" : "ok";
+}
+
+// ---- Partner dashboard -------------------------------------------------------------
+
+export interface PartnerSummary {
+  date: string;
+  bookingsToday: number;
+  bookingsWaiting: number;
+  bookingsInShop: number;
+  bookingsReady: number;
+  ordersToShip: number;
+  /** Orders and bookings paid online today. Pay-at-shop money is not counted. */
+  onlineRevenue: number;
+  lowStock: { id: string; name: string; stock: number }[];
+  lowStockAt: number;
+  customersTotal: number;
+  servicesInactive: number;
+}
+
+export interface CustomerPet {
+  id: string;
+  name: string;
+  petType: PetType;
+  breed: string;
+  allergies: string;
+  vaccineStatus: VaccineStatus;
+  /** Soonest next dose (vaccine, flea or deworm). */
+  nextDueOn?: string;
+}
+
+export interface Customer {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  city: string;
+  joinedAt: string;
+  pets: CustomerPet[];
+  bookings: number;
+  orders: number;
+  spent: number;
+  lastVisitAt?: string;
+  lastOrderAt?: string;
 }
 
 /** "14 Des 2026" for a YYYY-MM-DD day, without shifting it across time zones. */

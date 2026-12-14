@@ -65,7 +65,7 @@ func (h *BookingHandler) validSlot(t time.Time) bool {
 
 // ListServices is public: what can be booked and for how much.
 func (h *BookingHandler) ListServices(c *gin.Context) {
-	query := h.DB.Order("kind, price")
+	query := h.DB.Where("NOT inactive").Order("kind, price")
 	if kind := c.Query("kind"); kind != "" {
 		query = query.Where("kind = ?", kind)
 	}
@@ -97,7 +97,7 @@ func (h *BookingHandler) Slots(c *gin.Context) {
 	}
 
 	var service models.Service
-	if err := h.DB.First(&service, "id = ?", id).Error; err != nil {
+	if err := h.DB.First(&service, "id = ? AND NOT inactive", id).Error; err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Layanan tidak ditemukan."})
 		return
 	}
@@ -161,7 +161,7 @@ func (h *BookingHandler) Create(c *gin.Context) {
 	err := h.DB.Transaction(func(tx *gorm.DB) error {
 		var service models.Service
 		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).
-			First(&service, "id = ?", req.ServiceID).Error; err != nil {
+			First(&service, "id = ? AND NOT inactive", req.ServiceID).Error; err != nil {
 			return errServiceNotFound
 		}
 
@@ -280,10 +280,19 @@ func (h *BookingHandler) Cancel(c *gin.Context) {
 }
 
 // AdminList is the shop's queue, soonest first. Bounded like the admin order list.
+// ?date=YYYY-MM-DD narrows it to one Jakarta day.
 func (h *BookingHandler) AdminList(c *gin.Context) {
 	query := h.DB.Preload("Service").Preload("Pet").Order("starts_at asc")
 	if status := c.Query("status"); status != "" {
 		query = query.Where("status = ?", status)
+	}
+	if date := c.Query("date"); date != "" {
+		day, err := time.ParseInLocation(dayLayout, date, jakarta)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Tanggal tidak valid."})
+			return
+		}
+		query = query.Where("starts_at >= ? AND starts_at < ?", day, day.AddDate(0, 0, 1))
 	}
 	const limit = 200
 	var bookings []models.Booking

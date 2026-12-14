@@ -2,15 +2,18 @@ import {
   Address,
   Booking,
   BookingStatus,
+  Customer,
   HealthRecord,
   HealthRecordKind,
   Order,
+  PartnerSummary,
   OrderStatus,
   Pet,
   PetType,
   Product,
   ProductCategory,
   Service,
+  ServiceInput,
   ShippingQuote,
   Slot,
   User,
@@ -311,15 +314,36 @@ export const api = {
         method: "PUT",
         body: JSON.stringify(body),
       }),
-    listBookings: (status?: BookingStatus) =>
-      request<{ bookings: Booking[]; limit: number }>(
-        `/admin/bookings${status ? `?status=${status}` : ""}`
-      ),
+    listBookings: (filter: { status?: BookingStatus; date?: string } = {}) => {
+      const params = new URLSearchParams();
+      if (filter.status) params.set("status", filter.status);
+      if (filter.date) params.set("date", filter.date);
+      const qs = params.toString();
+      return request<{ bookings: Booking[]; limit: number }>(
+        `/admin/bookings${qs ? `?${qs}` : ""}`
+      );
+    },
     advanceBooking: (id: string) =>
       request<{ status: BookingStatus }>(`/admin/bookings/${id}/advance`, {
         method: "POST",
       }),
     cancelBooking: (id: string) =>
       request<{ ok: boolean }>(`/admin/bookings/${id}/cancel`, { method: "POST" }),
+    summary: () => request<PartnerSummary>("/admin/summary"),
+    listServices: () => request<{ services: Service[] }>("/admin/services"),
+    createService: (body: ServiceInput) =>
+      request<{ service: Service }>("/admin/services", {
+        method: "POST",
+        body: JSON.stringify(body),
+      }),
+    updateService: (id: string, body: ServiceInput) =>
+      request<{ service: Service }>(`/admin/services/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(body),
+      }),
+    listCustomers: (q?: string) =>
+      request<{ customers: Customer[]; limit: number }>(
+        `/admin/customers${q ? `?q=${encodeURIComponent(q)}` : ""}`
+      ),
   },
 };

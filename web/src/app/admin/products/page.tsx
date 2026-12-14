@@ -152,11 +152,11 @@ export default function AdminProductsPage() {
         <div>
           <h1 className="font-display text-3xl font-extrabold">Produk</h1>
           <p className="mt-1 text-sm text-ink-500">
-            {products.length} in the catalog
+            {products.length} produk di katalog
           </p>
         </div>
         <button onClick={startCreate} className="btn-primary btn-sm">
-          + Add product
+          + Tambah produk
         </button>
       </div>
 

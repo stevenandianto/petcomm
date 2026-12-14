@@ -102,6 +102,7 @@ func main() {
 	orderH := &handlers.OrderHandler{DB: db, Shipping: shipping, Payments: payments}
 	paymentH := &handlers.PaymentHandler{DB: db, ServerKey: cfg.MidtransServerKey}
 	adminH := &handlers.AdminHandler{DB: db}
+	partnerH := &handlers.PartnerHandler{DB: db}
 	addressH := &handlers.AddressHandler{DB: db}
 	shippingH := &handlers.ShippingHandler{Shipping: shipping}
 	bookingH := &handlers.BookingHandler{DB: db, Payments: payments, FinishURL: cfg.BookingFinishURL}
@@ -219,6 +220,11 @@ func main() {
 			admin.GET("/bookings", bookingH.AdminList)
 			admin.POST("/bookings/:id/advance", bookingH.Advance)
 			admin.POST("/bookings/:id/cancel", bookingH.AdminCancel)
+			admin.GET("/summary", partnerH.Summary)
+			admin.GET("/services", partnerH.ListServices)
+			admin.POST("/services", partnerH.CreateService)
+			admin.PUT("/services/:id", partnerH.UpdateService)
+			admin.GET("/customers", partnerH.Customers)
 		}
 	}
 
