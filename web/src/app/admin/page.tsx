@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { AdminShell } from "@/components/AdminShell";
+import { useAuth } from "@/components/AuthProvider";
 import { BookingStatusPill } from "@/components/BookingStatusPill";
 import { VaccinePill } from "@/components/VaccinePill";
 import { api, ApiError } from "@/lib/api";
@@ -16,6 +17,8 @@ import {
 
 /** The partner dashboard's front page: what needs the shop today. */
 export default function AdminTodayPage() {
+  // Staff of one partner shop: no online-shop orders or stock to look after.
+  const isStaff = useAuth().user?.role === "partner";
   const [summary, setSummary] = useState<PartnerSummary | null>(null);
   const [queue, setQueue] = useState<Booking[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -30,7 +33,7 @@ export default function AdminTodayPage() {
     } catch (err) {
       setError(
         err instanceof ApiError && err.status === 403
-          ? "Akun ini tidak punya peran admin."
+          ? "Akun ini tidak punya akses ke dashboard mitra."
           : "Ringkasan gagal dimuat."
       );
     }
@@ -63,12 +66,21 @@ export default function AdminTodayPage() {
               note={`${summary.bookingsReady} siap dijemput`}
               href="/admin/bookings"
             />
-            <Stat
-              label="Pesanan perlu dikirim"
-              value={summary.ordersToShip}
-              note="sudah dibayar"
-              href="/admin/orders"
-            />
+            {isStaff ? (
+              <Stat
+                label="Pelanggan toko"
+                value={summary.customersTotal}
+                note="pernah booking di sini"
+                href="/admin/customers"
+              />
+            ) : (
+              <Stat
+                label="Pesanan perlu dikirim"
+                value={summary.ordersToShip}
+                note="sudah dibayar"
+                href="/admin/orders"
+              />
+            )}
             <Stat
               label="Masuk online hari ini"
               value={formatIDR(summary.onlineRevenue)}
@@ -100,6 +112,9 @@ export default function AdminTodayPage() {
                         <p className="font-semibold">
                           {b.pet?.name} · {b.service?.name}
                         </p>
+                        {!isStaff && b.service?.partner && (
+                          <p className="text-xs text-ink-500">{b.service.partner.name}</p>
+                        )}
                         <p className="text-xs text-ink-500">
                           {b.paidAt ? "Lunas online" : "Bayar di tempat"}
                         </p>
@@ -113,35 +128,41 @@ export default function AdminTodayPage() {
             </section>
 
             <section className="card rounded-lg p-5">
-              <h2 className="font-display text-xl font-extrabold">Stok menipis</h2>
-              <p className="mt-1 text-xs text-ink-500">Sisa {summary.lowStockAt} atau kurang</p>
-              {summary.lowStock.length === 0 ? (
-                <p className="mt-4 text-sm text-ink-500">Semua stok aman.</p>
-              ) : (
-                <ul className="mt-4 space-y-2 text-sm">
-                  {summary.lowStock.map((p) => (
-                    <li key={p.id} className="flex justify-between gap-3">
-                      <span className="truncate">{p.name}</span>
-                      <span className={`font-semibold ${p.stock === 0 ? "text-accent-coral" : ""}`}>
-                        {p.stock === 0 ? "Habis" : p.stock}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+              {!isStaff && (
+                <>
+                  <h2 className="font-display text-xl font-extrabold">Stok menipis</h2>
+                  <p className="mt-1 text-xs text-ink-500">Sisa {summary.lowStockAt} atau kurang</p>
+                  {summary.lowStock.length === 0 ? (
+                    <p className="mt-4 text-sm text-ink-500">Semua stok aman.</p>
+                  ) : (
+                    <ul className="mt-4 space-y-2 text-sm">
+                      {summary.lowStock.map((p) => (
+                        <li key={p.id} className="flex justify-between gap-3">
+                          <span className="truncate">{p.name}</span>
+                          <span className={`font-semibold ${p.stock === 0 ? "text-accent-coral" : ""}`}>
+                            {p.stock === 0 ? "Habis" : p.stock}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <Link
+                    href="/admin/products"
+                    className="mt-4 inline-block text-sm font-semibold text-brand"
+                  >
+                    Atur stok
+                  </Link>
+                </>
               )}
-              <Link
-                href="/admin/products"
-                className="mt-4 inline-block text-sm font-semibold text-brand"
-              >
-                Atur stok
-              </Link>
 
-              <div className="mt-6 border-t border-cream-200 pt-4 text-sm text-ink-700">
+              <div
+                className={`text-sm text-ink-700 ${isStaff ? "" : "mt-6 border-t border-cream-200 pt-4"}`}
+              >
                 <p>
                   <Link href="/admin/customers" className="font-semibold text-brand">
                     {summary.customersTotal} pelanggan
                   </Link>{" "}
-                  terdaftar
+                  {isStaff ? "pernah booking di tokomu" : "terdaftar"}
                 </p>
                 {summary.servicesInactive > 0 && (
                   <p className="mt-1">

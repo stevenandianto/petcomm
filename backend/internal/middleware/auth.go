@@ -95,6 +95,34 @@ func (a *Auth) RequireAdmin(db *gorm.DB) gin.HandlerFunc {
 	}
 }
 
+// RequireStaff gates the partner dashboard: the platform admin, who sees every shop,
+// or a partner shop's staff, who see only theirs. For staff it sets "partnerID" for
+// the handlers to scope by. Re-read from the database like RequireAdmin, so moving
+// or removing a staff login takes effect at once.
+func (a *Auth) RequireStaff(db *gorm.DB) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		userID, ok := c.Get("userID")
+		if !ok {
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Kamu perlu masuk dulu."})
+			return
+		}
+		var user models.User
+		if err := db.Select("id", "role", "partner_id").First(&user, "id = ?", userID).Error; err != nil {
+			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "Kamu tidak punya akses ke halaman ini."})
+			return
+		}
+		switch {
+		case user.Role == models.RoleAdmin:
+		case user.Role == models.RolePartner && user.PartnerID != nil:
+			c.Set("partnerID", *user.PartnerID)
+		default:
+			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "Butuh akun admin atau staf toko mitra."})
+			return
+		}
+		c.Next()
+	}
+}
+
 func (a *Auth) extractToken(c *gin.Context) string {
 	if cookie, err := c.Cookie("pc_token"); err == nil && cookie != "" {
 		return cookie

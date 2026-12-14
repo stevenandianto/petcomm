@@ -8,6 +8,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { api, ApiError } from "@/lib/api";
 import {
   formatIDR,
+  shopLabel,
   formatSlotDate,
   formatSlotTime,
   PET_TYPE_LABEL,
@@ -121,6 +122,16 @@ export default function BookServicePage() {
         {service && (
           <>
             <h1 className="mt-3 font-display text-4xl font-extrabold">{service.name}</h1>
+            {service.partner && (
+              <p className="mt-1 font-semibold text-ink-700">
+                di {shopLabel(service.partner)}
+                {service.partner.address && (
+                  <span className="block text-sm font-normal text-ink-500">
+                    {service.partner.address}
+                  </span>
+                )}
+              </p>
+            )}
             <p className="mt-2 text-ink-500">{service.description}</p>
             <p className="mt-2 font-display text-xl font-extrabold">
               {formatIDR(service.price)}{" "}

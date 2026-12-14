@@ -2,11 +2,13 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AdminShell } from "@/components/AdminShell";
+import { useAuth } from "@/components/AuthProvider";
 import { api, ApiError } from "@/lib/api";
 import {
   PET_TYPE_LABEL,
   SERVICE_KIND_LABEL,
   formatIDR,
+  type PartnerRow,
   type PetType,
   type Service,
   type ServiceInput,
@@ -42,6 +44,10 @@ function toInput(s: Service): ServiceInput {
 
 /** The shop's bookable services: add, change prices, switch off. */
 export default function AdminServicesPage() {
+  // The admin runs every shop's services, so they pick the shop for a new one;
+  // a shop's staff always add to their own.
+  const isAdmin = useAuth().user?.role === "admin";
+  const [partners, setPartners] = useState<PartnerRow[]>([]);
   const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -61,7 +67,7 @@ export default function AdminServicesPage() {
     } catch (err) {
       setError(
         err instanceof ApiError && err.status === 403
-          ? "Akun ini tidak punya peran admin."
+          ? "Akun ini tidak punya akses ke dashboard mitra."
           : "Layanan gagal dimuat."
       );
     } finally {
@@ -73,9 +79,17 @@ export default function AdminServicesPage() {
     void load();
   }, [load]);
 
+  useEffect(() => {
+    if (!isAdmin) return;
+    api.admin
+      .listPartners()
+      .then(({ partners }) => setPartners(partners))
+      .catch(() => setError("Daftar toko mitra gagal dimuat."));
+  }, [isAdmin]);
+
   function startCreate() {
     setEditingId(null);
-    setForm(EMPTY);
+    setForm(isAdmin ? { ...EMPTY, partnerId: partners[0]?.id } : EMPTY);
     setFormError(null);
     setShowForm(true);
   }
@@ -143,6 +157,25 @@ export default function AdminServicesPage() {
           <h2 className="font-display text-xl font-extrabold">
             {editingId ? "Ubah layanan" : "Layanan baru"}
           </h2>
+
+          {isAdmin && !editingId && (
+            <label className="mt-4 block">
+              <span className={label}>Toko mitra</span>
+              <select
+                required
+                value={form.partnerId ?? ""}
+                onChange={(e) => setForm({ ...form, partnerId: e.target.value })}
+                className="field mt-1.5"
+              >
+                {partners.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                    {p.city && ` · ${p.city}`}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <label className="block">
@@ -286,6 +319,9 @@ export default function AdminServicesPage() {
                       {SERVICE_KIND_LABEL[s.kind] ?? s.kind}
                       {s.inactive && " · nonaktif"}
                     </span>
+                    {isAdmin && s.partner && (
+                      <span className="block text-xs text-ink-500">{s.partner.name}</span>
+                    )}
                   </td>
                   <td className="px-5 py-3">
                     {s.petCategory ? PET_TYPE_LABEL[s.petCategory] : "Semua"}

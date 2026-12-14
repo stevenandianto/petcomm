@@ -10,14 +10,34 @@ import (
 // Schema mirrors the PRD ERD: users 1—* pets, products, orders 1—* order_items.
 
 // UserRole gates the Admin panel endpoints (PRD §4). Registration always yields
-// RoleCustomer; RoleAdmin is granted out-of-band (see database.EnsureAdmin) so it
-// can never be self-assigned through the public API.
+// RoleCustomer; RoleAdmin is granted out-of-band (see database.EnsureAdmin) and
+// RolePartner only by an admin, so neither can be self-assigned through the public API.
 type UserRole string
 
 const (
 	RoleCustomer UserRole = "customer"
 	RoleAdmin    UserRole = "admin"
+	// RolePartner is a partner shop's staff login: the dashboard for that one shop
+	// (its bookings, services and customers), never the platform's products or orders.
+	RolePartner UserRole = "partner"
 )
+
+// Partner is one shop on the platform (PRD: grooming, hotel and vet partners). Its
+// services are what customers book; its staff log in with RolePartner.
+type Partner struct {
+	ID        uuid.UUID `gorm:"type:uuid;primaryKey" json:"id"`
+	Name      string    `gorm:"not null" json:"name"`
+	City      string    `gorm:"not null;default:''" json:"city"`
+	Address   string    `gorm:"not null;default:''" json:"address"`
+	CreatedAt time.Time `json:"createdAt"`
+}
+
+func (p *Partner) BeforeCreate(*gorm.DB) error {
+	if p.ID == uuid.Nil {
+		p.ID = uuid.New()
+	}
+	return nil
+}
 
 type User struct {
 	ID           uuid.UUID `gorm:"type:uuid;primaryKey" json:"id"`
@@ -25,6 +45,8 @@ type User struct {
 	Name         string    `gorm:"not null" json:"name"`
 	PasswordHash string    `gorm:"not null" json:"-"`
 	Role         UserRole  `gorm:"not null;default:'customer'" json:"role"`
+	// PartnerID is the shop a RolePartner login works for; nil for everyone else.
+	PartnerID *uuid.UUID `gorm:"type:uuid;index" json:"partnerId,omitempty"`
 	// Collected at sign-up (design slide 23) and used to prefill checkout. Stored
 	// rather than discarded: the sign-up form asks for both, and dropping input the
 	// user typed is how destCity used to behave.
@@ -224,11 +246,12 @@ func (oi *OrderItem) BeforeCreate(*gorm.DB) error {
 // ServiceKinds are the three Services categories in the PRD (Menu 2).
 var ServiceKinds = []string{"grooming", "daycare", "vet"}
 
-// Service is one bookable package (PRD Flow 3: "pilih paket layanan"). Single-shop
-// for now: the shop manages its own services in the partner dashboard, but there is
-// one shop, so no partner_id yet.
+// Service is one bookable package (PRD Flow 3: "pilih paket layanan") offered by one
+// partner shop, which manages it in the partner dashboard.
 type Service struct {
 	ID          uuid.UUID `gorm:"type:uuid;primaryKey" json:"id"`
+	PartnerID   uuid.UUID `gorm:"type:uuid;index;not null" json:"partnerId"`
+	Partner     *Partner  `json:"partner,omitempty"`
 	Kind        string    `gorm:"index;not null" json:"kind"` // grooming|daycare|vet
 	Name        string    `gorm:"not null" json:"name"`
 	Description string    `json:"description"`

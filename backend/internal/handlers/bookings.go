@@ -63,11 +63,36 @@ func (h *BookingHandler) validSlot(t time.Time) bool {
 	return t.After(now) && t.Before(now.AddDate(0, 0, bookingDaysAhead+1))
 }
 
-// ListServices is public: what can be booked and for how much.
+// staffPartner is the shop a partner staff login is limited to. ok is false for the
+// platform admin, who sees every shop. Set by middleware.RequireStaff.
+func staffPartner(c *gin.Context) (uuid.UUID, bool) {
+	v, ok := c.Get("partnerID")
+	if !ok {
+		return uuid.Nil, false
+	}
+	id, ok := v.(uuid.UUID)
+	return id, ok
+}
+
+// servicesOf is the ids of one shop's services, for "service_id IN (?)".
+func servicesOf(db *gorm.DB, partnerID uuid.UUID) *gorm.DB {
+	return db.Model(&models.Service{}).Select("id").Where("partner_id = ?", partnerID)
+}
+
+// ListServices is public: what can be booked, at which shop and for how much.
+// ?partnerId= narrows it to one shop.
 func (h *BookingHandler) ListServices(c *gin.Context) {
-	query := h.DB.Where("NOT inactive").Order("kind, price")
+	query := h.DB.Preload("Partner").Where("NOT inactive").Order("kind, price")
 	if kind := c.Query("kind"); kind != "" {
 		query = query.Where("kind = ?", kind)
+	}
+	if p := c.Query("partnerId"); p != "" {
+		id, err := uuid.Parse(p)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "ID toko tidak valid."})
+			return
+		}
+		query = query.Where("partner_id = ?", id)
 	}
 	var services []models.Service
 	if err := query.Find(&services).Error; err != nil {
@@ -210,6 +235,12 @@ func (h *BookingHandler) Create(c *gin.Context) {
 		return nil
 	})
 
+	if err == nil {
+		var shop models.Partner
+		if h.DB.First(&shop, "id = ?", booking.Service.PartnerID).Error == nil {
+			booking.Service.Partner = &shop
+		}
+	}
 	switch {
 	case err == nil:
 		c.JSON(http.StatusCreated, gin.H{"booking": booking})
@@ -231,7 +262,7 @@ func (h *BookingHandler) Create(c *gin.Context) {
 func (h *BookingHandler) List(c *gin.Context) {
 	userID := c.MustGet("userID").(uuid.UUID)
 	var bookings []models.Booking
-	if err := h.DB.Preload("Service").Preload("Pet").
+	if err := h.DB.Preload("Service.Partner").Preload("Pet").
 		Where("user_id = ?", userID).Order("starts_at desc").
 		Find(&bookings).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Booking gagal dimuat."})
@@ -280,9 +311,12 @@ func (h *BookingHandler) Cancel(c *gin.Context) {
 }
 
 // AdminList is the shop's queue, soonest first. Bounded like the admin order list.
-// ?date=YYYY-MM-DD narrows it to one Jakarta day.
+// ?date=YYYY-MM-DD narrows it to one Jakarta day. Staff see only their shop's.
 func (h *BookingHandler) AdminList(c *gin.Context) {
-	query := h.DB.Preload("Service").Preload("Pet").Order("starts_at asc")
+	query := h.DB.Preload("Service.Partner").Preload("Pet").Order("starts_at asc")
+	if shop, ok := staffPartner(c); ok {
+		query = query.Where("service_id IN (?)", servicesOf(h.DB, shop))
+	}
 	if status := c.Query("status"); status != "" {
 		query = query.Where("status = ?", status)
 	}
@@ -316,7 +350,11 @@ func (h *BookingHandler) Advance(c *gin.Context) {
 		return
 	}
 	var booking models.Booking
-	if err := h.DB.First(&booking, "id = ?", id).Error; err != nil {
+	find := h.DB.Where("id = ?", id)
+	if shop, ok := staffPartner(c); ok {
+		find = find.Where("service_id IN (?)", servicesOf(h.DB, shop))
+	}
+	if err := find.First(&booking).Error; err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Booking tidak ditemukan."})
 		return
 	}
@@ -346,9 +384,11 @@ func (h *BookingHandler) AdminCancel(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "ID booking tidak valid."})
 		return
 	}
-	res := h.DB.Model(&models.Booking{}).
-		Where("id = ? AND status = ?", id, models.BookingConfirmed).
-		Updates(map[string]interface{}{"status": models.BookingCancelled, "cancelled_at": h.now()})
+	update := h.DB.Model(&models.Booking{}).Where("id = ? AND status = ?", id, models.BookingConfirmed)
+	if shop, ok := staffPartner(c); ok {
+		update = update.Where("service_id IN (?)", servicesOf(h.DB, shop))
+	}
+	res := update.Updates(map[string]interface{}{"status": models.BookingCancelled, "cancelled_at": h.now()})
 	if res.Error != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Booking gagal dibatalkan."})
 		return

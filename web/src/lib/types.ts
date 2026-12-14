@@ -42,13 +42,16 @@ export interface Pet {
   allergies?: string;
 }
 
-export type UserRole = "customer" | "admin";
+/** partner: a partner shop's staff, who run that one shop's dashboard. */
+export type UserRole = "customer" | "admin" | "partner";
 
 export interface User {
   id: string;
   email: string;
   name: string;
   role: UserRole;
+  /** The shop a partner staff login works for. */
+  partnerId?: string;
   phone?: string;
   city?: string;
   marketingOptIn?: boolean;
@@ -166,8 +169,28 @@ export const SERVICE_KIND_LABEL: Record<ServiceKind, string> = {
   vet: "Klinik",
 };
 
+/** A partner shop whose services customers book. */
+export interface Partner {
+  id: string;
+  name: string;
+  city: string;
+  address: string;
+}
+
+/** "Paw Spa · Bandung", or just the name when no city is set. */
+export const shopLabel = (p?: Partner | null) =>
+  p ? [p.name, p.city].filter(Boolean).join(" · ") : "";
+
+/** A shop as the admin sees it: its active services and staff logins. */
+export interface PartnerRow extends Partner {
+  services: number;
+  staff: { id: string; name: string; email: string }[];
+}
+
 export interface Service {
   id: string;
+  partnerId: string;
+  partner?: Partner;
   kind: ServiceKind;
   name: string;
   description: string;
@@ -181,7 +204,11 @@ export interface Service {
 }
 
 /** What the partner dashboard sends to create or change a service. */
-export type ServiceInput = Omit<Service, "id" | "inactive"> & { inactive: boolean };
+export type ServiceInput = Omit<Service, "id" | "inactive" | "partner" | "partnerId"> & {
+  inactive: boolean;
+  /** Which shop a new service is for. The admin picks it; staff always add to their own. */
+  partnerId?: string;
+};
 
 export interface Slot {
   startsAt: string;

@@ -67,7 +67,7 @@ function AdminBookings() {
     } catch (err) {
       setError(
         err instanceof ApiError && err.status === 403
-          ? "Akun ini tidak punya peran admin."
+          ? "Akun ini tidak punya akses ke dashboard mitra."
           : "Booking gagal dimuat."
       );
     } finally {
@@ -156,6 +156,9 @@ function AdminBookings() {
                     "bayar di tempat"
                   )}
                 </p>
+                {b.service?.partner && (
+                  <p className="mt-1 text-xs text-ink-400">{b.service.partner.name}</p>
+                )}
                 {b.paidAt && b.status === "cancelled" && (
                   <p className="mt-1 text-sm font-semibold text-accent-coral">
                     Dibatalkan setelah dibayar: perlu refund.

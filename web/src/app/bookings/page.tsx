@@ -8,7 +8,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { BookingStatusPill } from "@/components/BookingStatusPill";
 import { VaccinePill } from "@/components/VaccinePill";
 import { api, ApiError } from "@/lib/api";
-import { formatIDR, formatSlotDate, formatSlotTime, type Booking } from "@/lib/types";
+import { formatIDR, formatSlotDate, formatSlotTime, shopLabel, type Booking } from "@/lib/types";
 
 function BookingsList() {
   const params = useSearchParams();
@@ -111,6 +111,9 @@ function BookingsList() {
                   <p className="font-display text-lg font-extrabold">
                     {b.service?.name ?? "Layanan"}
                   </p>
+                  {b.service?.partner && (
+                    <p className="text-sm font-semibold text-ink-700">{shopLabel(b.service.partner)}</p>
+                  )}
                   <p className="mt-1 text-sm text-ink-500">
                     {b.pet?.name ? `${b.pet.name} · ` : ""}
                     {formatSlotDate(b.startsAt)}, jam {formatSlotTime(b.startsAt)}

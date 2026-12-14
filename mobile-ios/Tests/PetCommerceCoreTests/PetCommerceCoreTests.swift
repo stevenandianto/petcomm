@@ -528,7 +528,8 @@ final class BookingTests: XCTestCase {
         {"bookings":[{"id":"b1","userId":"u1","petId":"p1","serviceId":"s1",
         "startsAt":"2026-12-15T03:00:00Z","price":85000,"note":"","status":"confirmed",
         "service":{"id":"s1","kind":"grooming","name":"Mandi","price":85000,
-        "durationMinutes":60,"capacity":2,"petCategory":"cat"},
+        "durationMinutes":60,"capacity":2,"petCategory":"cat",
+        "partnerId":"sh1","partner":{"id":"sh1","name":"Paw Spa","city":"Bandung"}},
         "pet":{"id":"p1","name":"Mochi","petType":"cat"}},
         {"id":"b2","startsAt":"2026-12-10T03:00:00Z","price":1,"status":"on_hold"}]}
         """
@@ -542,6 +543,8 @@ final class BookingTests: XCTestCase {
 
         XCTAssertEqual(bookings.count, 2)
         XCTAssertEqual(bookings[0].service?.kindLabel, "Grooming")
+        XCTAssertEqual(bookings[0].service?.shopLabel, "Paw Spa · Bandung")
+        XCTAssertEqual(bookings[0].service?.partner?.address, "")
         XCTAssertEqual(bookings[0].pet?.name, "Mochi")
         XCTAssertEqual(bookings[0].statusLabel, "Terkonfirmasi")
         // An unknown status shows as itself instead of emptying the list.

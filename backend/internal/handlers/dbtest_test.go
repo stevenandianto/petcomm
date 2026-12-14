@@ -82,7 +82,7 @@ func requireDB(t *testing.T) *gorm.DB {
 // IDENTITY keeps sequences from drifting across runs.
 func truncateAll(t *testing.T, db *gorm.DB) {
 	t.Helper()
-	err := db.Exec(`TRUNCATE TABLE health_records, bookings, services, order_items, orders, addresses, pets, products, users RESTART IDENTITY CASCADE`).Error
+	err := db.Exec(`TRUNCATE TABLE health_records, bookings, services, partners, order_items, orders, addresses, pets, products, users RESTART IDENTITY CASCADE`).Error
 	if err != nil {
 		t.Fatalf("truncate: %v", err)
 	}

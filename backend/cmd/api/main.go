@@ -218,14 +218,26 @@ func main() {
 			admin.GET("/orders", adminH.ListOrders)
 			admin.GET("/orders/paid", adminH.ListPaidOrders)
 			admin.PUT("/orders/:id/ship", adminH.ShipOrder)
-			admin.GET("/bookings", bookingH.AdminList)
-			admin.POST("/bookings/:id/advance", bookingH.Advance)
-			admin.POST("/bookings/:id/cancel", bookingH.AdminCancel)
-			admin.GET("/summary", partnerH.Summary)
-			admin.GET("/services", partnerH.ListServices)
-			admin.POST("/services", partnerH.CreateService)
-			admin.PUT("/services/:id", partnerH.UpdateService)
-			admin.GET("/customers", partnerH.Customers)
+			admin.GET("/partners", partnerH.ListPartners)
+			admin.POST("/partners", partnerH.CreatePartner)
+			admin.PUT("/partners/:id", partnerH.UpdatePartner)
+			admin.POST("/partners/:id/staff", partnerH.AddStaff)
+			admin.DELETE("/partners/:id/staff/:userId", partnerH.RemoveStaff)
+		}
+
+		// Partner dashboard: the admin sees every shop, a partner shop's staff only
+		// their own (RequireStaff sets which; the handlers scope by it).
+		staff := v1.Group("/admin")
+		staff.Use(auth.Required(), auth.RequireStaff(db))
+		{
+			staff.GET("/bookings", bookingH.AdminList)
+			staff.POST("/bookings/:id/advance", bookingH.Advance)
+			staff.POST("/bookings/:id/cancel", bookingH.AdminCancel)
+			staff.GET("/summary", partnerH.Summary)
+			staff.GET("/services", partnerH.ListServices)
+			staff.POST("/services", partnerH.CreateService)
+			staff.PUT("/services/:id", partnerH.UpdateService)
+			staff.GET("/customers", partnerH.Customers)
 		}
 	}
 

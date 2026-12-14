@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AdminShell } from "@/components/AdminShell";
+import { useAuth } from "@/components/AuthProvider";
 import { DueBadge } from "@/components/DueBadge";
 import { VaccinePill } from "@/components/VaccinePill";
 import { api, ApiError } from "@/lib/api";
@@ -9,6 +10,8 @@ import { PET_TYPE_LABEL, formatIDR, formatSlotDate, type Customer } from "@/lib/
 
 /** The customer database (PRD §3): who they are, their pets and their history. */
 export default function AdminCustomersPage() {
+  // Staff see people who booked with their shop; online-shop orders stay with the admin.
+  const isStaff = useAuth().user?.role === "partner";
   const [query, setQuery] = useState("");
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [limit, setLimit] = useState(0);
@@ -27,7 +30,7 @@ export default function AdminCustomersPage() {
       } catch (err) {
         setError(
           err instanceof ApiError && err.status === 403
-            ? "Akun ini tidak punya peran admin."
+            ? "Akun ini tidak punya akses ke dashboard mitra."
             : "Pelanggan gagal dimuat."
         );
       } finally {
@@ -76,8 +79,9 @@ export default function AdminCustomersPage() {
               </div>
               <div className="text-right text-sm text-ink-700">
                 <p>
-                  {c.bookings} booking · {c.orders} pesanan
-                  {c.spent > 0 && ` · ${formatIDR(c.spent)}`}
+                  {c.bookings} booking
+                  {!isStaff && ` · ${c.orders} pesanan`}
+                  {!isStaff && c.spent > 0 && ` · ${formatIDR(c.spent)}`}
                 </p>
                 <p className="mt-1 text-xs text-ink-500">
                   {c.lastVisitAt
