@@ -6,8 +6,9 @@ import { useAuth } from "./AuthProvider";
 import { Logo } from "./Logo";
 
 /**
- * Chrome and access check for the partner dashboard (PRD §3, §4). One shop for now,
- * so the partner is whoever holds the admin role.
+ * Chrome and access check for the partner dashboard (PRD §3, §4). The platform admin
+ * sees every shop plus the online shop's orders and products; a partner shop's staff
+ * see only their shop's bookings, services and customers.
  *
  * The check here is presentational. Every admin endpoint is role-gated on the server,
  * and that gate reads the role from the database rather than the token — so hiding
@@ -15,13 +16,17 @@ import { Logo } from "./Logo";
  * keeping customers out.
  */
 const TABS = [
-  { href: "/admin", label: "Hari ini" },
-  { href: "/admin/bookings", label: "Booking" },
-  { href: "/admin/orders", label: "Pesanan" },
-  { href: "/admin/services", label: "Layanan" },
-  { href: "/admin/products", label: "Produk" },
-  { href: "/admin/customers", label: "Pelanggan" },
+  { href: "/admin", label: "Hari ini", staff: true },
+  { href: "/admin/bookings", label: "Booking", staff: true },
+  { href: "/admin/orders", label: "Pesanan", staff: false },
+  { href: "/admin/services", label: "Layanan", staff: true },
+  { href: "/admin/products", label: "Produk", staff: false },
+  { href: "/admin/customers", label: "Pelanggan", staff: true },
+  { href: "/admin/partners", label: "Mitra", staff: false },
 ];
+
+const isTabActive = (href: string, pathname: string | null) =>
+  href === "/admin" ? pathname === "/admin" : !!pathname?.startsWith(href);
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const { user, status } = useAuth();
@@ -47,12 +52,24 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     );
   }
 
-  if (user.role !== "admin") {
+  if (user.role !== "admin" && user.role !== "partner") {
     return (
       <AdminMessage
-        title="Bukan akun admin"
-        body={`${user.email} adalah akun pelanggan. Minta pengelola server ini memberi peran admin. Peran ini diatur saat server dijalankan, bukan lewat aplikasi.`}
+        title="Bukan akun mitra"
+        body={`${user.email} adalah akun pelanggan. Staf toko mitra dapat akun dari admin PetCommerce.`}
         action={{ href: "/home", label: "Kembali ke toko" }}
+      />
+    );
+  }
+
+  const isStaff = user.role === "partner";
+  const tabs = TABS.filter((tab) => !isStaff || tab.staff);
+  if (isStaff && TABS.some((tab) => !tab.staff && isTabActive(tab.href, pathname))) {
+    return (
+      <AdminMessage
+        title="Khusus admin"
+        body="Halaman ini cuma untuk admin PetCommerce. Akun staf mengelola booking, layanan dan pelanggan tokonya sendiri."
+        action={{ href: "/admin", label: "Ke dashboard toko" }}
       />
     );
   }
@@ -66,13 +83,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <span className="font-display font-extrabold">PetCommerce</span>
           </Link>
           <span className="rounded-full bg-ink px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
-            Mitra
+            {isStaff ? "Staf toko" : "Admin"}
           </span>
 
           <nav className="flex items-center gap-1">
-            {TABS.map((tab) => {
-              const active =
-                tab.href === "/admin" ? pathname === "/admin" : pathname?.startsWith(tab.href);
+            {tabs.map((tab) => {
+              const active = isTabActive(tab.href, pathname);
               return (
                 <Link
                   key={tab.href}

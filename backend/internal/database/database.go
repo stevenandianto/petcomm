@@ -35,6 +35,31 @@ func ConnectRedis(url string) (*redis.Client, error) {
 // AutoMigrate creates/updates tables from the models. For production, prefer the
 // SQL files in migrations/ run through a migration tool.
 func AutoMigrate(db *gorm.DB) error {
+	if err := db.AutoMigrate(&models.Partner{}); err != nil {
+		return err
+	}
+	// Services made before there were partners belong to the original shop. The
+	// column has to be filled before AutoMigrate below can make it NOT NULL.
+	if m := db.Migrator(); m.HasTable(&models.Service{}) && !m.HasColumn(&models.Service{}, "PartnerID") {
+		if err := db.Exec("ALTER TABLE services ADD COLUMN partner_id uuid").Error; err != nil {
+			return err
+		}
+	}
+	if db.Migrator().HasColumn(&models.Service{}, "PartnerID") {
+		var orphans int64
+		if err := db.Model(&models.Service{}).Where("partner_id IS NULL").Count(&orphans).Error; err != nil {
+			return err
+		}
+		if orphans > 0 {
+			shop, err := DefaultPartner(db)
+			if err != nil {
+				return err
+			}
+			if err := db.Exec("UPDATE services SET partner_id = ? WHERE partner_id IS NULL", shop.ID).Error; err != nil {
+				return err
+			}
+		}
+	}
 	return db.AutoMigrate(
 		&models.User{},
 		&models.Pet{},
@@ -88,6 +113,20 @@ func EnsureAdmin(db *gorm.DB, email, password string) (created bool, err error) 
 	}
 }
 
+// DefaultPartnerName is the shop that owned every service before there were partners.
+const DefaultPartnerName = "Toko PetCommerce"
+
+// DefaultPartner returns the original shop, creating it if needed.
+func DefaultPartner(db *gorm.DB) (models.Partner, error) {
+	var shop models.Partner
+	err := db.Where("name = ?", DefaultPartnerName).Order("created_at").First(&shop).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		shop = models.Partner{Name: DefaultPartnerName}
+		err = db.Create(&shop).Error
+	}
+	return shop, err
+}
+
 // Seed inserts the demo catalog and services when their tables are empty.
 func Seed(db *gorm.DB) error {
 	if err := seedServices(db); err != nil {
@@ -115,11 +154,18 @@ func seedServices(db *gorm.DB) error {
 	if count > 0 {
 		return nil
 	}
+	shop, err := DefaultPartner(db)
+	if err != nil {
+		return err
+	}
 	services := []models.Service{
 		{Kind: "grooming", Name: "Mandi & Potong Kuku Kucing", Description: "Mandi, keringkan, sisir, dan potong kuku.", Price: 85000, DurationMinutes: 60, Capacity: 2, PetCategory: "cat"},
 		{Kind: "grooming", Name: "Grooming Lengkap Anjing", Description: "Mandi, potong bulu, bersihkan telinga, dan potong kuku.", Price: 150000, DurationMinutes: 90, Capacity: 2, PetCategory: "dog"},
 		{Kind: "daycare", Name: "Daycare Harian", Description: "Titip seharian, mulai dari jam yang kamu pilih.", Price: 120000, DurationMinutes: 480, Capacity: 5},
 		{Kind: "vet", Name: "Konsultasi Kesehatan", Description: "Pemeriksaan umum dan konsultasi.", Price: 100000, DurationMinutes: 30, Capacity: 1},
+	}
+	for i := range services {
+		services[i].PartnerID = shop.ID
 	}
 	return db.Create(&services).Error
 }

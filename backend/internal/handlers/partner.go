@@ -7,6 +7,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
+	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
 
 	"github.com/stevenandianto/petcomm/backend/internal/models"
@@ -14,7 +15,8 @@ import (
 
 // PartnerHandler is the rest of the partner dashboard (PRD §3: catalog, grooming
 // queue, customer database): the day's summary, the shop's services and its
-// customers. One shop for now, so "partner" is whoever holds the admin role.
+// customers, plus the admin's list of partner shops and their staff logins. A
+// partner's staff see only their own shop (staffPartner); the admin sees them all.
 type PartnerHandler struct {
 	DB *gorm.DB
 	// Now is swappable so tests can pin the clock; nil means time.Now.
@@ -60,25 +62,52 @@ func (h *PartnerHandler) Summary(c *gin.Context) {
 	out.LowStockAt = lowStockAt
 	out.LowStock = []summaryProduct{}
 
-	today := h.DB.Model(&models.Booking{}).Where("starts_at >= ? AND starts_at < ?", day, next)
+	// bookings and services start a fresh query each time, limited to the staff
+	// member's shop when there is one.
+	shop, isStaff := staffPartner(c)
+	bookings := func() *gorm.DB {
+		q := h.DB.Model(&models.Booking{})
+		if isStaff {
+			q = q.Where("service_id IN (?)", servicesOf(h.DB, shop))
+		}
+		return q
+	}
+	services := func() *gorm.DB {
+		q := h.DB.Model(&models.Service{})
+		if isStaff {
+			q = q.Where("partner_id = ?", shop)
+		}
+		return q
+	}
 	var orderRevenue, bookingRevenue int64
 	steps := []error{
-		today.Session(&gorm.Session{}).Where("status <> ?", models.BookingCancelled).Count(&out.BookingsToday).Error,
-		today.Session(&gorm.Session{}).Where("status = ?", models.BookingConfirmed).Count(&out.BookingsWaiting).Error,
+		bookings().Where("starts_at >= ? AND starts_at < ? AND status <> ?", day, next, models.BookingCancelled).
+			Count(&out.BookingsToday).Error,
+		bookings().Where("starts_at >= ? AND starts_at < ? AND status = ?", day, next, models.BookingConfirmed).
+			Count(&out.BookingsWaiting).Error,
 		// In the shop and ready count whatever day they were booked for: a pet
 		// checked in yesterday for a hotel stay is still the shop's today.
-		h.DB.Model(&models.Booking{}).Where("status IN ?",
+		bookings().Where("status IN ?",
 			[]models.BookingStatus{models.BookingCheckedIn, models.BookingInProgress}).Count(&out.BookingsInShop).Error,
-		h.DB.Model(&models.Booking{}).Where("status = ?", models.BookingReadyForPickup).Count(&out.BookingsReady).Error,
-		h.DB.Model(&models.Order{}).Where("status = ?", models.StatusPaid).Count(&out.OrdersToShip).Error,
-		h.DB.Model(&models.Order{}).Where("paid_at >= ? AND paid_at < ? AND status <> ?", day, next, models.StatusCancelled).
-			Select("COALESCE(SUM(total_amount), 0)").Scan(&orderRevenue).Error,
-		h.DB.Model(&models.Booking{}).Where("paid_at >= ? AND paid_at < ?", day, next).
+		bookings().Where("status = ?", models.BookingReadyForPickup).Count(&out.BookingsReady).Error,
+		bookings().Where("paid_at >= ? AND paid_at < ?", day, next).
 			Select("COALESCE(SUM(price), 0)").Scan(&bookingRevenue).Error,
-		h.DB.Model(&models.Product{}).Where("stock <= ?", lowStockAt).Order("stock, name").Limit(10).
-			Scan(&out.LowStock).Error,
-		h.DB.Model(&models.User{}).Where("role = ?", models.RoleCustomer).Count(&out.CustomersTotal).Error,
-		h.DB.Model(&models.Service{}).Where("inactive").Count(&out.ServicesInactive).Error,
+		services().Where("inactive").Count(&out.ServicesInactive).Error,
+	}
+	if isStaff {
+		// A shop's customers are the people who have booked with it. The online
+		// shop's orders and stock are the platform's, so staff see none of them.
+		steps = append(steps, bookings().Where("status <> ?", models.BookingCancelled).
+			Distinct("user_id").Count(&out.CustomersTotal).Error)
+	} else {
+		steps = append(steps,
+			h.DB.Model(&models.Order{}).Where("status = ?", models.StatusPaid).Count(&out.OrdersToShip).Error,
+			h.DB.Model(&models.Order{}).Where("paid_at >= ? AND paid_at < ? AND status <> ?", day, next, models.StatusCancelled).
+				Select("COALESCE(SUM(total_amount), 0)").Scan(&orderRevenue).Error,
+			h.DB.Model(&models.Product{}).Where("stock <= ?", lowStockAt).Order("stock, name").Limit(10).
+				Scan(&out.LowStock).Error,
+			h.DB.Model(&models.User{}).Where("role = ?", models.RoleCustomer).Count(&out.CustomersTotal).Error,
+		)
 	}
 	for _, err := range steps {
 		if err != nil {
@@ -100,12 +129,19 @@ type serviceReq struct {
 	Capacity        int    `json:"capacity" binding:"gte=1,lte=50"`
 	PetCategory     string `json:"petCategory" binding:"omitempty,oneof=cat dog rabbit bird fish other"`
 	Inactive        bool   `json:"inactive"`
+	// PartnerID is which shop offers a new service. The admin must pick one; staff
+	// always add to their own shop, whatever is sent. It never changes on update.
+	PartnerID *uuid.UUID `json:"partnerId"`
 }
 
 // ListServices shows the shop every service, switched off ones included.
 func (h *PartnerHandler) ListServices(c *gin.Context) {
+	query := h.DB.Preload("Partner").Order("inactive, kind, price")
+	if shop, ok := staffPartner(c); ok {
+		query = query.Where("partner_id = ?", shop)
+	}
 	var services []models.Service
-	if err := h.DB.Order("inactive, kind, price").Find(&services).Error; err != nil {
+	if err := query.Find(&services).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Layanan gagal dimuat."})
 		return
 	}
@@ -118,7 +154,21 @@ func (h *PartnerHandler) CreateService(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": msgBadInput})
 		return
 	}
+	shop, isStaff := staffPartner(c)
+	if !isStaff {
+		if req.PartnerID == nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Pilih toko mitra untuk layanan ini."})
+			return
+		}
+		shop = *req.PartnerID
+	}
+	var partner models.Partner
+	if err := h.DB.First(&partner, "id = ?", shop).Error; err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Toko mitra tidak ditemukan."})
+		return
+	}
 	service := models.Service{
+		PartnerID:       partner.ID,
 		Kind:            req.Kind,
 		Name:            strings.TrimSpace(req.Name),
 		Description:     strings.TrimSpace(req.Description),
@@ -136,6 +186,7 @@ func (h *PartnerHandler) CreateService(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Layanan gagal disimpan."})
 		return
 	}
+	service.Partner = &partner
 	c.JSON(http.StatusCreated, gin.H{"service": service})
 }
 
@@ -152,7 +203,11 @@ func (h *PartnerHandler) UpdateService(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": msgBadInput})
 		return
 	}
-	res := h.DB.Model(&models.Service{}).Where("id = ?", id).Updates(map[string]interface{}{
+	update := h.DB.Model(&models.Service{}).Where("id = ?", id)
+	if shop, ok := staffPartner(c); ok {
+		update = update.Where("partner_id = ?", shop)
+	}
+	res := update.Updates(map[string]interface{}{
 		"kind":             req.Kind,
 		"name":             strings.TrimSpace(req.Name),
 		"description":      strings.TrimSpace(req.Description),
@@ -171,7 +226,7 @@ func (h *PartnerHandler) UpdateService(c *gin.Context) {
 		return
 	}
 	var service models.Service
-	if err := h.DB.First(&service, "id = ?", id).Error; err != nil {
+	if err := h.DB.Preload("Partner").First(&service, "id = ?", id).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Layanan gagal dimuat."})
 		return
 	}
@@ -206,10 +261,22 @@ type customer struct {
 
 // Customers is the customer database (PRD §3): who they are, their pets with
 // vaccine status, and their history with the shop. ?q= searches name, email and
-// phone. Bounded like the other admin lists.
+// phone. Bounded like the other admin lists. A shop's staff see only people who
+// have booked with that shop, and only those bookings; orders stay with the admin.
 func (h *PartnerHandler) Customers(c *gin.Context) {
 	const limit = 200
+	shop, isStaff := staffPartner(c)
+	bookingsOf := func() *gorm.DB {
+		q := h.DB.Model(&models.Booking{})
+		if isStaff {
+			q = q.Where("service_id IN (?)", servicesOf(h.DB, shop))
+		}
+		return q
+	}
 	query := h.DB.Model(&models.User{}).Where("role = ?", models.RoleCustomer).Order("created_at desc").Limit(limit)
+	if isStaff {
+		query = query.Where("id IN (?)", bookingsOf().Select("user_id").Where("status <> ?", models.BookingCancelled))
+	}
 	if q := strings.TrimSpace(c.Query("q")); q != "" {
 		like := "%" + strings.NewReplacer(`\`, `\\`, "%", `\%`, "_", `\_`).Replace(q) + "%"
 		query = query.Where("name ILIKE ? OR email ILIKE ? OR phone ILIKE ?", like, like, like)
@@ -246,16 +313,18 @@ func (h *PartnerHandler) Customers(c *gin.Context) {
 	steps := []error{
 		h.DB.Where("user_id IN ?", ids).Order("name").Find(&pets).Error,
 		h.DB.Where("pet_id IN (?)", petsOfUsers).Order("given_on desc, created_at desc").Find(&records).Error,
-		h.DB.Model(&models.Booking{}).
+		bookingsOf().
 			Select("user_id, COUNT(*) AS count, MAX(starts_at) FILTER (WHERE status = ?) AS last_visit", models.BookingCompleted).
 			Where("user_id IN ? AND status <> ?", ids, models.BookingCancelled).
 			Group("user_id").Scan(&bookingStats).Error,
+	}
+	if !isStaff {
 		// Orders count once paid; an unpaid checkout is not a purchase.
-		h.DB.Model(&models.Order{}).
+		steps = append(steps, h.DB.Model(&models.Order{}).
 			Select("user_id, COUNT(*) AS count, COALESCE(SUM(total_amount), 0) AS spent, MAX(created_at) AS last_order").
 			Where("user_id IN ? AND status IN ?", ids,
 				[]models.OrderStatus{models.StatusPaid, models.StatusShipped, models.StatusCompleted}).
-			Group("user_id").Scan(&orderStats).Error,
+			Group("user_id").Scan(&orderStats).Error)
 	}
 	for _, err := range steps {
 		if err != nil {
@@ -307,4 +376,188 @@ func (h *PartnerHandler) Customers(c *gin.Context) {
 		byUser[s.UserID].LastOrderAt = s.LastOrder
 	}
 	c.JSON(http.StatusOK, gin.H{"customers": customers, "limit": limit})
+}
+
+// ---- Partner shops and their staff (admin only) ------------------------------------
+
+type partnerStaff struct {
+	ID    uuid.UUID `json:"id"`
+	Name  string    `json:"name"`
+	Email string    `json:"email"`
+}
+
+type partnerRow struct {
+	models.Partner
+	Services int64          `json:"services"`
+	Staff    []partnerStaff `json:"staff"`
+}
+
+// ListPartners shows every shop with its service count and staff logins.
+func (h *PartnerHandler) ListPartners(c *gin.Context) {
+	var partners []models.Partner
+	var staff []models.User
+	var counts []struct {
+		PartnerID uuid.UUID
+		Count     int64
+	}
+	steps := []error{
+		h.DB.Order("name").Find(&partners).Error,
+		h.DB.Select("id", "name", "email", "partner_id").
+			Where("role = ? AND partner_id IS NOT NULL", models.RolePartner).Order("name").Find(&staff).Error,
+		h.DB.Model(&models.Service{}).Select("partner_id, COUNT(*) AS count").
+			Where("NOT inactive").Group("partner_id").Scan(&counts).Error,
+	}
+	for _, err := range steps {
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Toko mitra gagal dimuat."})
+			return
+		}
+	}
+	rows := make([]partnerRow, len(partners))
+	byID := map[uuid.UUID]*partnerRow{}
+	for i, p := range partners {
+		rows[i] = partnerRow{Partner: p, Staff: []partnerStaff{}}
+		byID[p.ID] = &rows[i]
+	}
+	for _, s := range staff {
+		if row := byID[*s.PartnerID]; row != nil {
+			row.Staff = append(row.Staff, partnerStaff{ID: s.ID, Name: s.Name, Email: s.Email})
+		}
+	}
+	for _, n := range counts {
+		if row := byID[n.PartnerID]; row != nil {
+			row.Services = n.Count
+		}
+	}
+	c.JSON(http.StatusOK, gin.H{"partners": rows})
+}
+
+type partnerReq struct {
+	Name    string `json:"name" binding:"required,max=80"`
+	City    string `json:"city" binding:"max=80"`
+	Address string `json:"address" binding:"max=300"`
+}
+
+func (h *PartnerHandler) CreatePartner(c *gin.Context) {
+	var req partnerReq
+	if err := c.ShouldBindJSON(&req); err != nil || strings.TrimSpace(req.Name) == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": msgBadInput})
+		return
+	}
+	partner := models.Partner{
+		Name:    strings.TrimSpace(req.Name),
+		City:    strings.TrimSpace(req.City),
+		Address: strings.TrimSpace(req.Address),
+	}
+	if err := h.DB.Create(&partner).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Toko mitra gagal disimpan."})
+		return
+	}
+	c.JSON(http.StatusCreated, gin.H{"partner": partner})
+}
+
+func (h *PartnerHandler) UpdatePartner(c *gin.Context) {
+	id, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "ID toko tidak valid."})
+		return
+	}
+	var req partnerReq
+	if err := c.ShouldBindJSON(&req); err != nil || strings.TrimSpace(req.Name) == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": msgBadInput})
+		return
+	}
+	res := h.DB.Model(&models.Partner{}).Where("id = ?", id).Updates(map[string]interface{}{
+		"name":    strings.TrimSpace(req.Name),
+		"city":    strings.TrimSpace(req.City),
+		"address": strings.TrimSpace(req.Address),
+	})
+	if res.Error != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Toko mitra gagal disimpan."})
+		return
+	}
+	if res.RowsAffected == 0 {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Toko mitra tidak ditemukan."})
+		return
+	}
+	var partner models.Partner
+	h.DB.First(&partner, "id = ?", id)
+	c.JSON(http.StatusOK, gin.H{"partner": partner})
+}
+
+type staffReq struct {
+	Name     string `json:"name" binding:"required,max=80"`
+	Email    string `json:"email" binding:"required,email"`
+	Password string `json:"password" binding:"required,min=8,max=72"`
+}
+
+// AddStaff makes a new staff login for one shop. An email that already has an
+// account is refused rather than converted: turning someone's customer account into
+// a shop login is not something to do without them.
+func (h *PartnerHandler) AddStaff(c *gin.Context) {
+	id, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "ID toko tidak valid."})
+		return
+	}
+	var req staffReq
+	if err := c.ShouldBindJSON(&req); err != nil || strings.TrimSpace(req.Name) == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": msgBadInput})
+		return
+	}
+	var partner models.Partner
+	if err := h.DB.First(&partner, "id = ?", id).Error; err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Toko mitra tidak ditemukan."})
+		return
+	}
+	email := strings.TrimSpace(req.Email)
+	var existing int64
+	if err := h.DB.Model(&models.User{}).Where("email = ?", email).Count(&existing).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Akun staf gagal dibuat."})
+		return
+	}
+	if existing > 0 {
+		c.JSON(http.StatusConflict, gin.H{"error": "Email ini sudah terdaftar. Pakai email lain untuk akun staf."})
+		return
+	}
+	hash, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Akun staf gagal dibuat."})
+		return
+	}
+	user := models.User{
+		Email:        email,
+		Name:         strings.TrimSpace(req.Name),
+		PasswordHash: string(hash),
+		Role:         models.RolePartner,
+		PartnerID:    &partner.ID,
+	}
+	if err := h.DB.Create(&user).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Akun staf gagal dibuat."})
+		return
+	}
+	c.JSON(http.StatusCreated, gin.H{"staff": partnerStaff{ID: user.ID, Name: user.Name, Email: user.Email}})
+}
+
+// RemoveStaff takes a staff login's access away at once (RequireStaff re-reads the
+// role). The account is kept as a plain customer so its history stays intact.
+func (h *PartnerHandler) RemoveStaff(c *gin.Context) {
+	partnerID, err1 := uuid.Parse(c.Param("id"))
+	userID, err2 := uuid.Parse(c.Param("userId"))
+	if err1 != nil || err2 != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "ID tidak valid."})
+		return
+	}
+	res := h.DB.Model(&models.User{}).
+		Where("id = ? AND partner_id = ? AND role = ?", userID, partnerID, models.RolePartner).
+		Updates(map[string]interface{}{"role": models.RoleCustomer, "partner_id": nil})
+	if res.Error != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Akses staf gagal dicabut."})
+		return
+	}
+	if res.RowsAffected == 0 {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Staf tidak ditemukan di toko ini."})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"ok": true})
 }

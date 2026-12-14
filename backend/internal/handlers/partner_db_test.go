@@ -12,6 +12,7 @@ import (
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 
+	"github.com/stevenandianto/petcomm/backend/internal/database"
 	"github.com/stevenandianto/petcomm/backend/internal/models"
 )
 
@@ -59,9 +60,17 @@ func TestPartnerManagesServices(t *testing.T) {
 	user := makeUser(t, db, "pet@example.test", models.RoleCustomer)
 	pet := makePet(t, db, user.ID, models.PetCat)
 	r := partnerRouter(db, user.ID)
+	shop, err := database.DefaultPartner(db)
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	body := map[string]any{"kind": "grooming", "name": " Spa Kucing ", "price": 200000,
 		"durationMinutes": 90, "capacity": 1, "petCategory": "cat", "inactive": true}
+	if w := doJSON(r, http.MethodPost, "/admin/services", "", body); w.Code != http.StatusBadRequest {
+		t.Fatalf("admin create without a shop: want 400, got %d %s", w.Code, w.Body)
+	}
+	body["partnerId"] = shop.ID
 	w := doJSON(r, http.MethodPost, "/admin/services", "", body)
 	if w.Code != http.StatusCreated {
 		t.Fatalf("create: want 201, got %d %s", w.Code, w.Body)

@@ -14,6 +14,7 @@ import (
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 
+	"github.com/stevenandianto/petcomm/backend/internal/database"
 	"github.com/stevenandianto/petcomm/backend/internal/models"
 )
 
@@ -37,7 +38,11 @@ func bookingRouter(db *gorm.DB, userIDFor func(*http.Request) uuid.UUID) *gin.En
 
 func makeService(t *testing.T, db *gorm.DB, capacity int, petCategory string) models.Service {
 	t.Helper()
-	s := models.Service{Kind: "grooming", Name: "Test Grooming", Price: 85000, DurationMinutes: 60, Capacity: capacity, PetCategory: petCategory}
+	shop, err := database.DefaultPartner(db)
+	if err != nil {
+		t.Fatalf("default partner: %v", err)
+	}
+	s := models.Service{PartnerID: shop.ID, Kind: "grooming", Name: "Test Grooming", Price: 85000, DurationMinutes: 60, Capacity: capacity, PetCategory: petCategory}
 	if err := db.Create(&s).Error; err != nil {
 		t.Fatalf("create service: %v", err)
 	}

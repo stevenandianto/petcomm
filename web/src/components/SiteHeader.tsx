@@ -87,7 +87,7 @@ export function SiteHeader() {
               <span className="h-5 w-24 animate-pulse rounded bg-cream-200" />
             ) : user ? (
               <>
-                {user.role === "admin" && (
+                {(user.role === "admin" || user.role === "partner") && (
                   <Link
                     href="/admin"
                     className="rounded-full bg-ink px-2.5 py-1 text-micro text-white"

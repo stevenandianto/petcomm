@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { Clock, Scissors } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { api } from "@/lib/api";
 import {
   formatIDR,
   PET_TYPE_LABEL,
   SERVICE_KIND_LABEL,
+  shopLabel,
+  type Partner,
   type Service,
   type ServiceKind,
 } from "@/lib/types";
@@ -17,6 +19,7 @@ import {
 export default function ServicesPage() {
   const [services, setServices] = useState<Service[]>([]);
   const [kind, setKind] = useState<ServiceKind | "all">("all");
+  const [shopId, setShopId] = useState<string>("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -28,7 +31,16 @@ export default function ServicesPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const visible = kind === "all" ? services : services.filter((s) => s.kind === kind);
+  // The shops that have something bookable, for the shop picker.
+  const shops = useMemo(() => {
+    const byId = new Map<string, Partner>();
+    services.forEach((s) => s.partner && byId.set(s.partner.id, s.partner));
+    return Array.from(byId.values()).sort((a, b) => a.name.localeCompare(b.name));
+  }, [services]);
+
+  const visible = services.filter(
+    (s) => (kind === "all" || s.kind === kind) && (shopId === "all" || s.partnerId === shopId)
+  );
 
   return (
     <div className="min-h-screen">
@@ -51,6 +63,21 @@ export default function ServicesPage() {
               {key === "all" ? "Semua" : SERVICE_KIND_LABEL[key]}
             </button>
           ))}
+          {shops.length > 1 && (
+            <select
+              aria-label="Pilih toko"
+              value={shopId}
+              onChange={(e) => setShopId(e.target.value)}
+              className="field h-auto w-auto rounded-full py-2 text-sm"
+            >
+              <option value="all">Semua toko</option>
+              {shops.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {shopLabel(p)}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
 
         {loading && <div className="mt-6 h-28 animate-pulse rounded-md bg-cream" />}
@@ -73,6 +100,9 @@ export default function ServicesPage() {
                       {s.petCategory && ` · ${PET_TYPE_LABEL[s.petCategory]}`}
                     </span>
                     <p className="mt-2 font-display text-lg font-extrabold">{s.name}</p>
+                    {s.partner && (
+                      <p className="text-sm font-semibold text-ink-700">{shopLabel(s.partner)}</p>
+                    )}
                     <p className="mt-1 text-sm text-ink-500">{s.description}</p>
                   </div>
                   <p className="font-display text-lg font-extrabold">{formatIDR(s.price)}</p>

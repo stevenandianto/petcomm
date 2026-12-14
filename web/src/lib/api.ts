@@ -7,6 +7,8 @@ import {
   HealthRecordKind,
   UpcomingDose,
   Order,
+  Partner,
+  PartnerRow,
   PartnerSummary,
   OrderStatus,
   Pet,
@@ -342,6 +344,26 @@ export const api = {
       request<{ service: Service }>(`/admin/services/${id}`, {
         method: "PUT",
         body: JSON.stringify(body),
+      }),
+    listPartners: () => request<{ partners: PartnerRow[] }>("/admin/partners"),
+    createPartner: (body: { name: string; city: string; address: string }) =>
+      request<{ partner: Partner }>("/admin/partners", {
+        method: "POST",
+        body: JSON.stringify(body),
+      }),
+    updatePartner: (id: string, body: { name: string; city: string; address: string }) =>
+      request<{ partner: Partner }>(`/admin/partners/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(body),
+      }),
+    addStaff: (partnerId: string, body: { name: string; email: string; password: string }) =>
+      request<{ staff: { id: string; name: string; email: string } }>(
+        `/admin/partners/${partnerId}/staff`,
+        { method: "POST", body: JSON.stringify(body) }
+      ),
+    removeStaff: (partnerId: string, userId: string) =>
+      request<{ ok: boolean }>(`/admin/partners/${partnerId}/staff/${userId}`, {
+        method: "DELETE",
       }),
     listCustomers: (q?: string) =>
       request<{ customers: Customer[]; limit: number }>(

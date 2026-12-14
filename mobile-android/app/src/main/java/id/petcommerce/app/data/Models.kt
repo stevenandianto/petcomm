@@ -357,7 +357,13 @@ data class Service(
     val capacity: Int = 0,
     /** Empty means any pet type. */
     val petCategory: String = "",
+    val partnerId: String = "",
+    val partner: Partner? = null,
 ) {
+    /** "Shop · City", or empty when the server sent no shop. */
+    val shopLabel: String
+        get() = partner?.label.orEmpty()
+
     val kindLabel: String
         get() = when (kind) {
             "grooming" -> "Grooming"
@@ -365,6 +371,18 @@ data class Service(
             "vet" -> "Klinik"
             else -> kind
         }
+}
+
+/** A partner shop that runs services; each has its own staff logins. */
+@JsonClass(generateAdapter = true)
+data class Partner(
+    val id: String,
+    val name: String,
+    val city: String = "",
+    val address: String = "",
+) {
+    val label: String
+        get() = if (city.isBlank()) name else "$name · $city"
 }
 
 @JsonClass(generateAdapter = true)

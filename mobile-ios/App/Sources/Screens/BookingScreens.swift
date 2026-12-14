@@ -83,6 +83,11 @@ struct ServicesScreen: View {
             Text(service.name)
                 .font(.pc(16, weight: .bold))
                 .foregroundColor(PcColor.ink)
+            if !service.shopLabel.isEmpty {
+                Text(service.shopLabel)
+                    .font(.pc(12))
+                    .foregroundColor(PcColor.inkMuted)
+            }
             if !service.description.isEmpty {
                 Text(service.description)
                     .font(.pc(13))
@@ -166,6 +171,18 @@ struct BookServiceScreen: View {
     private func form(_ service: Service) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
+                if let shop = service.partner {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("di \(shop.label)")
+                            .font(.pc(13, weight: .bold))
+                            .foregroundColor(PcColor.ink)
+                        if !shop.address.isEmpty {
+                            Text(shop.address)
+                                .font(.pc(12))
+                                .foregroundColor(PcColor.inkMuted)
+                        }
+                    }
+                }
                 Text("\(formatIDR(service.price)) · \(service.durationMinutes) menit · bayar online atau di tempat")
                     .font(.pc(13))
                     .foregroundColor(PcColor.inkMuted)
@@ -407,6 +424,11 @@ struct BookingsScreen: View {
             ].compactMap { $0 }.joined(separator: " · "))
                 .font(.pc(13))
                 .foregroundColor(PcColor.ink)
+            if let shop = booking.service?.shopLabel, !shop.isEmpty {
+                Text(shop)
+                    .font(.pc(12))
+                    .foregroundColor(PcColor.inkMuted)
+            }
             Text([booking.pet?.name, formatIDR(booking.price), booking.isPaid ? "Lunas" : "belum dibayar"]
                 .compactMap { $0 }
                 .joined(separator: " · "))

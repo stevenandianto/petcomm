@@ -185,6 +185,9 @@ private fun ServiceCard(service: Service, onClick: () -> Unit) {
             color = PcColors.Brand,
         )
         Text(service.name, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = PcColors.Ink)
+        if (service.shopLabel.isNotBlank()) {
+            Text(service.shopLabel, fontSize = 12.sp, color = PcColors.InkMuted)
+        }
         if (service.description.isNotBlank()) {
             Text(service.description, fontSize = 13.sp, color = PcColors.InkMuted, modifier = Modifier.padding(top = 4.dp))
         }
@@ -277,6 +280,13 @@ fun BookServiceScreen(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp),
             ) {
+                current.partner?.let { shop ->
+                    Text("di ${shop.label}", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = PcColors.Ink)
+                    if (shop.address.isNotBlank()) {
+                        Text(shop.address, fontSize = 12.sp, color = PcColors.InkMuted)
+                    }
+                    Spacer(Modifier.height(4.dp))
+                }
                 Text(
                     "${formatIdr(current.price)} · ${current.durationMinutes} menit · bayar online atau di tempat",
                     fontSize = 13.sp,
@@ -536,6 +546,9 @@ private fun BookingCard(
             color = PcColors.Ink,
             modifier = Modifier.padding(top = 4.dp),
         )
+        booking.service?.shopLabel?.takeIf { it.isNotBlank() }?.let {
+            Text(it, fontSize = 12.sp, color = PcColors.InkMuted)
+        }
         Text(
             listOfNotNull(
                 booking.pet?.name,

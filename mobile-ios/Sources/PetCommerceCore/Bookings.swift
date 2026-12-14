@@ -14,8 +14,12 @@ public struct Service: Codable, Identifiable, Equatable, Sendable {
     public let durationMinutes: Int
     /// Empty means any pet type.
     public let petCategory: String
+    /// The partner shop that runs it; nil from an older server.
+    public let partner: Partner?
 
     public var kindLabel: String { serviceKindLabel(kind) }
+    /// "Shop · City", or empty when there is no shop.
+    public var shopLabel: String { partner?.label ?? "" }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -26,11 +30,30 @@ public struct Service: Codable, Identifiable, Equatable, Sendable {
         price = try c.decode(Int.self, forKey: .price)
         durationMinutes = try c.decodeIfPresent(Int.self, forKey: .durationMinutes) ?? 0
         petCategory = try c.decodeIfPresent(String.self, forKey: .petCategory) ?? ""
+        partner = try c.decodeIfPresent(Partner.self, forKey: .partner)
     }
 
     /// True when this pet may be booked in.
     public func accepts(_ pet: Pet) -> Bool {
         petCategory.isEmpty || pet.petType == petCategory
+    }
+}
+
+/// A partner shop that runs services; each has its own staff logins.
+public struct Partner: Codable, Identifiable, Equatable, Sendable {
+    public let id: String
+    public let name: String
+    public let city: String
+    public let address: String
+
+    public var label: String { city.isEmpty ? name : "\(name) · \(city)" }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        city = try c.decodeIfPresent(String.self, forKey: .city) ?? ""
+        address = try c.decodeIfPresent(String.self, forKey: .address) ?? ""
     }
 }
 
