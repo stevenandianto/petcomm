@@ -37,6 +37,9 @@ export interface Pet {
   breed?: string;
   ageYears?: number;
   photoUrl?: string;
+  /** Pet Passport health profile. */
+  weightKg?: number;
+  allergies?: string;
 }
 
 export type UserRole = "customer" | "admin";
@@ -210,6 +213,8 @@ export interface Booking {
   pet?: Pet;
   createdAt: string;
   cancelledAt?: string;
+  /** From the pet's passport on the booking day. */
+  vaccineStatus?: VaccineStatus;
 }
 
 /** Booking times are shop times, so they always show in Jakarta time. */
@@ -226,4 +231,59 @@ export const formatSlotDate = (iso: string) =>
     weekday: "long",
     day: "numeric",
     month: "long",
+  });
+
+// ---- Pet Passport (PRD Menu 3) ----------------------------------------------------
+
+export type HealthRecordKind = "vaccine" | "flea" | "deworm";
+
+export const HEALTH_RECORD_LABEL: Record<HealthRecordKind, string> = {
+  vaccine: "Vaksin",
+  flea: "Obat kutu",
+  deworm: "Obat cacing",
+};
+
+export interface HealthRecord {
+  id: string;
+  petId: string;
+  kind: HealthRecordKind;
+  name: string;
+  /** Calendar day, YYYY-MM-DD. */
+  givenOn: string;
+  /** Calendar day, or empty when no next dose is planned. */
+  nextDueOn: string;
+  note: string;
+  createdAt: string;
+}
+
+export type VaccineStatus = "none" | "active" | "expired";
+
+export const VACCINE_STATUS_LABEL: Record<VaccineStatus, string> = {
+  none: "Belum ada vaksin",
+  active: "Vaksin aktif",
+  expired: "Vaksin lewat",
+};
+
+/** Today as YYYY-MM-DD in Jakarta, the shop's calendar. */
+export const todayInJakarta = (now = new Date()) =>
+  now.toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+
+export type DueState = "overdue" | "soon" | "ok";
+
+/** How close a next dose is: past due, within two weeks, or further off. */
+export function dueState(nextDueOn: string, today = todayInJakarta()): DueState | null {
+  if (!nextDueOn) return null;
+  if (nextDueOn < today) return "overdue";
+  const soon = new Date(`${today}T00:00:00Z`);
+  soon.setUTCDate(soon.getUTCDate() + 14);
+  return nextDueOn <= soon.toISOString().slice(0, 10) ? "soon" : "ok";
+}
+
+/** "14 Des 2026" for a YYYY-MM-DD day, without shifting it across time zones. */
+export const formatDay = (day: string) =>
+  new Date(`${day}T00:00:00Z`).toLocaleDateString("id-ID", {
+    timeZone: "UTC",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
   });

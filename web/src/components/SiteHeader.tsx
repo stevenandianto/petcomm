@@ -108,6 +108,12 @@ export function SiteHeader() {
                   Booking
                 </Link>
                 <Link
+                  href="/passport"
+                  className="hidden text-sm font-medium text-ink-700 hover:text-ink sm:block"
+                >
+                  Pet Passport
+                </Link>
+                <Link
                   href="/pet-profile"
                   className="text-sm font-medium text-ink-700 hover:text-ink"
                 >
