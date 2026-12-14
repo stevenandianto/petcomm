@@ -1,6 +1,9 @@
 package id.petcommerce.app.network
 
 import id.petcommerce.app.data.AddressEnvelope
+import id.petcommerce.app.data.BookingEnvelope
+import id.petcommerce.app.data.BookingRequest
+import id.petcommerce.app.data.BookingsEnvelope
 import id.petcommerce.app.data.AddressRequest
 import id.petcommerce.app.data.AddressesEnvelope
 import id.petcommerce.app.data.CheckoutRequest
@@ -17,6 +20,8 @@ import id.petcommerce.app.data.ProductEnvelope
 import id.petcommerce.app.data.ProductsEnvelope
 import id.petcommerce.app.data.QuotesEnvelope
 import id.petcommerce.app.data.RegisterRequest
+import id.petcommerce.app.data.ServicesEnvelope
+import id.petcommerce.app.data.SlotsEnvelope
 import id.petcommerce.app.data.UserEnvelope
 import okhttp3.MultipartBody
 import retrofit2.Response
@@ -129,4 +134,21 @@ interface PetCommerceApi {
 
     @POST("orders/{id}/received")
     suspend fun confirmReceived(@Path("id") id: String): Response<OkEnvelope>
+
+    // ---- service bookings ----------------------------------------------------
+
+    @GET("services")
+    suspend fun services(): Response<ServicesEnvelope>
+
+    @GET("services/{id}/slots")
+    suspend fun slots(@Path("id") id: String, @Query("date") date: String): Response<SlotsEnvelope>
+
+    @POST("bookings")
+    suspend fun createBooking(@Body body: BookingRequest): Response<BookingEnvelope>
+
+    @GET("bookings")
+    suspend fun bookings(): Response<BookingsEnvelope>
+
+    @POST("bookings/{id}/cancel")
+    suspend fun cancelBooking(@Path("id") id: String): Response<OkEnvelope>
 }

@@ -379,6 +379,8 @@ struct ProfileScreen: View {
 
     var onEditPet: (String) -> Void
     var onAddPet: () -> Void
+    var onServices: () -> Void
+    var onBookings: () -> Void
 
     var body: some View {
         PcScreen {
@@ -455,6 +457,13 @@ struct ProfileScreen: View {
                         }
                     }
 
+                    Text("Layanan")
+                        .font(.pc(16, weight: .bold))
+                        .foregroundColor(PcColor.ink)
+                        .padding(.top, 8)
+                    profileLink("Booking grooming, daycare, klinik", action: onServices)
+                    profileLink("Booking-ku", action: onBookings)
+
                     PcSecondaryButton(title: "Keluar") {
                         Task { await store.signOut() }
                     }
@@ -471,5 +480,21 @@ struct ProfileScreen: View {
         }
         .navigationTitle("Profil")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func profileLink(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack {
+                Text(title)
+                    .font(.pc(15, weight: .bold))
+                    .foregroundColor(PcColor.ink)
+                Spacer()
+                Image(systemName: "chevron.right").foregroundColor(PcColor.brand)
+            }
+            .padding(16)
+            .background(PcColor.card)
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+        }
+        .buttonStyle(.plain)
     }
 }

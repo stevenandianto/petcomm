@@ -518,3 +518,64 @@ final class FormattingTests: XCTestCase {
         XCTAssertNil(absoluteURL(nil, apiBaseURL: baseURL))
     }
 }
+
+// MARK: - Bookings
+
+final class BookingTests: XCTestCase {
+
+    func testBookingsDecodeWithServiceAndPet() async throws {
+        let json = """
+        {"bookings":[{"id":"b1","userId":"u1","petId":"p1","serviceId":"s1",
+        "startsAt":"2026-12-15T03:00:00Z","price":85000,"note":"","status":"confirmed",
+        "service":{"id":"s1","kind":"grooming","name":"Mandi","price":85000,
+        "durationMinutes":60,"capacity":2,"petCategory":"cat"},
+        "pet":{"id":"p1","name":"Mochi","petType":"cat"}},
+        {"id":"b2","startsAt":"2026-12-10T03:00:00Z","price":1,"status":"on_hold"}]}
+        """
+        let api = PetCommerceAPI(
+            baseURL: baseURL,
+            transport: StubTransport(status: 200, json: json),
+            tokenStore: InMemoryTokenStore(token: "t")
+        )
+
+        let bookings = try await api.bookings()
+
+        XCTAssertEqual(bookings.count, 2)
+        XCTAssertEqual(bookings[0].service?.kindLabel, "Grooming")
+        XCTAssertEqual(bookings[0].pet?.name, "Mochi")
+        XCTAssertEqual(bookings[0].statusLabel, "Terkonfirmasi")
+        // An unknown status shows as itself instead of emptying the list.
+        XCTAssertEqual(bookings[1].statusLabel, "on_hold")
+        XCTAssertFalse(bookings[1].canCancel())
+    }
+
+    func testCancelOnlyBeforeAConfirmedBookingStarts() async throws {
+        let json = """
+        {"booking":{"id":"b1","startsAt":"2026-12-15T03:00:00Z","price":1,"status":"confirmed"}}
+        """
+        let api = PetCommerceAPI(
+            baseURL: baseURL,
+            transport: StubTransport(status: 200, json: json),
+            tokenStore: InMemoryTokenStore(token: "t")
+        )
+        let booking = try await api.createBooking(
+            BookingRequest(serviceId: "s1", petId: "p1", startsAt: "2026-12-15T03:00:00Z", note: "")
+        )
+        let before = try XCTUnwrap(parseTimestamp("2026-12-15T02:00:00Z"))
+        let after = try XCTUnwrap(parseTimestamp("2026-12-15T04:00:00Z"))
+        XCTAssertTrue(booking.canCancel(now: before))
+        XCTAssertFalse(booking.canCancel(now: after))
+    }
+
+    /// Slots are shop times: 03:00 UTC is 10.00 in Jakarta, whatever the phone's zone.
+    func testSlotTimesShowInJakartaTime() {
+        XCTAssertEqual(formatSlotTime("2026-12-15T03:00:00Z"), "10.00")
+        XCTAssertNil(formatSlotTime(nil))
+    }
+
+    /// 20:00 UTC on the 14th is already the 15th in Jakarta.
+    func testBookingDaysStartFromTheShopsToday() throws {
+        let now = try XCTUnwrap(parseTimestamp("2026-12-14T20:00:00Z"))
+        XCTAssertEqual(bookingDays(count: 2, from: now), ["2026-12-15", "2026-12-16"])
+    }
+}

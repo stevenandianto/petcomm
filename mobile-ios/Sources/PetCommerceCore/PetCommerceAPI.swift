@@ -212,6 +212,37 @@ public actor PetCommerceAPI {
         _ = try await send(.post("orders/\(orderId)/received")) as OkEnvelope
     }
 
+    // ---- service bookings ---------------------------------------------------
+
+    public func services() async throws -> [Service] {
+        let envelope: ServicesEnvelope = try await send(.get("services"))
+        return envelope.services
+    }
+
+    /// `date` is `YYYY-MM-DD` in shop time.
+    public func slots(serviceId: String, date: String) async throws -> [Slot] {
+        let envelope: SlotsEnvelope = try await send(
+            .get("services/\(serviceId)/slots", query: [("date", date)])
+        )
+        return envelope.slots
+    }
+
+    public func createBooking(_ request: BookingRequest) async throws -> Booking {
+        let envelope: BookingEnvelope = try await send(
+            .post("bookings", json: try encoder.encode(request))
+        )
+        return envelope.booking
+    }
+
+    public func bookings() async throws -> [Booking] {
+        let envelope: BookingsEnvelope = try await send(.get("bookings"))
+        return envelope.bookings
+    }
+
+    public func cancelBooking(id: String) async throws {
+        _ = try await send(.post("bookings/\(id)/cancel")) as OkEnvelope
+    }
+
     // ---- plumbing -----------------------------------------------------------
 
     private func send<T: Decodable>(_ endpoint: Endpoint) async throws -> T {
