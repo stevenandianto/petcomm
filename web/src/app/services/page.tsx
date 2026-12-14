@@ -36,7 +36,7 @@ export default function ServicesPage() {
       <main className="mx-auto max-w-3xl px-4 py-8">
         <h1 className="font-display text-4xl font-extrabold">Layanan</h1>
         <p className="mt-2 text-ink-500">
-          Pilih layanan dan jamnya. Bayarnya di tempat waktu kamu datang.
+          Pilih layanan dan jamnya. Bayar online setelah booking, atau di tempat waktu kamu datang.
         </p>
 
         <div className="mt-5 flex flex-wrap gap-2">

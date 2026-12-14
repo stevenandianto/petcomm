@@ -166,7 +166,7 @@ struct BookServiceScreen: View {
     private func form(_ service: Service) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                Text("\(formatIDR(service.price)) · \(service.durationMinutes) menit · bayar di tempat")
+                Text("\(formatIDR(service.price)) · \(service.durationMinutes) menit · bayar online atau di tempat")
                     .font(.pc(13))
                     .foregroundColor(PcColor.inkMuted)
 
@@ -333,12 +333,20 @@ struct BookingsScreen: View {
     @State private var bookings: [Booking]?
     @State private var error: String?
     @State private var cancelling: String?
+    @State private var paying: String?
+    @State private var openedPayment = false
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         PcScreen {
             VStack(spacing: 12) {
                 if let error {
                     PcErrorBanner(message: error) { Task { await load() } }
+                        .padding(.horizontal, 20)
+                }
+                if openedPayment {
+                    // Midtrans confirms to the server, not the app, so the customer checks back.
+                    PcSecondaryButton(title: "Udah bayar, cek status") { Task { await load() } }
                         .padding(.horizontal, 20)
                 }
                 if let bookings {
@@ -399,11 +407,11 @@ struct BookingsScreen: View {
             ].compactMap { $0 }.joined(separator: " · "))
                 .font(.pc(13))
                 .foregroundColor(PcColor.ink)
-            Text([booking.pet?.name, formatIDR(booking.price), "bayar di tempat"]
+            Text([booking.pet?.name, formatIDR(booking.price), booking.isPaid ? "Lunas" : "belum dibayar"]
                 .compactMap { $0 }
                 .joined(separator: " · "))
-                .font(.pc(12))
-                .foregroundColor(PcColor.inkMuted)
+                .font(.pc(12, weight: booking.isPaid ? .bold : .regular))
+                .foregroundColor(booking.isPaid ? PcColor.mintInk : PcColor.inkMuted)
             if booking.status == "confirmed", let vaccine = booking.vaccineLabel {
                 Text(vaccine)
                     .font(.pc(12, weight: .bold))
@@ -411,6 +419,17 @@ struct BookingsScreen: View {
             }
             if !booking.note.isEmpty {
                 Text("“\(booking.note)”")
+                    .font(.pc(12))
+                    .foregroundColor(PcColor.inkMuted)
+            }
+            if booking.canPay() {
+                PcPrimaryButton(title: "Bayar sekarang", loading: paying == booking.id) {
+                    Task { await pay(booking.id) }
+                }
+                .padding(.top, 6)
+            }
+            if booking.isPaid && booking.status == "confirmed" {
+                Text("Sudah dibayar. Mau batal? Hubungi toko untuk refund.")
                     .font(.pc(12))
                     .foregroundColor(PcColor.inkMuted)
             }
@@ -434,6 +453,22 @@ struct BookingsScreen: View {
             bookings = try await store.api.bookings()
         } catch {
             self.error = message(for: error, fallback: "Booking-mu belum bisa dimuat.")
+        }
+    }
+
+    private func pay(_ id: String) async {
+        paying = id
+        defer { paying = nil }
+        do {
+            let session = try await store.api.payBooking(id: id)
+            if let url = URL(string: session.redirectUrl) {
+                openedPayment = true
+                openURL(url)
+            }
+        } catch APIError.unavailable {
+            self.error = "Pembayaran online belum diatur di server ini. Bayar di tempat dulu, ya."
+        } catch {
+            self.error = message(for: error, fallback: "Pembayaran gagal dimulai.")
         }
     }
 

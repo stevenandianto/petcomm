@@ -1,5 +1,7 @@
 package id.petcommerce.app.ui.screens
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -32,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -275,7 +278,7 @@ fun BookServiceScreen(
                     .padding(horizontal = 20.dp),
             ) {
                 Text(
-                    "${formatIdr(current.price)} · ${current.durationMinutes} menit · bayar di tempat",
+                    "${formatIdr(current.price)} · ${current.durationMinutes} menit · bayar online atau di tempat",
                     fontSize = 13.sp,
                     color = PcColors.InkMuted,
                 )
@@ -387,6 +390,9 @@ fun BookServiceScreen(
 fun BookingsScreen(onBack: () -> Unit, onServices: () -> Unit) {
     val container = LocalAppContainer.current
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    var paying by remember { mutableStateOf<String?>(null) }
+    var openedPayment by remember { mutableStateOf(false) }
 
     var bookings by remember { mutableStateOf<List<Booking>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -414,6 +420,16 @@ fun BookingsScreen(onBack: () -> Unit, onServices: () -> Unit) {
                 ErrorBanner(it, onRetry = { attempt++ })
             }
         }
+        if (openedPayment) {
+            // Midtrans confirms to the server, not the app, so the customer checks back.
+            PcSecondaryButton(
+                text = "Udah bayar, cek status",
+                onClick = { attempt++ },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 8.dp),
+            )
+        }
 
         when {
             bookings == null -> if (error == null) LoadingBox()
@@ -430,6 +446,25 @@ fun BookingsScreen(onBack: () -> Unit, onServices: () -> Unit) {
                 items(bookings!!, key = { it.id }) { booking ->
                     BookingCard(
                         booking = booking,
+                        paying = paying == booking.id,
+                        onPay = {
+                            paying = booking.id
+                            scope.launch {
+                                try {
+                                    val session = container.repository.payBooking(booking.id)
+                                    openedPayment = true
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(session.redirectUrl)))
+                                } catch (e: ApiException) {
+                                    error = if (e is ApiException.Unavailable) {
+                                        "Pembayaran online belum diatur di server ini. Bayar di tempat dulu, ya."
+                                    } else {
+                                        e.message
+                                    }
+                                } finally {
+                                    paying = null
+                                }
+                            }
+                        },
                         cancelling = cancelling == booking.id,
                         onCancel = {
                             cancelling = booking.id
@@ -453,7 +488,13 @@ fun BookingsScreen(onBack: () -> Unit, onServices: () -> Unit) {
 }
 
 @Composable
-private fun BookingCard(booking: Booking, cancelling: Boolean, onCancel: () -> Unit) {
+private fun BookingCard(
+    booking: Booking,
+    paying: Boolean,
+    onPay: () -> Unit,
+    cancelling: Boolean,
+    onCancel: () -> Unit,
+) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -496,9 +537,14 @@ private fun BookingCard(booking: Booking, cancelling: Boolean, onCancel: () -> U
             modifier = Modifier.padding(top = 4.dp),
         )
         Text(
-            listOfNotNull(booking.pet?.name, formatIdr(booking.price), "bayar di tempat").joinToString(" · "),
+            listOfNotNull(
+                booking.pet?.name,
+                formatIdr(booking.price),
+                if (booking.isPaid) "Lunas" else "belum dibayar",
+            ).joinToString(" · "),
             fontSize = 12.sp,
-            color = PcColors.InkMuted,
+            fontWeight = if (booking.isPaid) FontWeight.Bold else FontWeight.Normal,
+            color = if (booking.isPaid) PcColors.MintInk else PcColors.InkMuted,
         )
         if (booking.status == "confirmed") {
             booking.vaccineLabel?.let {
@@ -514,8 +560,25 @@ private fun BookingCard(booking: Booking, cancelling: Boolean, onCancel: () -> U
         if (booking.note.isNotBlank()) {
             Text("“${booking.note}”", fontSize = 12.sp, color = PcColors.InkMuted, modifier = Modifier.padding(top = 4.dp))
         }
-        if (booking.canCancel) {
+        if (booking.canPay) {
             Spacer(Modifier.height(10.dp))
+            PcButton(
+                text = "Bayar sekarang",
+                onClick = onPay,
+                loading = paying,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        if (booking.isPaid && booking.status == "confirmed") {
+            Text(
+                "Sudah dibayar. Mau batal? Hubungi toko untuk refund.",
+                fontSize = 12.sp,
+                color = PcColors.InkMuted,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
+        if (booking.canCancel) {
+            Spacer(Modifier.height(8.dp))
             PcSecondaryButton(
                 text = if (cancelling) "Membatalkan…" else "Batalkan",
                 onClick = onCancel,

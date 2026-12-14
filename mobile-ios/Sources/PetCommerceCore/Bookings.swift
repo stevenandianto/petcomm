@@ -60,6 +60,13 @@ public struct Booking: Codable, Identifiable, Equatable, Sendable {
     public let pet: Pet?
     /// none, active or expired, from the pet's Pet Passport on the booking day.
     public let vaccineStatus: String
+    /// Set once Midtrans settles an online payment; nil means pay at the shop.
+    public let paidAt: String?
+
+    public var isPaid: Bool { !(paidAt ?? "").isEmpty }
+
+    /// Online payment is offered until the visit starts, like cancelling.
+    public func canPay(now: Date = Date()) -> Bool { canCancel(now: now) }
 
     public var vaccineLabel: String? {
         switch vaccineStatus {
@@ -82,9 +89,9 @@ public struct Booking: Codable, Identifiable, Equatable, Sendable {
         }
     }
 
-    /// The server allows cancelling only a confirmed booking that hasn't started.
+    /// The server allows cancelling only an unpaid confirmed booking that hasn't started.
     public func canCancel(now: Date = Date()) -> Bool {
-        guard status == "confirmed", let start = parseTimestamp(startsAt) else { return false }
+        guard status == "confirmed", !isPaid, let start = parseTimestamp(startsAt) else { return false }
         return start > now
     }
 
@@ -98,6 +105,7 @@ public struct Booking: Codable, Identifiable, Equatable, Sendable {
         service = try c.decodeIfPresent(Service.self, forKey: .service)
         pet = try c.decodeIfPresent(Pet.self, forKey: .pet)
         vaccineStatus = try c.decodeIfPresent(String.self, forKey: .vaccineStatus) ?? ""
+        paidAt = try c.decodeIfPresent(String.self, forKey: .paidAt)
     }
 }
 

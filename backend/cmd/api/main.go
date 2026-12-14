@@ -104,7 +104,7 @@ func main() {
 	adminH := &handlers.AdminHandler{DB: db}
 	addressH := &handlers.AddressHandler{DB: db}
 	shippingH := &handlers.ShippingHandler{Shipping: shipping}
-	bookingH := &handlers.BookingHandler{DB: db}
+	bookingH := &handlers.BookingHandler{DB: db, Payments: payments, FinishURL: cfg.BookingFinishURL}
 
 	if cfg.Env == "production" {
 		gin.SetMode(gin.ReleaseMode)
@@ -198,10 +198,11 @@ func main() {
 			// Buyer confirms delivery, reaching the PRD's final status (FR-4.2).
 			secured.POST("/orders/:id/received", orderH.Received)
 
-			// Service bookings (PRD Flow 3). Paid at the shop for now.
+			// Service bookings (PRD Flow 3). Paid online via Midtrans or at the shop.
 			secured.POST("/bookings", bookingH.Create)
 			secured.GET("/bookings", bookingH.List)
 			secured.POST("/bookings/:id/cancel", bookingH.Cancel)
+			secured.POST("/bookings/:id/payment", bookingH.Pay)
 		}
 
 		// Admin (PRD §4) — authenticated AND role-gated. RequireAdmin re-checks the

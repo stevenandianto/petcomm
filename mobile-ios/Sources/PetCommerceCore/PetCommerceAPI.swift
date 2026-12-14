@@ -243,6 +243,11 @@ public actor PetCommerceAPI {
         _ = try await send(.post("bookings/\(id)/cancel")) as OkEnvelope
     }
 
+    /// Creates or re-returns the Midtrans page for a booking.
+    public func payBooking(id: String) async throws -> PaymentSessionEnvelope {
+        try await send(.post("bookings/\(id)/payment"))
+    }
+
     // ---- Pet Passport ---------------------------------------------------------
 
     public func passport(petId: String) async throws -> PassportEnvelope {

@@ -196,6 +196,12 @@ class PetCommerceRepository(
         call { api.cancelBooking(id) }
     }
 
+    /** Creates or re-returns the Midtrans page for a booking. */
+    suspend fun payBooking(id: String): PaymentSessionEnvelope =
+        call(
+            onConflict = { ApiException.Conflict(it.error ?: "Booking ini udah nggak bisa dibayar online.") },
+        ) { api.payBooking(id) }
+
     // ---- Pet Passport -----------------------------------------------------------
 
     suspend fun passport(petId: String): PassportEnvelope = call { api.passport(petId) }

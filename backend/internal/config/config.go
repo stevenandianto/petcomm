@@ -48,6 +48,9 @@ type Config struct {
 	// PaymentFinishURL is where the gateway returns the customer; the order id is
 	// appended.
 	PaymentFinishURL string
+	// BookingFinishURL is where the gateway returns the customer after paying for a
+	// booking.
+	BookingFinishURL string
 	// PaymentExpiryHours bounds how long an unpaid order holds stock. The gateway's
 	// expiry notification is what triggers the restock, so this replaces a cron job.
 	PaymentExpiryHours int
@@ -78,6 +81,7 @@ func Load() *Config {
 
 		MidtransProduction: get("MIDTRANS_IS_PRODUCTION", "false") == "true",
 		PaymentFinishURL:   get("PAYMENT_FINISH_URL", "http://localhost:3000/orders"),
+		BookingFinishURL:   get("BOOKING_FINISH_URL", "http://localhost:3000/bookings"),
 		PaymentExpiryHours: int(getInt64("PAYMENT_EXPIRY_HOURS", 24)),
 	}
 

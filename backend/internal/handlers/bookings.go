@@ -11,6 +11,7 @@ import (
 	"gorm.io/gorm/clause"
 
 	"github.com/stevenandianto/petcomm/backend/internal/models"
+	"github.com/stevenandianto/petcomm/backend/internal/services"
 )
 
 // Booking slots (PRD Flow 3). One shop, hourly slots from 09.00 to 16.00 Jakarta
@@ -26,6 +27,10 @@ const (
 
 type BookingHandler struct {
 	DB *gorm.DB
+	// Payments may be nil when no gateway key is configured; Pay then answers 503.
+	Payments *services.PaymentService
+	// FinishURL is where Midtrans returns the customer after paying.
+	FinishURL string
 	// Now is swappable so tests can pin the clock; nil means time.Now.
 	Now func() time.Time
 }
@@ -255,13 +260,19 @@ func (h *BookingHandler) Cancel(c *gin.Context) {
 		return
 	}
 	res := h.DB.Model(&models.Booking{}).
-		Where("id = ? AND status = ? AND starts_at > ?", id, models.BookingConfirmed, h.now()).
+		Where("id = ? AND status = ? AND starts_at > ? AND paid_at IS NULL", id, models.BookingConfirmed, h.now()).
 		Updates(map[string]interface{}{"status": models.BookingCancelled, "cancelled_at": h.now()})
 	if res.Error != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Booking gagal dibatalkan."})
 		return
 	}
 	if res.RowsAffected == 0 {
+		if booking.PaidAt != nil {
+			// Refunds go through the shop for now; cancelling here would leave the
+			// customer paid for nothing.
+			c.JSON(http.StatusConflict, gin.H{"error": "Booking ini sudah dibayar. Hubungi toko untuk membatalkan dan refund."})
+			return
+		}
 		c.JSON(http.StatusConflict, gin.H{"error": "Booking ini udah nggak bisa dibatalkan."})
 		return
 	}

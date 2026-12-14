@@ -620,3 +620,29 @@ final class PassportTests: XCTestCase {
         XCTAssertEqual(todayInJakarta(now), "2026-12-15")
     }
 }
+
+final class BookingPaymentTests: XCTestCase {
+
+    /// A paid booking can't be paid again or cancelled in the app; refunds go via the shop.
+    func testPaidBookingCannotBePaidOrCancelled() async throws {
+        let json = """
+        {"bookings":[
+        {"id":"b1","startsAt":"2026-12-15T03:00:00Z","price":85000,"status":"confirmed"},
+        {"id":"b2","startsAt":"2026-12-15T03:00:00Z","price":85000,"status":"confirmed",
+         "paidAt":"2026-12-14T04:00:00Z"}]}
+        """
+        let api = PetCommerceAPI(
+            baseURL: baseURL,
+            transport: StubTransport(status: 200, json: json),
+            tokenStore: InMemoryTokenStore(token: "t")
+        )
+        let bookings = try await api.bookings()
+        let before = try XCTUnwrap(parseTimestamp("2026-12-15T02:00:00Z"))
+
+        XCTAssertFalse(bookings[0].isPaid)
+        XCTAssertTrue(bookings[0].canPay(now: before))
+        XCTAssertTrue(bookings[1].isPaid)
+        XCTAssertFalse(bookings[1].canPay(now: before))
+        XCTAssertFalse(bookings[1].canCancel(now: before))
+    }
+}

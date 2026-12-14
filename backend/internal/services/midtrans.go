@@ -95,6 +95,9 @@ type PaymentRequest struct {
 	CustomerName  string
 	CustomerEmail string
 	CustomerPhone string
+	// FinishURL overrides FinishURLBase + "/" + OrderID, for payments that return
+	// somewhere other than an order page.
+	FinishURL string
 }
 
 // PaymentSession is the result: where to send the customer.
@@ -163,10 +166,14 @@ func (s *PaymentService) CreateSession(ctx context.Context, req PaymentRequest) 
 			Duration int    `json:"duration"`
 		}{Unit: "hours", Duration: s.ExpiryHours}
 	}
-	if s.FinishURLBase != "" {
+	finish := req.FinishURL
+	if finish == "" && s.FinishURLBase != "" {
+		finish = s.FinishURLBase + "/" + req.OrderID
+	}
+	if finish != "" {
 		body.Callbacks = &struct {
 			Finish string `json:"finish"`
-		}{Finish: s.FinishURLBase + "/" + req.OrderID}
+		}{Finish: finish}
 	}
 
 	payload, err := json.Marshal(body)
