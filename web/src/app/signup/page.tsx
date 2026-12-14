@@ -11,7 +11,7 @@ import { ApiError } from "@/lib/api";
 
 const CITIES = ["Jakarta", "Bandung", "Surabaya", "Bali", "Yogyakarta", "Other"];
 const PERKS = [
-  "Katalog pilihan dokter hewan, tanpa produk abal-abal",
+  "Makanan, camilan & mainan sesuai jenis hewanmu",
   "Dikirim lewat JNE, SiCepat & GoSend",
   "Satu profil untuk tiap hewan, sebanyak apa pun",
   "Menyesuaikan seiring hewanmu tumbuh",
@@ -291,7 +291,7 @@ export default function SignUpPage() {
                   className="mt-0.5 h-5 w-5 accent-brand"
                 />
                 <span>
-                  Kirimi saya promo, tips dokter hewan &amp; info stok baru
+                  Kirimi saya promo, tips perawatan &amp; info stok baru
                   <span className="block text-xs text-ink-400">
                     Sekitar 1–2 email per bulan. Bisa berhenti kapan saja.
                   </span>

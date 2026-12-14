@@ -98,7 +98,7 @@ export default function HomePage() {
                 <p className="mt-3 max-w-sm text-sm text-white/80">
                   {activePet.breed ? `${activePet.breed} · ` : ""}
                   {activePet.ageYears ? `${activePet.ageYears} th · ` : ""}
-                  Makanan, camilan, dan mainan pilihan dokter hewan dari merek Indonesia.
+                  Makanan, camilan, dan mainan yang cocok buat dia.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-3">
                   <Link

@@ -6,7 +6,7 @@ import { CartProvider } from "@/components/CartProvider";
 export const metadata: Metadata = {
   title: "PetCommerce — Belanja kebutuhan anabul, pas buat dia",
   description:
-    "Makanan, camilan, dan mainan pilihan dokter hewan, dipilih untuk hewanmu, bukan cuma jenisnya. Dikirim ke seluruh Indonesia.",
+    "Makanan, camilan, dan mainan untuk hewanmu, dipilih sesuai jenisnya. Dikirim ke seluruh Indonesia.",
   openGraph: {
     title: "PetCommerce",
     description: "Belanja kebutuhan anabul, pas buat dia.",

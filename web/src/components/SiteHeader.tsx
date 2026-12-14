@@ -42,7 +42,7 @@ export function SiteHeader() {
             <Truck size={16} aria-hidden /> JNE, SiCepat &amp; GoSend Instan
           </span>
           <span className="opacity-40">·</span>
-          <span>Katalog pilihan dokter hewan</span>
+          <span>Bayar aman lewat Midtrans</span>
         </div>
       </div>
 
