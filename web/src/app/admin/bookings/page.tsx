@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { AdminShell } from "@/components/AdminShell";
 import { BookingStatusPill } from "@/components/BookingStatusPill";
 import { VaccinePill } from "@/components/VaccinePill";
@@ -9,6 +10,7 @@ import {
   formatIDR,
   formatSlotDate,
   formatSlotTime,
+  todayInJakarta,
   type Booking,
   type BookingStatus,
 } from "@/lib/types";
@@ -33,7 +35,21 @@ const NEXT_ACTION: Partial<Record<BookingStatus, string>> = {
 
 /** The shop's booking queue (PRD Flow 3 statuses), soonest first. */
 export default function AdminBookingsPage() {
-  const [filter, setFilter] = useState<BookingStatus | "all">("confirmed");
+  // useSearchParams (the ?date= from the "Hari ini" page) needs a Suspense boundary
+  // for the static build.
+  return (
+    <Suspense fallback={null}>
+      <AdminBookings />
+    </Suspense>
+  );
+}
+
+function AdminBookings() {
+  const searchParams = useSearchParams();
+  const [date, setDate] = useState(searchParams.get("date") ?? "");
+  const [filter, setFilter] = useState<BookingStatus | "all">(
+    searchParams.get("date") ? "all" : "confirmed"
+  );
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -42,7 +58,10 @@ export default function AdminBookingsPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const { bookings } = await api.admin.listBookings(filter === "all" ? undefined : filter);
+      const { bookings } = await api.admin.listBookings({
+        status: filter === "all" ? undefined : filter,
+        date: date || undefined,
+      });
       setBookings(bookings);
       setError(null);
     } catch (err) {
@@ -54,7 +73,7 @@ export default function AdminBookingsPage() {
     } finally {
       setLoading(false);
     }
-  }, [filter]);
+  }, [filter, date]);
 
   useEffect(() => {
     void load();
@@ -78,7 +97,30 @@ export default function AdminBookingsPage() {
     <AdminShell>
       <h1 className="font-display text-3xl font-extrabold">Booking</h1>
 
-      <div className="mt-5 flex flex-wrap gap-2">
+      <div className="mt-5 flex flex-wrap items-center gap-3">
+        <label className="flex items-center gap-2 text-sm font-semibold text-ink-700">
+          Tanggal
+          <input
+            type="date"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            className="field h-10 w-auto"
+          />
+        </label>
+        <button
+          onClick={() => setDate(todayInJakarta())}
+          className="btn-ghost btn-sm"
+        >
+          Hari ini
+        </button>
+        {date && (
+          <button onClick={() => setDate("")} className="btn-ghost btn-sm">
+            Semua tanggal
+          </button>
+        )}
+      </div>
+
+      <div className="mt-4 flex flex-wrap gap-2">
         {FILTERS.map((f) => (
           <button
             key={f.key}

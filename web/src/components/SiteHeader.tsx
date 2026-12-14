@@ -89,10 +89,10 @@ export function SiteHeader() {
               <>
                 {user.role === "admin" && (
                   <Link
-                    href="/admin/orders"
+                    href="/admin"
                     className="rounded-full bg-ink px-2.5 py-1 text-micro text-white"
                   >
-                    Admin
+                    Dashboard mitra
                   </Link>
                 )}
                 <Link

@@ -6,7 +6,8 @@ import { useAuth } from "./AuthProvider";
 import { Logo } from "./Logo";
 
 /**
- * Chrome and access check for the admin panel (PRD §4).
+ * Chrome and access check for the partner dashboard (PRD §3, §4). One shop for now,
+ * so the partner is whoever holds the admin role.
  *
  * The check here is presentational. Every admin endpoint is role-gated on the server,
  * and that gate reads the role from the database rather than the token — so hiding
@@ -14,9 +15,12 @@ import { Logo } from "./Logo";
  * keeping customers out.
  */
 const TABS = [
-  { href: "/admin/orders", label: "Pesanan" },
+  { href: "/admin", label: "Hari ini" },
   { href: "/admin/bookings", label: "Booking" },
+  { href: "/admin/orders", label: "Pesanan" },
+  { href: "/admin/services", label: "Layanan" },
   { href: "/admin/products", label: "Produk" },
+  { href: "/admin/customers", label: "Pelanggan" },
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
@@ -37,8 +41,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     return (
       <AdminMessage
         title="Masuk untuk lanjut"
-        body="Panel admin butuh akun dengan peran admin."
-        action={{ href: "/signin?next=/admin/orders", label: "Masuk" }}
+        body="Dashboard mitra butuh akun dengan peran admin."
+        action={{ href: "/signin?next=/admin", label: "Masuk" }}
       />
     );
   }
@@ -62,12 +66,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <span className="font-display font-extrabold">PetCommerce</span>
           </Link>
           <span className="rounded-full bg-ink px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
-            Admin
+            Mitra
           </span>
 
           <nav className="flex items-center gap-1">
             {TABS.map((tab) => {
-              const active = pathname?.startsWith(tab.href);
+              const active =
+                tab.href === "/admin" ? pathname === "/admin" : pathname?.startsWith(tab.href);
               return (
                 <Link
                   key={tab.href}
@@ -84,7 +89,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
           <span className="ml-auto text-sm text-ink-500">{user.email}</span>
           <Link href="/home" className="text-sm font-semibold text-brand">
-            Keluar dari admin
+            Keluar dari dashboard
           </Link>
         </div>
       </header>

@@ -225,8 +225,8 @@ func (oi *OrderItem) BeforeCreate(*gorm.DB) error {
 var ServiceKinds = []string{"grooming", "daycare", "vet"}
 
 // Service is one bookable package (PRD Flow 3: "pilih paket layanan"). Single-shop
-// for now: partner shops, their staff and their own calendars come with the partner
-// dashboard.
+// for now: the shop manages its own services in the partner dashboard, but there is
+// one shop, so no partner_id yet.
 type Service struct {
 	ID          uuid.UUID `gorm:"type:uuid;primaryKey" json:"id"`
 	Kind        string    `gorm:"index;not null" json:"kind"` // grooming|daycare|vet
@@ -240,6 +240,11 @@ type Service struct {
 	Capacity int `gorm:"not null" json:"capacity"`
 	// PetCategory limits the service to one pet type; empty means any.
 	PetCategory string `json:"petCategory"`
+	// Inactive is set once the shop stops offering it. Services are switched off,
+	// not deleted, because past bookings still point at them. Stored this way round
+	// so the zero value is the column default: GORM writes a default in place of a
+	// zero value, so a default of true could never store false.
+	Inactive bool `gorm:"not null;default:false" json:"inactive"`
 }
 
 func (s *Service) BeforeCreate(*gorm.DB) error {
