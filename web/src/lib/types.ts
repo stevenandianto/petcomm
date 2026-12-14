@@ -152,3 +152,78 @@ export interface ShippingQuote {
 
 export const formatIDR = (n: number) =>
   "Rp" + n.toLocaleString("id-ID", { maximumFractionDigits: 0 });
+
+// Service bookings (PRD Menu 2, Flow 3).
+
+export type ServiceKind = "grooming" | "daycare" | "vet";
+
+export const SERVICE_KIND_LABEL: Record<ServiceKind, string> = {
+  grooming: "Grooming",
+  daycare: "Daycare",
+  vet: "Klinik",
+};
+
+export interface Service {
+  id: string;
+  kind: ServiceKind;
+  name: string;
+  description: string;
+  price: number;
+  durationMinutes: number;
+  capacity: number;
+  /** Empty means any pet type. */
+  petCategory: PetType | "";
+}
+
+export interface Slot {
+  startsAt: string;
+  available: number;
+}
+
+export type BookingStatus =
+  | "confirmed"
+  | "checked_in"
+  | "in_progress"
+  | "ready_for_pickup"
+  | "completed"
+  | "cancelled";
+
+export const BOOKING_STATUS_LABEL: Record<BookingStatus, string> = {
+  confirmed: "Terkonfirmasi",
+  checked_in: "Sudah check-in",
+  in_progress: "Sedang dikerjakan",
+  ready_for_pickup: "Siap dijemput",
+  completed: "Selesai",
+  cancelled: "Dibatalkan",
+};
+
+export interface Booking {
+  id: string;
+  userId: string;
+  petId: string;
+  serviceId: string;
+  startsAt: string;
+  price: number;
+  note: string;
+  status: BookingStatus;
+  service?: Service;
+  pet?: Pet;
+  createdAt: string;
+  cancelledAt?: string;
+}
+
+/** Booking times are shop times, so they always show in Jakarta time. */
+export const formatSlotTime = (iso: string) =>
+  new Date(iso).toLocaleTimeString("id-ID", {
+    timeZone: "Asia/Jakarta",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+export const formatSlotDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("id-ID", {
+    timeZone: "Asia/Jakarta",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });

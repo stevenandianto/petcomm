@@ -1,12 +1,16 @@
 import {
   Address,
+  Booking,
+  BookingStatus,
   Order,
   OrderStatus,
   Pet,
   PetType,
   Product,
   ProductCategory,
+  Service,
   ShippingQuote,
+  Slot,
   User,
 } from "./types";
 
@@ -243,6 +247,19 @@ export const api = {
       method: "POST",
     }),
 
+  // Service bookings (PRD Flow 3). Paid at the shop, so there is no payment step.
+  listServices: () => request<{ services: Service[] }>("/services"),
+  serviceSlots: (id: string, date: string) =>
+    request<{ slots: Slot[] }>(`/services/${id}/slots?date=${date}`),
+  createBooking: (body: { serviceId: string; petId: string; startsAt: string; note?: string }) =>
+    request<{ booking: Booking }>("/bookings", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  listBookings: () => request<{ bookings: Booking[] }>("/bookings"),
+  cancelBooking: (id: string) =>
+    request<{ ok: boolean }>(`/bookings/${id}/cancel`, { method: "POST" }),
+
   // PRD §4 Admin panel. Every one of these is role-gated server-side; the UI hiding
   // them is convenience, not access control.
   admin: {
@@ -267,5 +284,15 @@ export const api = {
         method: "PUT",
         body: JSON.stringify(body),
       }),
+    listBookings: (status?: BookingStatus) =>
+      request<{ bookings: Booking[]; limit: number }>(
+        `/admin/bookings${status ? `?status=${status}` : ""}`
+      ),
+    advanceBooking: (id: string) =>
+      request<{ status: BookingStatus }>(`/admin/bookings/${id}/advance`, {
+        method: "POST",
+      }),
+    cancelBooking: (id: string) =>
+      request<{ ok: boolean }>(`/admin/bookings/${id}/cancel`, { method: "POST" }),
   },
 };

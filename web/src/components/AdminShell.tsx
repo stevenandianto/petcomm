@@ -15,6 +15,7 @@ import { Logo } from "./Logo";
  */
 const TABS = [
   { href: "/admin/orders", label: "Pesanan" },
+  { href: "/admin/bookings", label: "Booking" },
   { href: "/admin/products", label: "Produk" },
 ];
 

@@ -104,6 +104,7 @@ func main() {
 	adminH := &handlers.AdminHandler{DB: db}
 	addressH := &handlers.AddressHandler{DB: db}
 	shippingH := &handlers.ShippingHandler{Shipping: shipping}
+	bookingH := &handlers.BookingHandler{DB: db}
 
 	if cfg.Env == "production" {
 		gin.SetMode(gin.ReleaseMode)
@@ -155,6 +156,9 @@ func main() {
 		v1.GET("/products", productH.List)
 		v1.GET("/products/:id", productH.Get)
 		v1.POST("/payments/webhook", paymentH.Webhook)
+		// Services and their free slots are public, like the product catalog.
+		v1.GET("/services", bookingH.ListServices)
+		v1.GET("/services/:id/slots", bookingH.Slots)
 
 		// Authenticated
 		secured := v1.Group("")
@@ -187,6 +191,11 @@ func main() {
 			secured.POST("/orders/:id/payment", orderH.Pay)
 			// Buyer confirms delivery, reaching the PRD's final status (FR-4.2).
 			secured.POST("/orders/:id/received", orderH.Received)
+
+			// Service bookings (PRD Flow 3). Paid at the shop for now.
+			secured.POST("/bookings", bookingH.Create)
+			secured.GET("/bookings", bookingH.List)
+			secured.POST("/bookings/:id/cancel", bookingH.Cancel)
 		}
 
 		// Admin (PRD §4) — authenticated AND role-gated. RequireAdmin re-checks the
@@ -200,6 +209,9 @@ func main() {
 			admin.GET("/orders", adminH.ListOrders)
 			admin.GET("/orders/paid", adminH.ListPaidOrders)
 			admin.PUT("/orders/:id/ship", adminH.ShipOrder)
+			admin.GET("/bookings", bookingH.AdminList)
+			admin.POST("/bookings/:id/advance", bookingH.Advance)
+			admin.POST("/bookings/:id/cancel", bookingH.AdminCancel)
 		}
 	}
 

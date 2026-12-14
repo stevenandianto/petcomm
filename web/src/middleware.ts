@@ -19,6 +19,7 @@ const PROTECTED_PREFIXES = [
   "/cart",
   "/checkout",
   "/orders",
+  "/bookings",
   "/profile",
   "/pet-profile",
   "/admin",
