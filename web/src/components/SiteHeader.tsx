@@ -15,6 +15,7 @@ const NAV: { label: string; href: string }[] = [
   { label: "Kucing", href: "/products?pet=cat" },
   { label: "Anjing", href: "/products?pet=dog" },
   { label: "Hewan kecil", href: "/products?pet=rabbit" },
+  { label: "Layanan", href: "/services" },
 ];
 
 export function SiteHeader() {
@@ -99,6 +100,12 @@ export function SiteHeader() {
                   className="hidden text-sm font-medium text-ink-700 hover:text-ink sm:block"
                 >
                   Pesanan
+                </Link>
+                <Link
+                  href="/bookings"
+                  className="hidden text-sm font-medium text-ink-700 hover:text-ink sm:block"
+                >
+                  Booking
                 </Link>
                 <Link
                   href="/pet-profile"

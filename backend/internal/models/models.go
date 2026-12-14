@@ -216,3 +216,78 @@ func (oi *OrderItem) BeforeCreate(*gorm.DB) error {
 	}
 	return nil
 }
+
+// ServiceKinds are the three Services categories in the PRD (Menu 2).
+var ServiceKinds = []string{"grooming", "daycare", "vet"}
+
+// Service is one bookable package (PRD Flow 3: "pilih paket layanan"). Single-shop
+// for now: partner shops, their staff and their own calendars come with the partner
+// dashboard.
+type Service struct {
+	ID          uuid.UUID `gorm:"type:uuid;primaryKey" json:"id"`
+	Kind        string    `gorm:"index;not null" json:"kind"` // grooming|daycare|vet
+	Name        string    `gorm:"not null" json:"name"`
+	Description string    `json:"description"`
+	Price       int64     `gorm:"not null" json:"price"` // IDR, integer
+	// DurationMinutes is what the customer is told to expect. Slots are hourly
+	// regardless; it does not change how many slots a booking takes.
+	DurationMinutes int `gorm:"not null" json:"durationMinutes"`
+	// Capacity is how many bookings one slot of this service can take.
+	Capacity int `gorm:"not null" json:"capacity"`
+	// PetCategory limits the service to one pet type; empty means any.
+	PetCategory string `json:"petCategory"`
+}
+
+func (s *Service) BeforeCreate(*gorm.DB) error {
+	if s.ID == uuid.Nil {
+		s.ID = uuid.New()
+	}
+	return nil
+}
+
+// BookingStatus follows PRD Flow 3: Check-in → In Progress → Ready for Pick-up.
+// There is no payment step yet: bookings are paid at the shop, so a new booking is
+// confirmed straight away.
+type BookingStatus string
+
+const (
+	BookingConfirmed      BookingStatus = "confirmed"
+	BookingCheckedIn      BookingStatus = "checked_in"
+	BookingInProgress     BookingStatus = "in_progress"
+	BookingReadyForPickup BookingStatus = "ready_for_pickup"
+	BookingCompleted      BookingStatus = "completed"
+	BookingCancelled      BookingStatus = "cancelled"
+)
+
+// BookingNext is the one status the shop may move each status to.
+var BookingNext = map[BookingStatus]BookingStatus{
+	BookingConfirmed:      BookingCheckedIn,
+	BookingCheckedIn:      BookingInProgress,
+	BookingInProgress:     BookingReadyForPickup,
+	BookingReadyForPickup: BookingCompleted,
+}
+
+type Booking struct {
+	ID        uuid.UUID `gorm:"type:uuid;primaryKey" json:"id"`
+	UserID    uuid.UUID `gorm:"type:uuid;index;not null" json:"userId"`
+	PetID     uuid.UUID `gorm:"type:uuid;not null" json:"petId"`
+	ServiceID uuid.UUID `gorm:"type:uuid;index:idx_bookings_service_slot;not null" json:"serviceId"`
+	StartsAt  time.Time `gorm:"index:idx_bookings_service_slot;not null" json:"startsAt"`
+	// Price is frozen at booking time, like an order item's price.
+	Price   int64         `gorm:"not null" json:"price"`
+	Note    string        `json:"note"`
+	Status  BookingStatus `gorm:"not null;default:'confirmed'" json:"status"`
+	Service *Service      `json:"service,omitempty"`
+	// Deleting a pet deletes its bookings: without the pet, the shop has nobody to
+	// expect and the customer has nothing to come back for.
+	Pet         *Pet       `gorm:"constraint:OnDelete:CASCADE" json:"pet,omitempty"`
+	CreatedAt   time.Time  `json:"createdAt"`
+	CancelledAt *time.Time `json:"cancelledAt,omitempty"`
+}
+
+func (b *Booking) BeforeCreate(*gorm.DB) error {
+	if b.ID == uuid.Nil {
+		b.ID = uuid.New()
+	}
+	return nil
+}

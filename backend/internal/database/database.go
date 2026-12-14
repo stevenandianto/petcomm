@@ -42,6 +42,8 @@ func AutoMigrate(db *gorm.DB) error {
 		&models.Product{},
 		&models.Order{},
 		&models.OrderItem{},
+		&models.Service{},
+		&models.Booking{},
 	)
 }
 
@@ -85,8 +87,11 @@ func EnsureAdmin(db *gorm.DB, email, password string) (created bool, err error) 
 	}
 }
 
-// Seed inserts the demo catalog if products are empty.
+// Seed inserts the demo catalog and services when their tables are empty.
 func Seed(db *gorm.DB) error {
+	if err := seedServices(db); err != nil {
+		return err
+	}
 	var count int64
 	db.Model(&models.Product{}).Count(&count)
 	if count > 0 {
@@ -101,4 +106,19 @@ func Seed(db *gorm.DB) error {
 		{Brand: "ChewWell", Name: "Dental Bones (Pack of 7)", Description: "One a day for clean teeth and fresh breath.", Price: 58000, Stock: 40, WeightGrams: 400, Category: "treats", PetCategory: "dog", Rating: 4.4, ReviewCount: 88},
 	}
 	return db.Create(&products).Error
+}
+
+func seedServices(db *gorm.DB) error {
+	var count int64
+	db.Model(&models.Service{}).Count(&count)
+	if count > 0 {
+		return nil
+	}
+	services := []models.Service{
+		{Kind: "grooming", Name: "Mandi & Potong Kuku Kucing", Description: "Mandi, keringkan, sisir, dan potong kuku.", Price: 85000, DurationMinutes: 60, Capacity: 2, PetCategory: "cat"},
+		{Kind: "grooming", Name: "Grooming Lengkap Anjing", Description: "Mandi, potong bulu, bersihkan telinga, dan potong kuku.", Price: 150000, DurationMinutes: 90, Capacity: 2, PetCategory: "dog"},
+		{Kind: "daycare", Name: "Daycare Harian", Description: "Titip seharian, mulai dari jam yang kamu pilih.", Price: 120000, DurationMinutes: 480, Capacity: 5},
+		{Kind: "vet", Name: "Konsultasi Kesehatan", Description: "Pemeriksaan umum dan konsultasi.", Price: 100000, DurationMinutes: 30, Capacity: 1},
+	}
+	return db.Create(&services).Error
 }
