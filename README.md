@@ -62,6 +62,13 @@ go mod tidy
 go run ./cmd/api
 ```
 
+### Online test server (Render)
+`render.yaml` deploys the API and the web app as one free Render service, with a
+free Postgres and Key Value. In Render choose **New > Blueprint**, connect this
+repo, enter the admin email and password when asked, and deploy. The site, the
+admin panel (`/admin`) and the API (`/api/v1`) all live on the one
+`onrender.com` URL. The image is `deploy/Dockerfile`; CI builds and boots it.
+
 ### Web
 ```bash
 cd web

@@ -22,7 +22,18 @@ import {
   User,
 } from "./types";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1";
+const PUBLIC_API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1";
+
+/**
+ * On a single-host deploy the browser calls the API through this app's own origin
+ * ("/api/v1", proxied by the rewrite in next.config.mjs), so the auth cookie is
+ * first-party. Server-side rendering has no origin to resolve that against, so it
+ * goes straight to the API at API_ORIGIN instead.
+ */
+const API_URL =
+  typeof window === "undefined" && process.env.API_ORIGIN && PUBLIC_API_URL.startsWith("/")
+    ? process.env.API_ORIGIN.replace(/\/$/, "") + PUBLIC_API_URL
+    : PUBLIC_API_URL;
 
 /**
  * Uploaded files are served from the API's own origin, not the web app's, so a
@@ -32,7 +43,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1
 export function assetUrl(path?: string | null): string | undefined {
   if (!path) return undefined;
   if (/^https?:\/\//i.test(path)) return path;
-  return API_URL.replace(/\/api\/v1\/?$/, "") + path;
+  return PUBLIC_API_URL.replace(/\/api\/v1\/?$/, "") + path;
 }
 
 /**
