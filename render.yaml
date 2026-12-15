@@ -1,0 +1,60 @@
+# Online test server on Render (Blueprint). In the Render dashboard choose
+# New > Blueprint, connect this repo, fill in the admin email and password, deploy.
+#
+# Free-plan limits worth knowing before testing:
+# - the app sleeps after 15 minutes without visits; the next visit wakes it in ~1 min
+# - pet photos are lost when it sleeps or redeploys (free plan has no disk)
+# - the free database expires 30 days after it is created
+# - payments answer "not configured" until MIDTRANS_SERVER_KEY is set; pay at the
+#   shop still works
+
+services:
+  - type: web
+    name: petcommerce
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./deploy/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: petcommerce-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: petcommerce-cache
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      # Not "production": that mode refuses to boot without a Midtrans key. This is
+      # a test server, so payments stay optional.
+      - key: APP_ENV
+        value: staging
+      # Requests reach the API through Render's proxy and then the web app on
+      # 127.0.0.1, both on private addresses, so the real client IP is the first
+      # public one in X-Forwarded-For. Without this every visitor shares one login
+      # rate-limit bucket.
+      - key: TRUSTED_PROXIES
+        value: 127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      # Asked for once, when the Blueprint is created. Password: 8+ characters.
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: MIDTRANS_SERVER_KEY
+        sync: false
+
+  - type: keyvalue
+    name: petcommerce-cache
+    plan: free
+    region: singapore
+    ipAllowList: []
+
+databases:
+  - name: petcommerce-db
+    plan: free
+    region: singapore

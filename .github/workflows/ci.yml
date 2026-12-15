@@ -255,3 +255,53 @@ jobs:
               psql -h localhost -U petcommerce -d petcommerce_migrations -v ON_ERROR_STOP=1 -q -f "$f"
             done
           done
+
+  test-server:
+    name: Test server image
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: petcommerce
+          POSTGRES_PASSWORD: petcommerce
+          POSTGRES_DB: petcommerce
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U petcommerce"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the one-container image that render.yaml deploys
+        run: docker build -f deploy/Dockerfile -t petcomm-test .
+
+      - name: Boot it and check the web app, the API proxy and a sign-in
+        run: |
+          set -euo pipefail
+          docker run -d --name app --network host \
+            -e DATABASE_URL="postgres://petcommerce:petcommerce@localhost:5432/petcommerce?sslmode=disable" \
+            -e JWT_SECRET=ci-only-0123456789abcdef0123456789abcdef \
+            -e APP_ENV=staging \
+            -e ADMIN_EMAIL=admin@ci.local -e ADMIN_PASSWORD=ci-password-123 \
+            petcomm-test
+          for i in $(seq 1 30); do
+            curl -fs http://localhost:10000/health && break
+            sleep 2
+          done
+          curl -fs -o /dev/null http://localhost:10000/
+          curl -fs http://localhost:10000/api/v1/products | grep -q '"products"'
+          curl -fs -c cookies -o /dev/null -H 'Content-Type: application/json' \
+            -d '{"email":"admin@ci.local","password":"ci-password-123"}' \
+            http://localhost:10000/api/v1/auth/login
+          grep -q pc_token cookies
+          curl -fs -b cookies -o /dev/null http://localhost:10000/admin
+
+      - name: Logs on failure
+        if: failure()
+        run: docker logs app || true

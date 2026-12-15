@@ -1,0 +1,12 @@
+# Only backend/, web/ and deploy/ go into the test-server image.
+.git
+mobile-android
+mobile-ios
+design
+docs
+**/node_modules
+web/.next
+web/tsconfig.tsbuildinfo
+**/.env
+**/.env.*
+backend/data
