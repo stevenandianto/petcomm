@@ -1,5 +1,5 @@
 /**
- * API_ORIGIN is set only for the single-host deploy (deploy/Dockerfile), where the
+ * API_ORIGIN is set only for the single-host deploy (root Dockerfile), where the
  * Go API runs beside this app and the browser reaches it through the rewrites
  * below. Local dev leaves it unset and calls the API directly.
  */

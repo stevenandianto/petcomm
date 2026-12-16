@@ -278,15 +278,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build the one-container image that render.yaml deploys
-        run: docker build -f deploy/Dockerfile -t petcomm-test .
+      - name: Build the one-container image that Render and Railway deploy
+        run: docker build -t petcomm-test .
 
       - name: Boot it and check the web app, the API proxy and a sign-in
         run: |
           set -euo pipefail
           docker run -d --name app --network host \
             -e DATABASE_URL="postgres://petcommerce:petcommerce@localhost:5432/petcommerce?sslmode=disable" \
-            -e JWT_SECRET=ci-only-0123456789abcdef0123456789abcdef \
             -e APP_ENV=staging \
             -e ADMIN_EMAIL=admin@ci.local -e ADMIN_PASSWORD=ci-password-123 \
             petcomm-test
