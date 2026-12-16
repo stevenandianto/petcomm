@@ -74,6 +74,10 @@ boots it.
   Domain, port `10000`.
 - **Render** (asks for a card): New > Blueprint > petcomm, using `render.yaml`.
 
+An Android debug APK pointed at the Railway server is published on the
+`test-apk` pre-release (GitHub > Releases) after each change to the app. Run the
+"Android test APK" workflow by hand to build one for another server URL.
+
 ### Web
 ```bash
 cd web
