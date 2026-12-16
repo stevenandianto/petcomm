@@ -13,6 +13,12 @@ if [ -n "${RENDER_EXTERNAL_URL:-}" ]; then
   export ALLOWED_ORIGINS="${ALLOWED_ORIGINS:-$RENDER_EXTERNAL_URL}"
 fi
 
+# Without DATABASE_URL the API falls back to a local Postgres that this
+# container doesn't have, and the only clue is a dial error on localhost.
+if [ -z "${DATABASE_URL:-}" ]; then
+  echo "DATABASE_URL is empty: set it on this service to the database's connection URL" >&2
+fi
+
 # A host with no secret generator (Railway) gets a random one per boot. Logins
 # then reset on a restart, which is fine for a test server.
 if [ -z "${JWT_SECRET:-}" ]; then
