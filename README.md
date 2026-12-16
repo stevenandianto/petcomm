@@ -62,12 +62,16 @@ go mod tidy
 go run ./cmd/api
 ```
 
-### Online test server (Render)
-`render.yaml` deploys the API and the web app as one free Render service, with a
-free Postgres and Key Value. In Render choose **New > Blueprint**, connect this
-repo, enter the admin email and password when asked, and deploy. The site, the
-admin panel (`/admin`) and the API (`/api/v1`) all live on the one
-`onrender.com` URL. The image is `deploy/Dockerfile`; CI builds and boots it.
+### Online test server (Railway or Render)
+The root `Dockerfile` runs the API and the web app in one container: the site,
+the admin panel (`/admin`) and the API (`/api/v1`) share one URL. CI builds and
+boots it.
+
+- **Railway** (free plan, no card): New Project > Deploy from GitHub repo >
+  petcomm. Add a PostgreSQL database to the project. On the petcomm service set
+  `DATABASE_URL` to `${{Postgres.DATABASE_URL}}`, plus `ADMIN_EMAIL` and
+  `ADMIN_PASSWORD`. Then Settings > Networking > Generate Domain, port `10000`.
+- **Render** (asks for a card): New > Blueprint > petcomm, using `render.yaml`.
 
 ### Web
 ```bash

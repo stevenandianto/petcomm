@@ -14,7 +14,7 @@ services:
     runtime: docker
     plan: free
     region: singapore
-    dockerfilePath: ./deploy/Dockerfile
+    dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /health
     autoDeploy: true

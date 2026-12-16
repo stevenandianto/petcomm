@@ -1,8 +1,9 @@
 # One container for the online test server: the Go API and the Next.js web app,
 # with the web app proxying /api/v1 and /uploads to the API. One host means the
 # auth cookie is first-party and there is a single URL for the browser and the
-# mobile apps alike. Build from the repo root:
-#   docker build -f deploy/Dockerfile .
+# mobile apps alike. It sits at the repo root so Railway picks it up with no
+# settings; render.yaml points at it too. Local stack: docker compose (backend/).
+#   docker build -t petcomm-test .
 
 # --- API ---------------------------------------------------------------------
 FROM golang:1.22-alpine AS api
@@ -39,7 +40,8 @@ ENV NODE_ENV=production \
     API_ORIGIN=http://127.0.0.1:8081 \
     API_PORT=8081 \
     HOSTNAME=0.0.0.0 \
-    PORT=10000 \
+    APP_ENV=staging \
+    TRUSTED_PROXIES=127.0.0.1,10.0.0.0/8,172.16.0.0/12,100.64.0.0/10,192.168.0.0/16 \
     UPLOAD_DIR=/app/data/uploads \
     NEXT_TELEMETRY_DISABLED=1
 EXPOSE 10000
