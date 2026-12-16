@@ -287,6 +287,7 @@ jobs:
           docker run -d --name app --network host \
             -e DATABASE_URL="postgres://petcommerce:petcommerce@localhost:5432/petcommerce?sslmode=disable" \
             -e APP_ENV=staging \
+            -e RAILWAY_PUBLIC_DOMAIN=petcomm.example \
             -e ADMIN_EMAIL=admin@ci.local -e ADMIN_PASSWORD=ci-password-123 \
             petcomm-test
           for i in $(seq 1 30); do
@@ -295,7 +296,9 @@ jobs:
           done
           curl -fs -o /dev/null http://localhost:10000/
           curl -fs http://localhost:10000/api/v1/products | grep -q '"products"'
+          # A browser sends its Origin; the API must accept the public URL's.
           curl -fs -c cookies -o /dev/null -H 'Content-Type: application/json' \
+            -H 'Origin: https://petcomm.example' \
             -d '{"email":"admin@ci.local","password":"ci-password-123"}' \
             http://localhost:10000/api/v1/auth/login
           grep -q pc_token cookies

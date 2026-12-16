@@ -5,12 +5,20 @@
 # restarts the container instead of serving half an app.
 set -u
 
-# Payment return pages default to localhost; point them at this host when the
-# platform says where that is (Render sets RENDER_EXTERNAL_URL).
-if [ -n "${RENDER_EXTERNAL_URL:-}" ]; then
-  export PAYMENT_FINISH_URL="${PAYMENT_FINISH_URL:-$RENDER_EXTERNAL_URL/orders}"
-  export BOOKING_FINISH_URL="${BOOKING_FINISH_URL:-$RENDER_EXTERNAL_URL/bookings}"
-  export ALLOWED_ORIGINS="${ALLOWED_ORIGINS:-$RENDER_EXTERNAL_URL}"
+# The API only accepts browser requests from ALLOWED_ORIGINS, and payment return
+# pages default to localhost. Point both at this host's public URL when the
+# platform says what it is: Render sets RENDER_EXTERNAL_URL, Railway sets
+# RAILWAY_PUBLIC_DOMAIN once a domain is generated.
+PUBLIC_URL="${PUBLIC_URL:-${RENDER_EXTERNAL_URL:-}}"
+if [ -z "$PUBLIC_URL" ] && [ -n "${RAILWAY_PUBLIC_DOMAIN:-}" ]; then
+  PUBLIC_URL="https://$RAILWAY_PUBLIC_DOMAIN"
+fi
+if [ -n "$PUBLIC_URL" ]; then
+  export PAYMENT_FINISH_URL="${PAYMENT_FINISH_URL:-$PUBLIC_URL/orders}"
+  export BOOKING_FINISH_URL="${BOOKING_FINISH_URL:-$PUBLIC_URL/bookings}"
+  export ALLOWED_ORIGINS="${ALLOWED_ORIGINS:-$PUBLIC_URL}"
+else
+  echo "No public URL known: set PUBLIC_URL so browser sign-ups and logins are allowed" >&2
 fi
 
 # Without DATABASE_URL the API falls back to a local Postgres that this
