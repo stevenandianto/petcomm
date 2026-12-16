@@ -12,6 +12,10 @@ val apiBaseUrlDebug: String =
     (project.findProperty("petcommerce.apiBaseUrl.debug") as String?)
         ?: "http://10.0.2.2:8080/api/v1/"
 
+// CI passes its run number so each test APK counts as a newer version of the last.
+val versionCodeOverride: Int? =
+    (project.findProperty("petcommerce.versionCode") as String?)?.toIntOrNull()
+
 val apiBaseUrlRelease: String? =
     project.findProperty("petcommerce.apiBaseUrl.release") as String?
 
@@ -23,7 +27,7 @@ android {
         applicationId = "id.petcommerce.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
+        versionCode = versionCodeOverride ?: 1
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -33,8 +37,21 @@ android {
         buildConfig = true
     }
 
+    // Debug builds sign with a key kept in the repo instead of each machine's own
+    // random one, so a test APK built by CI installs over the previous one without
+    // uninstalling first. It is a debug key only: never use it for a release.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         debug {
+            signingConfig = signingConfigs.getByName("debug")
             buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrlDebug\"")
         }
         release {
