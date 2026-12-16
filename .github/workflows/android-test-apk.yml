@@ -39,7 +39,7 @@ jobs:
 
       - name: Build debug APK against the test server
         working-directory: mobile-android
-        run: gradle --no-daemon assembleDebug -Ppetcommerce.apiBaseUrl.debug="$API_URL"
+        run: gradle --no-daemon assembleDebug -Ppetcommerce.apiBaseUrl.debug="$API_URL" -Ppetcommerce.versionCode="$GITHUB_RUN_NUMBER"
 
       - name: Publish on the test-apk pre-release
         env:

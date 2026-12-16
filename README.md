@@ -77,6 +77,8 @@ boots it.
 An Android debug APK pointed at the Railway server is published on the
 `test-apk` pre-release (GitHub > Releases) after each change to the app. Run the
 "Android test APK" workflow by hand to build one for another server URL.
+Each test APK is signed with the repo's debug key (`mobile-android/app/debug.keystore`),
+so a newer one installs over the last without uninstalling.
 
 ### Web
 ```bash
