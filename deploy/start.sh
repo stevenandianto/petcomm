@@ -1,7 +1,6 @@
 #!/bin/sh
-# Runs the API on an internal port and the web app on port 10000, the one the
-# host routes to. 10000 is fixed rather than read from $PORT so the port to enter
-# when making a public domain is always the same, whatever the platform injects.
+# Runs the API on an internal port and the web app on $PORT (10000 when unset),
+# the port the host routes to and health-checks.
 # If either process exits, stop the other and exit non-zero, so the platform
 # restarts the container instead of serving half an app.
 set -u
@@ -25,7 +24,7 @@ fi
 PORT=$API_PORT /app/petcomm-api &
 api=$!
 
-PORT=10000 node /app/server.js &
+PORT=${PORT:-10000} node /app/server.js &
 web=$!
 
 trap 'kill "$api" "$web" 2>/dev/null' INT TERM

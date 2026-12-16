@@ -70,7 +70,8 @@ boots it.
 - **Railway** (free plan, no card): New Project > Deploy from GitHub repo >
   petcomm. Add a PostgreSQL database to the project. On the petcomm service set
   `DATABASE_URL` to `${{Postgres.DATABASE_URL}}`, plus `ADMIN_EMAIL` and
-  `ADMIN_PASSWORD`. Then Settings > Networking > Generate Domain, port `10000`.
+  `ADMIN_PASSWORD`, and `PORT` to `10000`. Then Settings > Networking > Generate
+  Domain, port `10000`.
 - **Render** (asks for a card): New > Blueprint > petcomm, using `render.yaml`.
 
 ### Web
