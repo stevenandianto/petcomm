@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
-import { PetIcon } from "@/components/PetIcon";
-import { ProductVisual } from "@/components/ProductVisual";
-import { Sparkles, Truck } from "lucide-react";
+import { LandingHero } from "@/components/LandingHero";
 
 const FEATURES = [
   {
@@ -62,8 +60,6 @@ const STEPS = [
   },
 ];
 
-const PETS = ["cat", "dog", "rabbit", "bird", "fish"] as const;
-
 export default function LandingPage() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-6">
@@ -71,10 +67,8 @@ export default function LandingPage() {
       <nav className="flex items-center gap-6 py-2">
         <Logo />
         <div className="ml-2 hidden items-center gap-5 text-sm font-medium text-ink-700 md:flex">
-          <Link href="/products">Belanja</Link>
-          <span>Kenapa PetCommerce</span>
-          <span>Merek</span>
-          <span>Bantuan</span>
+          <Link href="/products" className="hover:text-ink">Belanja</Link>
+          <Link href="/services" className="hover:text-ink">Layanan</Link>
         </div>
         <div className="ml-auto flex items-center gap-3">
           <Link href="/signin" className="text-sm font-medium">
@@ -86,72 +80,7 @@ export default function LandingPage() {
         </div>
       </nav>
 
-      {/* hero */}
-      <section className="grid items-center gap-8 py-10 md:grid-cols-2 md:py-16">
-        <div className="animate-fade-up">
-          <span className="chip"><Sparkles size={14} aria-hidden /> Sesuai hewanmu</span>
-          <h1 className="mt-5 font-display text-5xl font-extrabold leading-[1.05] tracking-tight md:text-6xl">
-            Belanja kebutuhan anabul,
-            <br />
-            <span className="text-brand">pas buat dia.</span>
-          </h1>
-          <p className="mt-5 max-w-md text-ink-500">
-            Ceritakan soal hewanmu. Kami pilihkan makanan, camilan, dan mainan
-            yang sesuai jenis hewanmu, dikirim ke seluruh Indonesia.
-          </p>
-
-          {/* pet picker */}
-          <div className="mt-7 flex items-center gap-3 rounded-md border border-cream-200 bg-white p-3">
-            <span className="px-2 text-xs font-bold uppercase tracking-wide text-ink-400">
-              Mulai
-              <br />
-              dari
-            </span>
-            <div className="flex gap-2">
-              {PETS.map((p, i) => (
-                <button
-                  key={p}
-                  className={`grid h-10 w-10 place-items-center rounded-full text-lg transition ${
-                    i === 0 ? "bg-brand-soft ring-2 ring-brand" : "bg-cream hover:bg-cream-200"
-                  }`}
-                >
-                  <PetIcon type={p} size={20} />
-                </button>
-              ))}
-            </div>
-            <Link href="/signup" className="btn-primary ml-auto btn-sm">
-              Lanjut →
-            </Link>
-          </div>
-
-        </div>
-
-        {/* hero visual */}
-        <div className="relative animate-fade-up [animation-delay:80ms]">
-          <div className="relative aspect-[5/4] overflow-hidden rounded-lg bg-brand">
-            <div className="absolute right-8 top-8 h-32 w-32 rounded-full bg-white/15" />
-            <div className="absolute right-6 top-6 h-20 w-20 rounded-full bg-accent-gold/80" />
-            {/* floating product card */}
-            <div className="absolute left-6 top-10 w-44 rotate-[-6deg] rounded-md bg-white p-3 shadow-lift">
-              <ProductVisual category="food" className="aspect-square" />
-              <p className="mt-2 text-sm font-bold">Salmon &amp; Tuna Pâté</p>
-              <p className="text-xs text-ink-400">Rp78.000 · 1.5kg</p>
-            </div>
-            {/* delivery chip */}
-            <div className="absolute bottom-10 right-6 flex items-center gap-2 rounded-sm bg-white px-3 py-2 shadow-lift">
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-accent-mint text-mint-700"><Truck size={16} aria-hidden /></span>
-              <div className="text-xs">
-                <p className="font-bold">Sampai besok</p>
-                <p className="text-ink-400">JNE, SiCepat &amp; GoSend</p>
-              </div>
-            </div>
-            {/* pets silhouette row */}
-            <div className="absolute bottom-0 left-0 flex w-full justify-around pb-4 text-white opacity-90">
-              <PetIcon type="cat" size={40} /><PetIcon type="dog" size={40} /><PetIcon type="rabbit" size={40} />
-            </div>
-          </div>
-        </div>
-      </section>
+      <LandingHero />
 
       {/* feature row */}
       <section className="grid gap-4 py-6 sm:grid-cols-2 lg:grid-cols-4">
