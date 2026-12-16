@@ -510,9 +510,9 @@ func (h *PartnerHandler) AddStaff(c *gin.Context) {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Toko mitra tidak ditemukan."})
 		return
 	}
-	email := strings.TrimSpace(req.Email)
+	email := normalizeEmail(req.Email)
 	var existing int64
-	if err := h.DB.Model(&models.User{}).Where("email = ?", email).Count(&existing).Error; err != nil {
+	if err := h.DB.Model(&models.User{}).Where("LOWER(email) = ?", email).Count(&existing).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Akun staf gagal dibuat."})
 		return
 	}

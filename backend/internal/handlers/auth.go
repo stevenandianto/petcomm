@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"net/http"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -31,15 +32,22 @@ type registerReq struct {
 	MarketingOptIn bool `json:"marketingOptIn"`
 }
 
+// normalizeEmail makes "Chewy@Gmail.com" and "chewy@gmail.com" one account. Lookups
+// still compare LOWER(email), so accounts saved before this keep working.
+func normalizeEmail(email string) string {
+	return strings.ToLower(strings.TrimSpace(email))
+}
+
 func (h *AuthHandler) Register(c *gin.Context) {
 	var req registerReq
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": msgBadInput})
 		return
 	}
+	req.Email = normalizeEmail(req.Email)
 
 	var existing models.User
-	if err := h.DB.Where("email = ?", req.Email).First(&existing).Error; err == nil {
+	if err := h.DB.Where("LOWER(email) = ?", req.Email).First(&existing).Error; err == nil {
 		c.JSON(http.StatusConflict, gin.H{"error": "Email ini sudah terdaftar."})
 		return
 	}
@@ -85,7 +93,7 @@ func (h *AuthHandler) Login(c *gin.Context) {
 	}
 
 	var user models.User
-	if err := h.DB.Where("email = ?", req.Email).First(&user).Error; err != nil {
+	if err := h.DB.Where("LOWER(email) = ?", normalizeEmail(req.Email)).First(&user).Error; err != nil {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Email atau kata sandi salah."})
 		return
 	}

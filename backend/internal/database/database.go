@@ -3,6 +3,7 @@ package database
 import (
 	"context"
 	"errors"
+	"strings"
 
 	"github.com/redis/go-redis/v9"
 	"golang.org/x/crypto/bcrypt"
@@ -84,8 +85,9 @@ func EnsureAdmin(db *gorm.DB, email, password string) (created bool, err error) 
 		return false, nil
 	}
 
+	email = strings.ToLower(strings.TrimSpace(email))
 	var user models.User
-	err = db.Where("email = ?", email).First(&user).Error
+	err = db.Where("LOWER(email) = ?", email).First(&user).Error
 	switch {
 	case err == nil:
 		// Existing account — promote only. The password is left alone so this can be
