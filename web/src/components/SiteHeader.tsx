@@ -5,6 +5,7 @@ import { Search, ShoppingCart, Truck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Logo } from "./Logo";
+import { AccountMenu } from "./AccountMenu";
 import { useAuth } from "./AuthProvider";
 import { useCart } from "./CartProvider";
 
@@ -57,7 +58,7 @@ export function SiteHeader() {
               <Link
                 key={item.label}
                 href={item.href}
-                className={`rounded-full px-3 py-1.5 text-sm font-medium transition hover:bg-white ${
+                className={`whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition hover:bg-white ${
                   i === 0 ? "bg-white text-ink" : "text-ink-700"
                 }`}
               >
@@ -80,66 +81,28 @@ export function SiteHeader() {
             />
           </form>
 
-          <div className="ml-auto flex items-center gap-3 lg:ml-0">
+          <div className="ml-auto flex shrink-0 items-center gap-3 lg:ml-0">
             {/* Render nothing while the session is still unknown: showing "Sign in"
                 first and swapping to a name is a visible flicker on every load. */}
             {status === "loading" ? (
               <span className="h-5 w-24 animate-pulse rounded bg-cream-200" />
             ) : user ? (
-              <>
-                {(user.role === "admin" || user.role === "partner") && (
-                  <Link
-                    href="/admin"
-                    className="rounded-full bg-ink px-2.5 py-1 text-micro text-white"
-                  >
-                    Dashboard mitra
-                  </Link>
-                )}
-                <Link
-                  href="/orders"
-                  className="hidden text-sm font-medium text-ink-700 hover:text-ink sm:block"
-                >
-                  Pesanan
-                </Link>
-                <Link
-                  href="/bookings"
-                  className="hidden text-sm font-medium text-ink-700 hover:text-ink sm:block"
-                >
-                  Booking
-                </Link>
-                <Link
-                  href="/passport"
-                  className="hidden text-sm font-medium text-ink-700 hover:text-ink sm:block"
-                >
-                  Pet Passport
-                </Link>
-                <Link
-                  href="/pet-profile"
-                  className="text-sm font-medium text-ink-700 hover:text-ink"
-                >
-                  Hai, {user.name.split(" ")[0]}
-                </Link>
-                <button
-                  onClick={() => void signOut()}
-                  className="text-sm font-medium text-ink-400 hover:text-ink"
-                >
-                  Keluar
-                </button>
-              </>
+              <AccountMenu user={user} onSignOut={() => void signOut()} />
             ) : (
               <Link
                 href="/signin"
-                className="text-sm font-medium text-ink-700 hover:text-ink"
+                className="whitespace-nowrap text-sm font-medium text-ink-700 hover:text-ink"
               >
                 Masuk
               </Link>
             )}
             <Link
               href="/cart"
-              className="flex h-11 items-center gap-2 rounded-full bg-brand px-4 text-body-md font-semibold text-white hover:bg-brand-600"
+              aria-label="Keranjang"
+              className="flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-brand px-4 text-body-md font-semibold text-white hover:bg-brand-600"
             >
               <ShoppingCart size={20} aria-hidden />
-              Keranjang
+              <span className="hidden sm:inline">Keranjang</span>
               {/* Rendered only once localStorage has been read, so the server and
                   client markup agree. */}
               {cartReady && count > 0 && (
