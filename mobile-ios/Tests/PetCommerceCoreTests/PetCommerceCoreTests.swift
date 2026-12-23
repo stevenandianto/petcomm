@@ -687,7 +687,8 @@ final class BookingPaymentTests: XCTestCase {
             transport: StubTransport(status: 200, json: json),
             tokenStore: InMemoryTokenStore(token: "t")
         )
-        let booking = try XCTUnwrap(try await api.bookings().first)
+        let bookings = try await api.bookings()
+        let booking = try XCTUnwrap(bookings.first)
         XCTAssertEqual(booking.pickupOrders.first?.items.first?.productName, "Pasir")
         XCTAssertEqual(booking.pickupOrders.first?.pickupBookingId, "b1")
         let start = try XCTUnwrap(parseTimestamp(booking.startsAt))
