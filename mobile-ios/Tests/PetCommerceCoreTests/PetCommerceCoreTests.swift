@@ -666,4 +666,33 @@ final class BookingPaymentTests: XCTestCase {
         XCTAssertFalse(bookings[1].canPay(now: before))
         XCTAssertFalse(bookings[1].canCancel(now: before))
     }
+
+    func testPickupAtBooking() async throws {
+        // A pickup checkout names the booking and leaves courier and address out.
+        let body = try JSONEncoder().encode(
+            CheckoutRequest(items: [CheckoutItem(productId: "p1", quantity: 1)], pickupBookingId: "b1")
+        )
+        let sent = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: Any])
+        XCTAssertEqual(sent["pickupBookingId"] as? String, "b1")
+        XCTAssertNil(sent["courier"])
+        XCTAssertNil(sent["address"])
+
+        let json = """
+        {"bookings":[{"id":"b1","startsAt":"2026-12-15T03:00:00Z","price":1,"status":"confirmed",
+        "pickupOrders":[{"id":"o1","totalAmount":50000,"status":"paid","pickupBookingId":"b1",
+        "items":[{"productId":"p1","quantity":2,"priceAtPurchase":25000,"productName":"Pasir"}]}]}]}
+        """
+        let api = PetCommerceAPI(
+            baseURL: baseURL,
+            transport: StubTransport(status: 200, json: json),
+            tokenStore: InMemoryTokenStore(token: "t")
+        )
+        let booking = try XCTUnwrap(try await api.bookings().first)
+        XCTAssertEqual(booking.pickupOrders.first?.items.first?.productName, "Pasir")
+        XCTAssertEqual(booking.pickupOrders.first?.pickupBookingId, "b1")
+        let start = try XCTUnwrap(parseTimestamp(booking.startsAt))
+        XCTAssertTrue(booking.canPickup(now: start.addingTimeInterval(-3600)))
+        XCTAssertTrue(booking.canPickup(now: start.addingTimeInterval(6 * 3600)))
+        XCTAssertFalse(booking.canPickup(now: start.addingTimeInterval(13 * 3600)))
+    }
 }

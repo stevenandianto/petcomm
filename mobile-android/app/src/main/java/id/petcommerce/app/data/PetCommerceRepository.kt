@@ -148,11 +148,7 @@ class PetCommerceRepository(
 
     // ---- orders --------------------------------------------------------------
 
-    suspend fun checkout(
-        items: List<CheckoutItem>,
-        courier: String,
-        address: CheckoutAddress,
-    ): Order = call(
+    suspend fun checkout(request: CheckoutRequest): Order = call(
         onConflict = { body ->
             ApiException.OutOfStock(
                 product = body.product,
@@ -167,7 +163,7 @@ class PetCommerceRepository(
                 } ?: "Salah satu barangmu baru aja dibeli orang lain sampai habis.",
             )
         },
-    ) { api.checkout(CheckoutRequest(items, courier, address)) }.order
+    ) { api.checkout(request) }.order
 
     suspend fun orders(): List<Order> = call { api.orders() }.orders
 

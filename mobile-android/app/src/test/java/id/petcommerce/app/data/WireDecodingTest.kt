@@ -110,4 +110,28 @@ class WireDecodingTest {
         assertEquals("Rp0", formatIdr(0))
         assertEquals("Rp156.000", formatIdr(156_000))
     }
+
+    @Test
+    fun `a pickup checkout names the booking and leaves shipping out`() {
+        val json = moshi.adapter(CheckoutRequest::class.java).toJson(
+            CheckoutRequest(items = listOf(CheckoutItem("p1", 1)), pickupBookingId = "b1"),
+        )
+        assertTrue(json.contains("\"pickupBookingId\":\"b1\""))
+        assertTrue(!json.contains("courier") && !json.contains("address"))
+    }
+
+    @Test
+    fun `bookings carry the orders collected at the visit`() {
+        val adapter = moshi.adapter(BookingsEnvelope::class.java)
+        val envelope = adapter.fromJson(
+            """
+            {"bookings":[{"id":"b1","startsAt":"2026-12-15T03:00:00Z","price":1,"status":"confirmed",
+            "pickupOrders":[{"id":"o1","totalAmount":50000,"status":"paid","pickupBookingId":"b1",
+            "items":[{"productId":"p1","quantity":2,"priceAtPurchase":25000,"productName":"Pasir"}]}]}]}
+            """.trimIndent(),
+        )!!
+        val order = envelope.bookings.single().pickupOrders.single()
+        assertEquals("b1", order.pickupBookingId)
+        assertEquals("Pasir", order.items.single().productName)
+    }
 }

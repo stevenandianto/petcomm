@@ -219,6 +219,8 @@ public struct OrderItem: Codable, Identifiable, Equatable, Sendable {
     public let productId: String
     public let quantity: Int
     public let priceAtPurchase: Int
+    /// Filled in on a booking's pickup orders only.
+    public let productName: String
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -226,6 +228,7 @@ public struct OrderItem: Codable, Identifiable, Equatable, Sendable {
         productId = try c.decode(String.self, forKey: .productId)
         quantity = try c.decode(Int.self, forKey: .quantity)
         priceAtPurchase = try c.decode(Int.self, forKey: .priceAtPurchase)
+        productName = try c.decodeIfPresent(String.self, forKey: .productName) ?? ""
     }
 }
 
@@ -239,6 +242,8 @@ public struct Order: Codable, Identifiable, Equatable, Sendable {
     public let addressLine: String
     public let city: String
     public let postalCode: String
+    /// Set when the order is collected at this booking instead of shipped.
+    public let pickupBookingId: String?
     public let trackingNumber: String
     public let status: OrderStatus
     public let items: [OrderItem]
@@ -270,6 +275,7 @@ public struct Order: Codable, Identifiable, Equatable, Sendable {
         addressLine = try c.decodeIfPresent(String.self, forKey: .addressLine) ?? ""
         city = try c.decodeIfPresent(String.self, forKey: .city) ?? ""
         postalCode = try c.decodeIfPresent(String.self, forKey: .postalCode) ?? ""
+        pickupBookingId = try c.decodeIfPresent(String.self, forKey: .pickupBookingId)
         trackingNumber = try c.decodeIfPresent(String.self, forKey: .trackingNumber) ?? ""
         status = try c.decode(OrderStatus.self, forKey: .status)
         // `omitempty` on the Go side means the key is absent for an order with no items.
@@ -399,13 +405,24 @@ public struct CheckoutAddress: Codable, Sendable {
 /// and weight server-side and is never accepted from a client.
 public struct CheckoutRequest: Codable, Sendable {
     public let items: [CheckoutItem]
-    public let courier: String
-    public let address: CheckoutAddress
+    // A shipped order names a courier and an address. An order collected at a visit
+    // ("Ambil sekalian grooming") names the booking instead; nil keys are left out.
+    public let courier: String?
+    public let address: CheckoutAddress?
+    public let pickupBookingId: String?
 
     public init(items: [CheckoutItem], courier: String, address: CheckoutAddress) {
         self.items = items
         self.courier = courier
         self.address = address
+        self.pickupBookingId = nil
+    }
+
+    public init(items: [CheckoutItem], pickupBookingId: String) {
+        self.items = items
+        self.courier = nil
+        self.address = nil
+        self.pickupBookingId = pickupBookingId
     }
 }
 

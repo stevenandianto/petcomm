@@ -154,6 +154,8 @@ data class OrderItem(
     val productId: String,
     val quantity: Int,
     val priceAtPurchase: Long,
+    /** Filled in on a booking's pickup orders only. */
+    val productName: String = "",
 )
 
 @JsonClass(generateAdapter = true)
@@ -168,6 +170,8 @@ data class Order(
     val addressLine: String = "",
     val city: String = "",
     val postalCode: String = "",
+    /** Set when the order is collected at this booking instead of shipped. */
+    val pickupBookingId: String? = null,
     val paymentRedirectUrl: String? = null,
     val trackingNumber: String = "",
     val status: OrderStatus,
@@ -250,8 +254,11 @@ data class CheckoutAddress(
 @JsonClass(generateAdapter = true)
 data class CheckoutRequest(
     val items: List<CheckoutItem>,
-    val courier: String,
-    val address: CheckoutAddress,
+    // A shipped order names a courier and an address. An order collected at a visit
+    // ("Ambil sekalian grooming") names the booking instead. Moshi leaves nulls out.
+    val courier: String? = null,
+    val address: CheckoutAddress? = null,
+    val pickupBookingId: String? = null,
 )
 
 // ---- response envelopes ------------------------------------------------------
@@ -403,7 +410,17 @@ data class Booking(
     val vaccineStatus: String = "",
     /** Set once Midtrans settles an online payment; null means pay at the shop. */
     val paidAt: String? = null,
+    /** Shop orders collected at this visit. */
+    val pickupOrders: List<Order> = emptyList(),
 ) {
+    /**
+     * Whether a shop order can still be collected at this visit. Matches the API: not
+     * cancelled or finished, and not more than 12 hours past.
+     */
+    val canPickup: Boolean
+        get() = status != "cancelled" && status != "completed" &&
+            (startsAt.asInstant()?.isAfter(Instant.now().minusSeconds(12 * 3600)) ?: false)
+
     val isPaid: Boolean get() = !paidAt.isNullOrBlank()
 
     /** Online payment is offered until the visit starts, like cancelling. */

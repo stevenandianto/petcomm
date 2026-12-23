@@ -38,7 +38,11 @@ import androidx.compose.ui.unit.sp
 import id.petcommerce.app.data.Address
 import id.petcommerce.app.data.AddressRequest
 import id.petcommerce.app.data.CheckoutAddress
+import id.petcommerce.app.data.Booking
 import id.petcommerce.app.data.CheckoutItem
+import id.petcommerce.app.data.CheckoutRequest
+import id.petcommerce.app.data.asSlotDate
+import id.petcommerce.app.data.asSlotTime
 import id.petcommerce.app.data.Product
 import id.petcommerce.app.data.ShippingQuote
 import id.petcommerce.app.data.formatIdr
@@ -86,6 +90,10 @@ fun CheckoutScreen(
     var placing by remember { mutableStateOf(false) }
     var showAddForm by remember { mutableStateOf(false) }
     var reloadToken by remember { mutableStateOf(0) }
+    // "Ambil sekalian grooming": collect the order at one of the buyer's visits.
+    // A null pickupId means ship to an address.
+    var visits by remember { mutableStateOf<List<Booking>>(emptyList()) }
+    var pickupId by remember { mutableStateOf<String?>(null) }
 
     // Load cart products (for weight and price) plus the address book and city list.
     LaunchedEffect(reloadToken) {
@@ -103,6 +111,9 @@ fun CheckoutScreen(
             selectedAddressId = selectedAddressId ?: book.firstOrNull { it.isDefault }?.id
                 ?: book.firstOrNull()?.id
             showAddForm = book.isEmpty()
+            visits = runCatching { container.repository.bookings() }.getOrDefault(emptyList())
+                .filter { it.canPickup }
+                .sortedBy { it.startsAt }
         } catch (e: ApiException) {
             error = e.message
         }
@@ -144,29 +155,36 @@ fun CheckoutScreen(
         }
     }
 
-    val shippingCost = quotes.firstOrNull { it.courier == courier }?.cost ?: 0L
+    val shippingCost = if (pickupId != null) 0L else quotes.firstOrNull { it.courier == courier }?.cost ?: 0L
     val total = productsTotal + shippingCost
-    val canPlace = selectedAddress != null && courier != null && lines.isNotEmpty() &&
-        !placing && !loadingQuotes
+    val canPlace = lines.isNotEmpty() && !placing &&
+        (pickupId != null || (selectedAddress != null && courier != null && !loadingQuotes))
 
     fun place() {
-        val address = selectedAddress ?: return
-        val chosen = courier ?: return
+        val items = lines.map { CheckoutItem(it.productId, it.quantity) }
+        val pickup = pickupId
+        val request = if (pickup != null) {
+            CheckoutRequest(items = items, pickupBookingId = pickup)
+        } else {
+            val address = selectedAddress ?: return
+            val chosen = courier ?: return
+            CheckoutRequest(
+                items = items,
+                courier = chosen,
+                address = CheckoutAddress(
+                    recipientName = address.recipientName,
+                    phone = address.phone,
+                    addressLine = address.addressLine,
+                    city = address.city,
+                    postalCode = address.postalCode,
+                ),
+            )
+        }
         error = null
         placing = true
         scope.launch {
             try {
-                val order = container.repository.checkout(
-                    items = lines.map { CheckoutItem(it.productId, it.quantity) },
-                    courier = chosen,
-                    address = CheckoutAddress(
-                        recipientName = address.recipientName,
-                        phone = address.phone,
-                        addressLine = address.addressLine,
-                        city = address.city,
-                        postalCode = address.postalCode,
-                    ),
-                )
+                val order = container.repository.checkout(request)
                 // Cleared only after the order exists. Clearing first would lose the
                 // cart if the request failed.
                 container.cartStore.clear()
@@ -207,66 +225,102 @@ fun CheckoutScreen(
             }
 
             Spacer(Modifier.height(16.dp))
-            SectionTitle("Kirim ke")
-
-            when {
-                addresses == null -> LoadingBox()
-                else -> {
-                    addresses!!.forEach { address ->
-                        AddressRow(
-                            address = address,
-                            selected = address.id == selectedAddressId,
-                            onSelect = { selectedAddressId = address.id },
-                        )
-                        Spacer(Modifier.height(8.dp))
-                    }
-                    TextButton(onClick = { showAddForm = !showAddForm }) {
-                        Text(
-                            if (showAddForm) "Batal" else "+ Tambah alamat baru",
-                            color = PcColors.Brand,
-                            fontWeight = FontWeight.Bold,
-                        )
-                    }
-                    if (showAddForm) {
-                        AddAddressForm(
-                            cities = cities,
-                            onSaved = { saved ->
-                                addresses = (addresses ?: emptyList()) + saved
-                                selectedAddressId = saved.id
-                                showAddForm = false
+            SectionTitle("Cara terima")
+            Spacer(Modifier.height(8.dp))
+            ChoiceRow(
+                title = "Kirim ke alamat",
+                detail = "Pakai kurir, ongkir sesuai berat.",
+                selected = pickupId == null,
+                onSelect = { pickupId = null },
+            )
+            Spacer(Modifier.height(8.dp))
+            if (visits.isEmpty()) {
+                Text(
+                    "Mau ambil sekalian grooming tanpa ongkir? Booking layanan dulu, nanti pilihannya muncul di sini.",
+                    fontSize = 12.sp,
+                    color = PcColors.InkMuted,
+                )
+            } else {
+                visits.forEach { visit ->
+                    ChoiceRow(
+                        title = "Ambil sekalian: " + (visit.service?.name ?: "Layanan"),
+                        detail = listOfNotNull(
+                            visit.service?.partner?.label,
+                            visit.startsAt.asSlotDate()?.let { date ->
+                                "$date, jam ${visit.startsAt.asSlotTime().orEmpty()}"
                             },
-                            onError = { error = it },
-                        )
-                    }
+                            "Gratis ongkir",
+                        ).joinToString(" · "),
+                        selected = pickupId == visit.id,
+                        onSelect = { pickupId = visit.id },
+                    )
+                    Spacer(Modifier.height(8.dp))
                 }
             }
 
-            Spacer(Modifier.height(20.dp))
-            SectionTitle("Kurir")
-            Text(
-                "Total %.1f kg".format(totalWeight / 1000.0),
-                fontSize = 12.sp,
-                color = PcColors.InkMuted,
-            )
-            Spacer(Modifier.height(8.dp))
+            if (pickupId == null) {
+                Spacer(Modifier.height(16.dp))
+                SectionTitle("Kirim ke")
 
-            when {
-                selectedAddress == null -> Text(
-                    "Pilih alamat dulu untuk lihat pilihan kurir.",
-                    fontSize = 13.sp,
+                when {
+                    addresses == null -> LoadingBox()
+                    else -> {
+                        addresses!!.forEach { address ->
+                            AddressRow(
+                                address = address,
+                                selected = address.id == selectedAddressId,
+                                onSelect = { selectedAddressId = address.id },
+                            )
+                            Spacer(Modifier.height(8.dp))
+                        }
+                        TextButton(onClick = { showAddForm = !showAddForm }) {
+                            Text(
+                                if (showAddForm) "Batal" else "+ Tambah alamat baru",
+                                color = PcColors.Brand,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                        if (showAddForm) {
+                            AddAddressForm(
+                                cities = cities,
+                                onSaved = { saved ->
+                                    addresses = (addresses ?: emptyList()) + saved
+                                    selectedAddressId = saved.id
+                                    showAddForm = false
+                                },
+                                onError = { error = it },
+                            )
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(20.dp))
+                SectionTitle("Kurir")
+                Text(
+                    "Total %.1f kg".format(totalWeight / 1000.0),
+                    fontSize = 12.sp,
                     color = PcColors.InkMuted,
                 )
-                loadingQuotes -> LoadingBox()
-                quotes.isEmpty() -> ErrorBanner(
-                    quoteNote ?: "Belum ada kurir yang bisa kirim ke alamat itu."
-                )
-                else -> quotes.forEach { quote ->
-                    CourierRow(
-                        quote = quote,
-                        selected = quote.courier == courier,
-                        onSelect = { courier = quote.courier },
+                Spacer(Modifier.height(8.dp))
+
+                when {
+                    selectedAddress == null -> Text(
+                        "Pilih alamat dulu untuk lihat pilihan kurir.",
+                        fontSize = 13.sp,
+                        color = PcColors.InkMuted,
                     )
-                    Spacer(Modifier.height(8.dp))
+                    loadingQuotes -> LoadingBox()
+                    quotes.isEmpty() -> ErrorBanner(
+                        quoteNote ?: "Belum ada kurir yang bisa kirim ke alamat itu."
+                    )
+                    else -> quotes.forEach { quote ->
+                        CourierRow(
+                            quote = quote,
+                            selected = quote.courier == courier,
+                            onSelect = { courier = quote.courier },
+                        )
+                        Spacer(Modifier.height(8.dp))
+                    }
                 }
             }
 
@@ -281,10 +335,14 @@ fun CheckoutScreen(
                 .padding(20.dp),
         ) {
             SummaryLine("Produk", formatIdr(productsTotal))
-            SummaryLine(
-                "Ongkir" + (courier?.let { " · $it" } ?: ""),
-                if (courier == null) "—" else formatIdr(shippingCost),
-            )
+            if (pickupId != null) {
+                SummaryLine("Ambil di toko", "Gratis")
+            } else {
+                SummaryLine(
+                    "Ongkir" + (courier?.let { " · $it" } ?: ""),
+                    if (courier == null) "—" else formatIdr(shippingCost),
+                )
+            }
             Spacer(Modifier.height(6.dp))
             Row(
                 Modifier.fillMaxWidth(),
@@ -391,6 +449,26 @@ private fun AddressRow(address: Address, selected: Boolean, onSelect: () -> Unit
             )
             Text(address.phone, fontSize = 12.sp, color = PcColors.InkMuted)
         }
+    }
+}
+
+@Composable
+private fun ChoiceRow(title: String, detail: String, selected: Boolean, onSelect: () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(PcColors.Card)
+            .border(
+                width = if (selected) 2.dp else 0.dp,
+                color = if (selected) PcColors.Brand else Color.Transparent,
+                shape = RoundedCornerShape(16.dp),
+            )
+            .clickable(onClick = onSelect)
+            .padding(14.dp),
+    ) {
+        Text(title, fontWeight = FontWeight.Bold, color = PcColors.Ink)
+        Text(detail, fontSize = 12.sp, color = PcColors.InkMuted)
     }
 }
 

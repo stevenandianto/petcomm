@@ -205,6 +205,10 @@ struct CheckoutScreen: View {
     @State private var placing = false
     @State private var error: String?
     @State private var showAddForm = false
+    // "Ambil sekalian grooming": collect the order at one of the buyer's visits.
+    // A nil pickupId means ship to an address.
+    @State private var visits: [Booking] = []
+    @State private var pickupId: String?
 
     private var selectedAddress: Address? {
         addresses.first { $0.id == selectedAddressId }
@@ -219,11 +223,14 @@ struct CheckoutScreen: View {
     }
 
     private var shippingCost: Int {
-        quotes.first { $0.courier == courier }?.cost ?? 0
+        if pickupId != nil { return 0 }
+        return quotes.first { $0.courier == courier }?.cost ?? 0
     }
 
     private var canPlace: Bool {
-        selectedAddress != nil && courier != nil && !store.cart.isEmpty && !placing && !loadingQuotes
+        guard !store.cart.isEmpty, !placing else { return false }
+        if pickupId != nil { return true }
+        return selectedAddress != nil && courier != nil && !loadingQuotes
     }
 
     var body: some View {
@@ -240,50 +247,80 @@ struct CheckoutScreen: View {
                                 PcErrorBanner(message: error)
                             }
 
-                            Text("Kirim ke")
+                            Text("Cara terima")
                                 .font(.pc(16, weight: .bold))
                                 .foregroundColor(PcColor.ink)
 
-                            ForEach(addresses) { address in
-                                addressRow(address)
-                            }
+                            choiceRow(
+                                title: "Kirim ke alamat",
+                                detail: "Pakai kurir, ongkir sesuai berat.",
+                                selected: pickupId == nil
+                            ) { pickupId = nil }
 
-                            Button(showAddForm ? "Batal" : "+ Tambah alamat baru") {
-                                showAddForm.toggle()
-                            }
-                            .font(.pc(14, weight: .bold))
-                            .foregroundColor(PcColor.brand)
-
-                            if showAddForm {
-                                AddAddressForm(cities: cities) { saved in
-                                    addresses.append(saved)
-                                    selectedAddressId = saved.id
-                                    showAddForm = false
-                                } onError: { message in
-                                    error = message
+                            if visits.isEmpty {
+                                Text("Mau ambil sekalian grooming tanpa ongkir? Booking layanan dulu, nanti pilihannya muncul di sini.")
+                                    .font(.pc(12))
+                                    .foregroundColor(PcColor.inkMuted)
+                            } else {
+                                ForEach(visits) { visit in
+                                    choiceRow(
+                                        title: "Ambil sekalian: \(visit.service?.name ?? "Layanan")",
+                                        detail: [
+                                            visit.service?.shopLabel,
+                                            formatSlotDate(visit.startsAt).map { "\($0), jam \(formatSlotTime(visit.startsAt) ?? "")" },
+                                            "Gratis ongkir",
+                                        ].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "),
+                                        selected: pickupId == visit.id
+                                    ) { pickupId = visit.id }
                                 }
                             }
 
-                            Text("Kurir")
-                                .font(.pc(16, weight: .bold))
-                                .foregroundColor(PcColor.ink)
-                            Text(String(format: "Total %.1f kg", Double(totalWeight) / 1000))
-                                .font(.pc(12))
-                                .foregroundColor(PcColor.inkMuted)
+                            if pickupId == nil {
+                                Text("Kirim ke")
+                                    .font(.pc(16, weight: .bold))
+                                    .foregroundColor(PcColor.ink)
 
-                            if selectedAddress == nil {
-                                Text("Pilih alamat dulu untuk lihat pilihan kurir.")
-                                    .font(.pc(13))
+                                ForEach(addresses) { address in
+                                    addressRow(address)
+                                }
+
+                                Button(showAddForm ? "Batal" : "+ Tambah alamat baru") {
+                                    showAddForm.toggle()
+                                }
+                                .font(.pc(14, weight: .bold))
+                                .foregroundColor(PcColor.brand)
+
+                                if showAddForm {
+                                    AddAddressForm(cities: cities) { saved in
+                                        addresses.append(saved)
+                                        selectedAddressId = saved.id
+                                        showAddForm = false
+                                    } onError: { message in
+                                        error = message
+                                    }
+                                }
+
+                                Text("Kurir")
+                                    .font(.pc(16, weight: .bold))
+                                    .foregroundColor(PcColor.ink)
+                                Text(String(format: "Total %.1f kg", Double(totalWeight) / 1000))
+                                    .font(.pc(12))
                                     .foregroundColor(PcColor.inkMuted)
-                            } else if loadingQuotes {
-                                ProgressView()
-                            } else if quotes.isEmpty {
-                                PcErrorBanner(
-                                    message: quoteNote ?? "Belum ada kurir yang bisa kirim ke alamat itu."
-                                )
-                            } else {
-                                ForEach(quotes) { quote in
-                                    courierRow(quote)
+
+                                if selectedAddress == nil {
+                                    Text("Pilih alamat dulu untuk lihat pilihan kurir.")
+                                        .font(.pc(13))
+                                        .foregroundColor(PcColor.inkMuted)
+                                } else if loadingQuotes {
+                                    ProgressView()
+                                } else if quotes.isEmpty {
+                                    PcErrorBanner(
+                                        message: quoteNote ?? "Belum ada kurir yang bisa kirim ke alamat itu."
+                                    )
+                                } else {
+                                    ForEach(quotes) { quote in
+                                        courierRow(quote)
+                                    }
                                 }
                             }
                         }
@@ -314,6 +351,28 @@ struct CheckoutScreen: View {
                 }
             }
         }
+    }
+
+    private func choiceRow(title: String, detail: String, selected: Bool, onSelect: @escaping () -> Void) -> some View {
+        Button(action: onSelect) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.pc(14, weight: .bold))
+                    .foregroundColor(PcColor.ink)
+                Text(detail)
+                    .font(.pc(12))
+                    .foregroundColor(PcColor.inkMuted)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(14)
+            .background(PcColor.card)
+            .overlay(
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(selected ? PcColor.brand : Color.clear, lineWidth: 2)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+        }
+        .buttonStyle(.plain)
     }
 
     private func addressRow(_ address: Address) -> some View {
@@ -391,10 +450,14 @@ struct CheckoutScreen: View {
     private var summary: some View {
         VStack(spacing: 6) {
             summaryLine("Produk", formatIDR(productsTotal))
-            summaryLine(
-                "Ongkir" + (courier.map { " · \($0)" } ?? ""),
-                courier == nil ? "—" : formatIDR(shippingCost)
-            )
+            if pickupId != nil {
+                summaryLine("Ambil di toko", "Gratis")
+            } else {
+                summaryLine(
+                    "Ongkir" + (courier.map { " · \($0)" } ?? ""),
+                    courier == nil ? "—" : formatIDR(shippingCost)
+                )
+            }
             HStack {
                 Text("Total").font(.pc(16, weight: .heavy)).foregroundColor(PcColor.ink)
                 Spacer()
@@ -434,6 +497,9 @@ struct CheckoutScreen: View {
             addresses = book
             selectedAddressId = book.first(where: \.isDefault)?.id ?? book.first?.id
             showAddForm = book.isEmpty
+            visits = ((try? await store.api.bookings()) ?? [])
+                .filter { $0.canPickup() }
+                .sorted { $0.startsAt < $1.startsAt }
         } catch let apiError as APIError {
             error = apiError.userMessage
         } catch {
@@ -470,19 +536,21 @@ struct CheckoutScreen: View {
     }
 
     private func place() async {
-        guard let address = selectedAddress, let chosen = courier else { return }
+        let items = store.cart.map { CheckoutItem(productId: $0.productId, quantity: $0.quantity) }
+        let request: CheckoutRequest
+        if let pickupId {
+            request = CheckoutRequest(items: items, pickupBookingId: pickupId)
+        } else if let address = selectedAddress, let chosen = courier {
+            request = CheckoutRequest(items: items, courier: chosen, address: CheckoutAddress(address: address))
+        } else {
+            return
+        }
         error = nil
         placing = true
         defer { placing = false }
 
         do {
-            let order = try await store.api.checkout(
-                CheckoutRequest(
-                    items: store.cart.map { CheckoutItem(productId: $0.productId, quantity: $0.quantity) },
-                    courier: chosen,
-                    address: CheckoutAddress(address: address)
-                )
-            )
+            let order = try await store.api.checkout(request)
             // Cleared only after the order exists. Clearing first would lose the cart if
             // the request failed.
             store.clearCart()
