@@ -143,14 +143,17 @@ export interface AddressInput {
  */
 export interface CheckoutInput {
   items: { productId: string; quantity: number }[];
-  courier: string;
-  address: {
+  /** Shipped orders name a courier and an address. */
+  courier?: string;
+  address?: {
     recipientName: string;
     phone: string;
     addressLine: string;
     city: string;
     postalCode?: string;
   };
+  /** Collected at this booking instead: free, no address needed. */
+  pickupBookingId?: string;
 }
 
 export const api = {

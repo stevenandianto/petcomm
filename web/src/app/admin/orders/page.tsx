@@ -66,6 +66,23 @@ export default function AdminOrdersPage() {
     setShipError(null);
   }
 
+  // A pickup order needs no tracking number: marking it "shipped" means it is packed
+  // and waiting at the shop for the customer's visit.
+  async function markReady(order: Order) {
+    setShipError(null);
+    setShipping(true);
+    setOpenId(order.id);
+    try {
+      await api.admin.shipOrder(order.id, { trackingNumber: "" });
+      setOpenId(null);
+      await load();
+    } catch {
+      setShipError("Gagal menandai siap diambil. Coba lagi, ya.");
+    } finally {
+      setShipping(false);
+    }
+  }
+
   async function submitShip(order: Order) {
     setShipError(null);
     setShipping(true);
@@ -171,9 +188,20 @@ export default function AdminOrdersPage() {
                       {order.postalCode ? ` ${order.postalCode}` : ""}
                     </p>
                     <p className="mt-1 text-sm text-ink-500">
-                      Kurir pilihan: <strong>{order.courier}</strong> ·{" "}
-                      {formatIDR(order.shippingCost)}
+                      {order.pickupBookingId ? (
+                        <strong>Diambil saat pelanggan datang · gratis ongkir</strong>
+                      ) : (
+                        <>
+                          Kurir pilihan: <strong>{order.courier}</strong> ·{" "}
+                          {formatIDR(order.shippingCost)}
+                        </>
+                      )}
                     </p>
+                    {order.pickupBookingId && shipError && openId === order.id && (
+                      <p role="alert" className="mt-2 alert-error">
+                        {shipError}
+                      </p>
+                    )}
                     {order.trackingNumber && (
                       <p className="mt-2 font-mono text-xs font-bold">
                         {order.trackingNumber}
@@ -182,8 +210,17 @@ export default function AdminOrdersPage() {
                   </div>
 
                   <div className="flex shrink-0 flex-col items-end gap-2">
-                    <OrderStatusPill status={order.status} />
-                    {order.status === "paid" && openId !== order.id && (
+                    <OrderStatusPill status={order.status} pickup={!!order.pickupBookingId} />
+                    {order.status === "paid" && order.pickupBookingId && (
+                      <button
+                        onClick={() => void markReady(order)}
+                        disabled={shipping && openId === order.id}
+                        className="btn-primary btn-sm disabled:opacity-60"
+                      >
+                        {shipping && openId === order.id ? "Menyimpan…" : "Tandai siap diambil"}
+                      </button>
+                    )}
+                    {order.status === "paid" && !order.pickupBookingId && openId !== order.id && (
                       <button
                         onClick={() => openShipForm(order)}
                         className="btn-primary btn-sm"

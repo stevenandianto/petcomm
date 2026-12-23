@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarCheck } from "lucide-react";
+import { CalendarCheck, ShoppingBag } from "lucide-react";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { SiteHeader } from "@/components/SiteHeader";
 import { BookingStatusPill } from "@/components/BookingStatusPill";
 import { VaccinePill } from "@/components/VaccinePill";
 import { api, ApiError } from "@/lib/api";
+import { canPickupAt, rememberPickup } from "@/lib/pickup";
 import { formatIDR, formatSlotDate, formatSlotTime, shopLabel, type Booking } from "@/lib/types";
 
 function BookingsList() {
@@ -74,7 +75,8 @@ function BookingsList() {
 
         {newId && (
           <p className="mt-5 rounded-sm bg-accent-mint px-4 py-3 text-sm font-semibold text-mint-700">
-            Booking terkonfirmasi. Bayar sekarang di bawah, atau di tempat waktu kamu datang.
+            Booking terkonfirmasi. Bayar sekarang di bawah, atau di tempat waktu kamu datang. Butuh
+            pakan atau pasir? Belanja sekarang dan ambil sekalian, gratis ongkir.
           </p>
         )}
         {(returned === "settlement" || returned === "capture") && (
@@ -155,6 +157,34 @@ function BookingsList() {
                   </div>
                 )}
               </div>
+              {canPickupAt(b) && (
+                <div className="mt-3 rounded-md bg-brand-50 px-4 py-3 text-sm">
+                  {b.pickupOrders && b.pickupOrders.length > 0 && (
+                    <div className="mb-2">
+                      <p className="font-semibold">Diambil saat kamu datang:</p>
+                      <ul className="mt-1 text-ink-700">
+                        {b.pickupOrders.map((o) => (
+                          <li key={o.id}>
+                            <Link href={`/orders/${o.id}`} className="hover:underline">
+                              {(o.items ?? [])
+                                .map((i) => `${i.quantity}× ${i.productName ?? "Produk"}`)
+                                .join(", ")}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  <Link
+                    href={b.pet?.petType ? `/products?pet=${b.pet.petType}` : "/products"}
+                    onClick={() => rememberPickup(b.id)}
+                    className="inline-flex items-center gap-1.5 font-semibold text-brand"
+                  >
+                    <ShoppingBag size={16} aria-hidden />
+                    Belanja, ambil saat datang (gratis ongkir)
+                  </Link>
+                </div>
+              )}
               {b.paidAt && b.status === "confirmed" && (
                 <p className="mt-2 text-xs text-ink-500">
                   Sudah dibayar. Mau batal? Hubungi toko untuk refund.

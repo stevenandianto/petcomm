@@ -170,6 +170,20 @@ function AdminBookings() {
                   </div>
                 )}
                 {b.note && <p className="mt-2 text-sm text-ink-700">“{b.note}”</p>}
+                {/* Orders the customer collects at this visit (PRD "Ambil Sekalian Grooming"). */}
+                {b.pickupOrders && b.pickupOrders.length > 0 && (
+                  <div className="mt-2 rounded-md bg-brand-50 px-3 py-2 text-sm">
+                    <p className="font-semibold">Serahkan pesanan saat datang:</p>
+                    <ul className="text-ink-700">
+                      {b.pickupOrders.map((o) => (
+                        <li key={o.id}>
+                          {(o.items ?? []).map((i) => `${i.quantity}× ${i.productName ?? "Produk"}`).join(", ")}
+                          {o.status === "waiting_for_payment" && " (belum dibayar)"}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
               <BookingStatusPill status={b.status} />
             </div>

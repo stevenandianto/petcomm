@@ -108,6 +108,8 @@ export interface OrderItem {
   productId: string;
   quantity: number;
   priceAtPurchase: number;
+  /** Filled in on a booking's pickup orders, so the shop knows what to hand over. */
+  productName?: string;
 }
 
 export interface Order {
@@ -122,6 +124,8 @@ export interface Order {
   addressLine: string;
   city: string;
   postalCode?: string;
+  /** Set when the order is collected at this booking instead of shipped. */
+  pickupBookingId?: string;
   /** Present once a gateway payment session has been created for this order. */
   paymentRedirectUrl?: string;
   trackingNumber?: string;
@@ -249,6 +253,8 @@ export interface Booking {
   paidAt?: string;
   /** From the pet's passport on the booking day. */
   vaccineStatus?: VaccineStatus;
+  /** Shop orders the customer collects at this visit. */
+  pickupOrders?: Order[];
 }
 
 /** Booking times are shop times, so they always show in Jakarta time. */

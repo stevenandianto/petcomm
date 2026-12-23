@@ -1,17 +1,22 @@
 "use client";
 
-import { Check, ShoppingCart } from "lucide-react";
+import { Check, ShoppingCart, Store, Truck } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SiteHeader } from "@/components/SiteHeader";
 import { useAuth } from "@/components/AuthProvider";
 import { useCart } from "@/components/CartProvider";
-import { api, ApiError, type AddressInput } from "@/lib/api";
+import { api, ApiError, type AddressInput, type CheckoutInput } from "@/lib/api";
+import { canPickupAt, forgetPickup, rememberedPickup } from "@/lib/pickup";
 import { enrichProduct } from "@/lib/product-helpers";
 import {
   formatIDR,
+  formatSlotDate,
+  formatSlotTime,
+  shopLabel,
   type Address,
+  type Booking,
   type Product,
   type ShippingQuote,
 } from "@/lib/types";
@@ -49,6 +54,11 @@ export default function CheckoutPage() {
   const [quoteError, setQuoteError] = useState<string | null>(null);
   const [loadingQuotes, setLoadingQuotes] = useState(false);
   const [courier, setCourier] = useState<string | null>(null);
+
+  // "Ambil Sekalian Grooming": collect the order at one of the buyer's visits.
+  // pickupId null means ship to an address.
+  const [visits, setVisits] = useState<Booking[]>([]);
+  const [pickupId, setPickupId] = useState<string | null>(null);
 
   const [error, setError] = useState<string | null>(null);
   const [placing, setPlacing] = useState(false);
@@ -99,6 +109,18 @@ export default function CheckoutPage() {
       .shippingCities()
       .then(({ cities }) => setCities(cities))
       .catch(() => setCities([]));
+    api
+      .listBookings()
+      .then(({ bookings }) => {
+        const open = bookings
+          .filter((b) => canPickupAt(b))
+          .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+        setVisits(open);
+        // Coming from "Belanja, ambil saat datang" on a booking: start on that visit.
+        const remembered = rememberedPickup();
+        if (remembered && open.some((b) => b.id === remembered)) setPickupId(remembered);
+      })
+      .catch(() => setVisits([]));
   }, []);
 
   // Prefill a first address from what sign-up already collected, rather than making
@@ -159,8 +181,9 @@ export default function CheckoutPage() {
     if (selectedAddress) void loadQuotes(selectedAddress.city);
   }, [selectedAddress, loadQuotes]);
 
-  const shippingCost =
-    quotes.find((q) => q.courier === courier)?.cost ?? 0;
+  const shippingCost = pickupId
+    ? 0
+    : (quotes.find((q) => q.courier === courier)?.cost ?? 0);
   const total = productsTotal + shippingCost;
 
   async function handleSaveAddress(e: React.FormEvent) {
@@ -186,15 +209,14 @@ export default function CheckoutPage() {
   }
 
   async function handlePlaceOrder() {
-    if (!selectedAddress || !courier || lines.length === 0) return;
-    setError(null);
-    setPlacing(true);
-    try {
-      const { order } = await api.checkout({
-        items: lines.map((l) => ({
-          productId: l.product.id,
-          quantity: l.quantity,
-        })),
+    if (lines.length === 0) return;
+    const items = lines.map((l) => ({ productId: l.product.id, quantity: l.quantity }));
+    let input: CheckoutInput;
+    if (pickupId) {
+      input = { items, pickupBookingId: pickupId };
+    } else if (selectedAddress && courier) {
+      input = {
+        items,
         courier,
         address: {
           recipientName: selectedAddress.recipientName,
@@ -203,15 +225,27 @@ export default function CheckoutPage() {
           city: selectedAddress.city,
           postalCode: selectedAddress.postalCode,
         },
-      });
+      };
+    } else {
+      return;
+    }
+    setError(null);
+    setPlacing(true);
+    try {
+      const { order } = await api.checkout(input);
       // Only clear once the order exists — clearing first would lose the cart if the
       // request failed.
       clear();
+      forgetPickup();
       router.replace(`/orders/${order.id}`);
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
         setError(
           "Ada produk yang keburu habis dibeli orang lain saat kamu checkout. Cek lagi keranjangmu, ya."
+        );
+      } else if (err instanceof ApiError && err.status === 400 && pickupId) {
+        setError(
+          "Jadwal ini sudah tidak bisa dipakai untuk ambil pesanan. Pilih jadwal lain atau kirim ke alamat."
         );
       } else if (err instanceof ApiError && err.status === 502) {
         setError("Ongkir ke alamat ini belum bisa dihitung. Coba kurir atau alamat lain.");
@@ -223,7 +257,9 @@ export default function CheckoutPage() {
   }
 
   const canPlace =
-    !!selectedAddress && !!courier && lines.length > 0 && !placing && !loadingQuotes;
+    lines.length > 0 &&
+    !placing &&
+    (pickupId ? true : !!selectedAddress && !!courier && !loadingQuotes);
 
   if (cartReady && !loadingCart && lines.length === 0) {
     return (
@@ -277,51 +313,75 @@ export default function CheckoutPage() {
 
         <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_20rem]">
           <div className="space-y-6">
-            {/* address */}
+            {/* how to receive: ship, or collect at a visit (PRD "Ambil Sekalian Grooming") */}
             <section className="card rounded-lg p-6">
-              <div className="flex items-center justify-between">
-                <h2 className="font-display text-xl font-extrabold">Kirim ke</h2>
-                {addresses.length > 0 && !showForm && (
-                  <button
-                    onClick={() => setShowForm(true)}
-                    className="text-sm font-semibold text-brand"
-                  >
-                    + Tambah baru
-                  </button>
-                )}
+              <h2 className="font-display text-xl font-extrabold">Cara terima</h2>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={() => setPickupId(null)}
+                  aria-pressed={!pickupId}
+                  className={`flex items-start gap-3 rounded-md border-2 p-4 text-left text-sm transition ${
+                    !pickupId ? "border-brand bg-brand-soft" : "border-cream-200 hover:border-ink-400"
+                  }`}
+                >
+                  <Truck size={20} aria-hidden className="mt-0.5 shrink-0 text-brand" />
+                  <span>
+                    <strong className="block">Kirim ke alamat</strong>
+                    <span className="text-ink-500">Pakai kurir, ongkir sesuai berat.</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPickupId((id) => id ?? visits[0]?.id ?? null)}
+                  disabled={visits.length === 0}
+                  aria-pressed={!!pickupId}
+                  className={`flex items-start gap-3 rounded-md border-2 p-4 text-left text-sm transition disabled:opacity-60 ${
+                    pickupId ? "border-brand bg-brand-soft" : "border-cream-200 hover:border-ink-400"
+                  }`}
+                >
+                  <Store size={20} aria-hidden className="mt-0.5 shrink-0 text-brand" />
+                  <span>
+                    <strong className="block">Ambil sekalian grooming</strong>
+                    <span className="text-ink-500">Diambil di toko saat kamu datang. Gratis ongkir.</span>
+                  </span>
+                </button>
               </div>
-
-              {addresses.length > 0 && (
-                <ul className="mt-4 space-y-3">
-                  {addresses.map((a) => (
-                    <li key={a.id}>
+              {visits.length === 0 && (
+                <p className="mt-3 text-sm text-ink-500">
+                  Belum ada jadwal.{" "}
+                  <Link href="/services" className="font-semibold text-brand">
+                    Booking grooming dulu
+                  </Link>{" "}
+                  kalau mau ambil pesanan sekalian.
+                </p>
+              )}
+              {pickupId && (
+                <ul className="mt-4 space-y-2">
+                  {visits.map((b) => (
+                    <li key={b.id}>
                       <label
-                        className={`flex cursor-pointer gap-3 rounded-md border-2 p-4 transition ${
-                          selectedAddressId === a.id
+                        className={`flex cursor-pointer gap-3 rounded-md border-2 p-3 transition ${
+                          pickupId === b.id
                             ? "border-brand bg-brand-soft"
                             : "border-cream-200 hover:border-ink-400"
                         }`}
                       >
                         <input
                           type="radio"
-                          name="address"
-                          checked={selectedAddressId === a.id}
-                          onChange={() => setSelectedAddressId(a.id)}
+                          name="pickup"
+                          checked={pickupId === b.id}
+                          onChange={() => setPickupId(b.id)}
                           className="mt-1 h-4 w-4 accent-brand"
                         />
                         <span className="text-sm">
-                          <strong className="mr-2">{a.label}</strong>
-                          {a.isDefault && (
-                            <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold uppercase text-ink-500">
-                              Utama
-                            </span>
-                          )}
-                          <span className="mt-1 block">
-                            {a.recipientName} · {a.phone}
-                          </span>
+                          <strong className="block">
+                            {b.service?.name ?? "Layanan"}
+                            {b.pet?.name ? ` · ${b.pet.name}` : ""}
+                          </strong>
                           <span className="block text-ink-500">
-                            {a.addressLine}, <span className="capitalize">{a.city}</span>
-                            {a.postalCode ? ` ${a.postalCode}` : ""}
+                            {shopLabel(b.service?.partner)} · {formatSlotDate(b.startsAt)}, jam{" "}
+                            {formatSlotTime(b.startsAt)}
                           </span>
                         </span>
                       </label>
@@ -329,172 +389,230 @@ export default function CheckoutPage() {
                   ))}
                 </ul>
               )}
+            </section>
 
-              {showForm && (
-                <form onSubmit={handleSaveAddress} className="mt-4 space-y-4">
-                  <div className="grid gap-4 sm:grid-cols-2">
+            {!pickupId && (
+              <>
+              {/* address */}
+              <section className="card rounded-lg p-6">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-display text-xl font-extrabold">Kirim ke</h2>
+                  {addresses.length > 0 && !showForm && (
+                    <button
+                      onClick={() => setShowForm(true)}
+                      className="text-sm font-semibold text-brand"
+                    >
+                      + Tambah baru
+                    </button>
+                  )}
+                </div>
+
+                {addresses.length > 0 && (
+                  <ul className="mt-4 space-y-3">
+                    {addresses.map((a) => (
+                      <li key={a.id}>
+                        <label
+                          className={`flex cursor-pointer gap-3 rounded-md border-2 p-4 transition ${
+                            selectedAddressId === a.id
+                              ? "border-brand bg-brand-soft"
+                              : "border-cream-200 hover:border-ink-400"
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="address"
+                            checked={selectedAddressId === a.id}
+                            onChange={() => setSelectedAddressId(a.id)}
+                            className="mt-1 h-4 w-4 accent-brand"
+                          />
+                          <span className="text-sm">
+                            <strong className="mr-2">{a.label}</strong>
+                            {a.isDefault && (
+                              <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold uppercase text-ink-500">
+                                Utama
+                              </span>
+                            )}
+                            <span className="mt-1 block">
+                              {a.recipientName} · {a.phone}
+                            </span>
+                            <span className="block text-ink-500">
+                              {a.addressLine}, <span className="capitalize">{a.city}</span>
+                              {a.postalCode ? ` ${a.postalCode}` : ""}
+                            </span>
+                          </span>
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                {showForm && (
+                  <form onSubmit={handleSaveAddress} className="mt-4 space-y-4">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <label className="block">
+                        <span className="text-xs font-bold uppercase tracking-wide text-ink-500">
+                          Label
+                        </span>
+                        <input
+                          required
+                          value={form.label}
+                          onChange={(e) => setForm({ ...form, label: e.target.value })}
+                          className="field mt-1.5"
+                          placeholder="Rumah"
+                        />
+                      </label>
+                      <label className="block">
+                        <span className="text-xs font-bold uppercase tracking-wide text-ink-500">
+                          Penerima
+                        </span>
+                        <input
+                          required
+                          value={form.recipientName}
+                          onChange={(e) =>
+                            setForm({ ...form, recipientName: e.target.value })
+                          }
+                          className="field mt-1.5"
+                        />
+                      </label>
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <label className="block">
+                        <span className="text-xs font-bold uppercase tracking-wide text-ink-500">
+                          No. HP
+                        </span>
+                        <input
+                          required
+                          type="tel"
+                          value={form.phone}
+                          onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                          className="field mt-1.5"
+                          placeholder="+62 812 …"
+                        />
+                      </label>
+                      <label className="block">
+                        <span className="text-xs font-bold uppercase tracking-wide text-ink-500">
+                          Kota
+                        </span>
+                        {/* A select, not a free-text field: only these cities can be
+                            priced, and typing anything else would fail at checkout. */}
+                        <select
+                          required
+                          value={form.city}
+                          onChange={(e) => setForm({ ...form, city: e.target.value })}
+                          className="field mt-1.5 capitalize"
+                        >
+                          <option value="">Pilih kota…</option>
+                          {cities.map((c) => (
+                            <option key={c} value={c} className="capitalize">
+                              {c}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
                     <label className="block">
                       <span className="text-xs font-bold uppercase tracking-wide text-ink-500">
-                        Label
+                        Alamat
                       </span>
                       <input
                         required
-                        value={form.label}
-                        onChange={(e) => setForm({ ...form, label: e.target.value })}
-                        className="field mt-1.5"
-                        placeholder="Rumah"
-                      />
-                    </label>
-                    <label className="block">
-                      <span className="text-xs font-bold uppercase tracking-wide text-ink-500">
-                        Penerima
-                      </span>
-                      <input
-                        required
-                        value={form.recipientName}
+                        value={form.addressLine}
                         onChange={(e) =>
-                          setForm({ ...form, recipientName: e.target.value })
+                          setForm({ ...form, addressLine: e.target.value })
                         }
                         className="field mt-1.5"
+                        placeholder="Jl. Cipete Raya No. 14"
                       />
                     </label>
-                  </div>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <label className="block">
+                    <label className="block sm:w-40">
                       <span className="text-xs font-bold uppercase tracking-wide text-ink-500">
-                        No. HP
+                        Kode pos
                       </span>
                       <input
-                        required
-                        type="tel"
-                        value={form.phone}
-                        onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                        value={form.postalCode}
+                        onChange={(e) =>
+                          setForm({ ...form, postalCode: e.target.value })
+                        }
                         className="field mt-1.5"
-                        placeholder="+62 812 …"
+                        placeholder="12410"
                       />
                     </label>
-                    <label className="block">
-                      <span className="text-xs font-bold uppercase tracking-wide text-ink-500">
-                        Kota
-                      </span>
-                      {/* A select, not a free-text field: only these cities can be
-                          priced, and typing anything else would fail at checkout. */}
-                      <select
-                        required
-                        value={form.city}
-                        onChange={(e) => setForm({ ...form, city: e.target.value })}
-                        className="field mt-1.5 capitalize"
-                      >
-                        <option value="">Pilih kota…</option>
-                        {cities.map((c) => (
-                          <option key={c} value={c} className="capitalize">
-                            {c}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  </div>
-                  <label className="block">
-                    <span className="text-xs font-bold uppercase tracking-wide text-ink-500">
-                      Alamat
-                    </span>
-                    <input
-                      required
-                      value={form.addressLine}
-                      onChange={(e) =>
-                        setForm({ ...form, addressLine: e.target.value })
-                      }
-                      className="field mt-1.5"
-                      placeholder="Jl. Cipete Raya No. 14"
-                    />
-                  </label>
-                  <label className="block sm:w-40">
-                    <span className="text-xs font-bold uppercase tracking-wide text-ink-500">
-                      Kode pos
-                    </span>
-                    <input
-                      value={form.postalCode}
-                      onChange={(e) =>
-                        setForm({ ...form, postalCode: e.target.value })
-                      }
-                      className="field mt-1.5"
-                      placeholder="12410"
-                    />
-                  </label>
-                  <div className="flex gap-3">
-                    <button
-                      type="submit"
-                      disabled={savingAddress}
-                      className="btn-primary disabled:opacity-60"
-                    >
-                      {savingAddress ? "Menyimpan…" : "Simpan alamat"}
-                    </button>
-                    {addresses.length > 0 && (
+                    <div className="flex gap-3">
                       <button
-                        type="button"
-                        onClick={() => setShowForm(false)}
-                        className="btn-ghost"
+                        type="submit"
+                        disabled={savingAddress}
+                        className="btn-primary disabled:opacity-60"
                       >
-                        Batal
+                        {savingAddress ? "Menyimpan…" : "Simpan alamat"}
                       </button>
-                    )}
-                  </div>
-                </form>
-              )}
-            </section>
+                      {addresses.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setShowForm(false)}
+                          className="btn-ghost"
+                        >
+                          Batal
+                        </button>
+                      )}
+                    </div>
+                  </form>
+                )}
+              </section>
 
-            {/* courier */}
-            <section className="card rounded-lg p-6">
-              <div className="flex items-baseline justify-between">
-                <h2 className="font-display text-xl font-extrabold">Pengiriman</h2>
-                <span className="text-sm text-ink-400">
-                  Total {(totalWeight / 1000).toFixed(1)} kg
-                </span>
-              </div>
-
-              {!selectedAddress ? (
-                <p className="mt-4 text-sm text-ink-400">
-                  Pilih alamat untuk melihat pilihan kurir.
-                </p>
-              ) : loadingQuotes ? (
-                <div className="mt-4 space-y-2">
-                  {[0, 1, 2].map((i) => (
-                    <div key={i} className="h-14 animate-pulse rounded-md bg-cream" />
-                  ))}
+              {/* courier */}
+              <section className="card rounded-lg p-6">
+                <div className="flex items-baseline justify-between">
+                  <h2 className="font-display text-xl font-extrabold">Pengiriman</h2>
+                  <span className="text-sm text-ink-400">
+                    Total {(totalWeight / 1000).toFixed(1)} kg
+                  </span>
                 </div>
-              ) : quoteError ? (
-                <p className="mt-4 alert-error">
-                  {quoteError}
-                </p>
-              ) : (
-                <ul className="mt-4 space-y-2">
-                  {quotes.map((q) => (
-                    <li key={q.courier}>
-                      <label
-                        className={`flex cursor-pointer items-center gap-3 rounded-md border-2 p-3 transition ${
-                          courier === q.courier
-                            ? "border-brand bg-brand-soft"
-                            : "border-cream-200 hover:border-ink-400"
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name="courier"
-                          checked={courier === q.courier}
-                          onChange={() => setCourier(q.courier)}
-                          className="h-4 w-4 accent-brand"
-                        />
-                        <span className="flex-1 text-sm">
-                          <strong>{q.courier}</strong>
-                          <span className="block text-ink-400">{q.eta}</span>
-                        </span>
-                        <span className="font-semibold">{formatIDR(q.cost)}</span>
-                      </label>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
+
+                {!selectedAddress ? (
+                  <p className="mt-4 text-sm text-ink-400">
+                    Pilih alamat untuk melihat pilihan kurir.
+                  </p>
+                ) : loadingQuotes ? (
+                  <div className="mt-4 space-y-2">
+                    {[0, 1, 2].map((i) => (
+                      <div key={i} className="h-14 animate-pulse rounded-md bg-cream" />
+                    ))}
+                  </div>
+                ) : quoteError ? (
+                  <p className="mt-4 alert-error">
+                    {quoteError}
+                  </p>
+                ) : (
+                  <ul className="mt-4 space-y-2">
+                    {quotes.map((q) => (
+                      <li key={q.courier}>
+                        <label
+                          className={`flex cursor-pointer items-center gap-3 rounded-md border-2 p-3 transition ${
+                            courier === q.courier
+                              ? "border-brand bg-brand-soft"
+                              : "border-cream-200 hover:border-ink-400"
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="courier"
+                            checked={courier === q.courier}
+                            onChange={() => setCourier(q.courier)}
+                            className="h-4 w-4 accent-brand"
+                          />
+                          <span className="flex-1 text-sm">
+                            <strong>{q.courier}</strong>
+                            <span className="block text-ink-400">{q.eta}</span>
+                          </span>
+                          <span className="font-semibold">{formatIDR(q.cost)}</span>
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+              </>
+            )}
           </div>
 
           {/* summary */}
@@ -523,10 +641,10 @@ export default function CheckoutPage() {
                 </div>
                 <div className="flex justify-between">
                   <dt className="text-ink-500">
-                    Ongkir{courier ? ` · ${courier}` : ""}
+                    {pickupId ? "Ambil di toko" : `Ongkir${courier ? ` · ${courier}` : ""}`}
                   </dt>
                   <dd className="font-semibold">
-                    {courier ? formatIDR(shippingCost) : "—"}
+                    {pickupId ? "Gratis" : courier ? formatIDR(shippingCost) : "—"}
                   </dd>
                 </div>
                 {/* FR-3.2: products + shipping = total. */}

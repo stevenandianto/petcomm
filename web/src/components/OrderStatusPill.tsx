@@ -9,10 +9,12 @@ const TONE: Record<OrderStatus, string> = {
 };
 
 /** The coloured status badge shared by the order list, order detail and admin. */
-export function OrderStatusPill({ status }: { status: OrderStatus }) {
+export function OrderStatusPill({ status, pickup = false }: { status: OrderStatus; pickup?: boolean }) {
+  // A pickup order is never "sent": "shipped" means packed and waiting at the shop.
+  const label = pickup && status === "shipped" ? "Siap diambil" : ORDER_STATUS_LABEL[status];
   return (
     <span className={`rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide ${TONE[status]}`}>
-      {ORDER_STATUS_LABEL[status]}
+      {label}
     </span>
   );
 }

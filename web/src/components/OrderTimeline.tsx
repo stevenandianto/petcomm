@@ -53,17 +53,18 @@ export function OrderTimeline({ order }: { order: Order }) {
     );
   }
 
+  const pickup = !!order.pickupBookingId;
   const steps: Step[] = [
     { label: "Pesanan dibuat", at: order.createdAt },
     { label: "Pembayaran diterima", at: order.paidAt },
     {
-      label: "Dikirim",
+      label: pickup ? "Siap diambil di toko" : "Dikirim",
       at: order.shippedAt,
       detail: order.trackingNumber
         ? `${order.courier} · ${order.trackingNumber}`
         : undefined,
     },
-    { label: "Diterima", at: order.completedAt },
+    { label: pickup ? "Diambil" : "Diterima", at: order.completedAt },
   ];
 
   return (

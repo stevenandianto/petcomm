@@ -137,7 +137,7 @@ function OrdersList() {
                           {formatIDR(order.totalAmount)}
                         </p>
                       </div>
-                      <OrderStatusPill status={order.status} />
+                      <OrderStatusPill status={order.status} pickup={!!order.pickupBookingId} />
                     </div>
 
                     {order.trackingNumber && (

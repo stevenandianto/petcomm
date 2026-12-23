@@ -66,10 +66,11 @@ func AutoMigrate(db *gorm.DB) error {
 		&models.Pet{},
 		&models.Address{},
 		&models.Product{},
+		&models.Service{},
+		// Bookings before orders: an order may point at the booking it is collected at.
+		&models.Booking{},
 		&models.Order{},
 		&models.OrderItem{},
-		&models.Service{},
-		&models.Booking{},
 		&models.HealthRecord{},
 	)
 }
