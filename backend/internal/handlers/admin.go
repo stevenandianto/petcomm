@@ -169,7 +169,9 @@ func (h *AdminHandler) ListPaidOrders(c *gin.Context) {
 }
 
 type shipReq struct {
-	TrackingNumber string `json:"trackingNumber" binding:"required,min=4,max=60"`
+	// TrackingNumber may be empty only for an order collected at a grooming visit,
+	// where "shipped" means it is packed and waiting at the shop.
+	TrackingNumber string `json:"trackingNumber" binding:"omitempty,min=4,max=60"`
 	Courier        string `json:"courier" binding:"max=40"`
 }
 
@@ -193,6 +195,14 @@ func (h *AdminHandler) ShipOrder(c *gin.Context) {
 	}
 	if req.Courier != "" {
 		updates["courier"] = req.Courier
+	}
+	if req.TrackingNumber == "" {
+		var pickups int64
+		h.DB.Model(&models.Order{}).Where("id = ? AND pickup_booking_id IS NOT NULL", id).Count(&pickups)
+		if pickups == 0 {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Nomor resi wajib diisi untuk pesanan yang dikirim."})
+			return
+		}
 	}
 	res := h.DB.Model(&models.Order{}).
 		Where("id = ? AND status = ?", id, models.StatusPaid).

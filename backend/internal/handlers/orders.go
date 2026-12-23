@@ -3,6 +3,7 @@ package handlers
 import (
 	"errors"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -40,10 +41,34 @@ type shippingAddress struct {
 // checkoutReq deliberately has no shippingCost field. Shipping is derived from the
 // destination and the order's total weight, server-side, and is never accepted from
 // the client — a client that could name its own shipping cost could name zero.
+//
+// An order is either shipped (courier + address) or collected at a grooming visit
+// (pickupBookingId). Pickup ships nothing, so it is free and needs no address.
 type checkoutReq struct {
-	Items   []checkoutItem  `json:"items" binding:"required,min=1,dive"`
-	Courier string          `json:"courier" binding:"required"` // e.g. "JNE REG"
-	Address shippingAddress `json:"address" binding:"required"`
+	Items           []checkoutItem   `json:"items" binding:"required,min=1,dive"`
+	Courier         string           `json:"courier"` // e.g. "JNE REG"
+	Address         *shippingAddress `json:"address"`
+	PickupBookingID *uuid.UUID       `json:"pickupBookingId"`
+}
+
+// PickupCourier is the courier name a pickup order carries, so lists that show the
+// courier read sensibly without a special case.
+const PickupCourier = "Ambil sekalian grooming"
+
+// pickupBooking finds the user's booking an order can be collected at: their own,
+// not cancelled or finished, and not a visit that is long past (a no-show left as
+// "confirmed" must not become a pickup point).
+func pickupBooking(tx *gorm.DB, userID, bookingID uuid.UUID) (*models.Booking, error) {
+	var b models.Booking
+	err := tx.Preload("Service.Partner").
+		Where("id = ? AND user_id = ? AND status NOT IN ? AND starts_at > ?", bookingID, userID,
+			[]models.BookingStatus{models.BookingCancelled, models.BookingCompleted},
+			time.Now().Add(-12*time.Hour)).
+		First(&b).Error
+	if err != nil {
+		return nil, errPickupUnavailable
+	}
+	return &b, nil
 }
 
 // Checkout implements FR-3 / FR-4.1 and the PRD's critical stock-safety
@@ -55,6 +80,10 @@ func (h *OrderHandler) Checkout(c *gin.Context) {
 
 	var req checkoutReq
 	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": msgBadInput})
+		return
+	}
+	if req.PickupBookingID == nil && (req.Courier == "" || req.Address == nil) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": msgBadInput})
 		return
 	}
@@ -93,6 +122,31 @@ func (h *OrderHandler) Checkout(c *gin.Context) {
 				Quantity:        item.Quantity,
 				PriceAtPurchase: product.Price,
 			})
+		}
+
+		if req.PickupBookingID != nil {
+			booking, err := pickupBooking(tx, userID, *req.PickupBookingID)
+			if err != nil {
+				return err
+			}
+			var buyer models.User
+			if err := tx.First(&buyer, "id = ?", userID).Error; err != nil {
+				return err
+			}
+			shop := booking.Service.Partner
+			order = models.Order{
+				UserID:          userID,
+				TotalAmount:     productsTotal,
+				Courier:         PickupCourier,
+				RecipientName:   buyer.Name,
+				Phone:           buyer.Phone,
+				AddressLine:     strings.TrimSuffix(shop.Name+", "+shop.Address, ", "),
+				City:            shop.City,
+				PickupBookingID: &booking.ID,
+				Status:          models.StatusWaitingForPayment,
+				Items:           orderItems,
+			}
+			return tx.Create(&order).Error
 		}
 
 		// Shipping is computed here, from the destination and the weight we just
@@ -134,6 +188,10 @@ func (h *OrderHandler) Checkout(c *gin.Context) {
 		}
 		if errors.Is(err, errProductNotFound) {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Ada produk yang sudah tidak tersedia."})
+			return
+		}
+		if errors.Is(err, errPickupUnavailable) {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Booking untuk ambil pesanan tidak ditemukan atau sudah selesai."})
 			return
 		}
 		if errors.Is(err, errShippingUnavailable) {
@@ -377,6 +435,7 @@ func (h *OrderHandler) Get(c *gin.Context) {
 var (
 	errProductNotFound     = errors.New("product not found")
 	errShippingUnavailable = errors.New("shipping cost unavailable")
+	errPickupUnavailable   = errors.New("pickup booking unavailable")
 )
 
 type outOfStockError struct {

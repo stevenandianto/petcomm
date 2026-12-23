@@ -262,13 +262,17 @@ func (h *BookingHandler) Create(c *gin.Context) {
 func (h *BookingHandler) List(c *gin.Context) {
 	userID := c.MustGet("userID").(uuid.UUID)
 	var bookings []models.Booking
-	if err := h.DB.Preload("Service.Partner").Preload("Pet").
+	if err := h.DB.Preload("Service.Partner").Preload("Pet").Preload("PickupOrders", "status <> ?", models.StatusCancelled).Preload("PickupOrders.Items").
 		Where("user_id = ?", userID).Order("starts_at desc").
 		Find(&bookings).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Booking gagal dimuat."})
 		return
 	}
 	if err := attachVaccineStatus(h.DB, bookings); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Booking gagal dimuat."})
+		return
+	}
+	if err := attachPickupProductNames(h.DB, bookings); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Booking gagal dimuat."})
 		return
 	}
@@ -313,7 +317,7 @@ func (h *BookingHandler) Cancel(c *gin.Context) {
 // AdminList is the shop's queue, soonest first. Bounded like the admin order list.
 // ?date=YYYY-MM-DD narrows it to one Jakarta day. Staff see only their shop's.
 func (h *BookingHandler) AdminList(c *gin.Context) {
-	query := h.DB.Preload("Service.Partner").Preload("Pet").Order("starts_at asc")
+	query := h.DB.Preload("Service.Partner").Preload("Pet").Preload("PickupOrders", "status <> ?", models.StatusCancelled).Preload("PickupOrders.Items").Order("starts_at asc")
 	if shop, ok := staffPartner(c); ok {
 		query = query.Where("service_id IN (?)", servicesOf(h.DB, shop))
 	}
@@ -335,6 +339,10 @@ func (h *BookingHandler) AdminList(c *gin.Context) {
 		return
 	}
 	if err := attachVaccineStatus(h.DB, bookings); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Booking gagal dimuat."})
+		return
+	}
+	if err := attachPickupProductNames(h.DB, bookings); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Booking gagal dimuat."})
 		return
 	}
@@ -398,4 +406,37 @@ func (h *BookingHandler) AdminCancel(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"ok": true})
+}
+
+// attachPickupProductNames names the items of each booking's pickup orders, so the
+// shop knows what to hand over and the customer sees what they will collect.
+func attachPickupProductNames(db *gorm.DB, bookings []models.Booking) error {
+	var ids []uuid.UUID
+	for _, b := range bookings {
+		for _, o := range b.PickupOrders {
+			for _, it := range o.Items {
+				ids = append(ids, it.ProductID)
+			}
+		}
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	var products []models.Product
+	if err := db.Unscoped().Select("id", "name").Where("id IN ?", ids).Find(&products).Error; err != nil {
+		return err
+	}
+	names := make(map[uuid.UUID]string, len(products))
+	for _, p := range products {
+		names[p.ID] = p.Name
+	}
+	for i := range bookings {
+		for j := range bookings[i].PickupOrders {
+			items := bookings[i].PickupOrders[j].Items
+			for k := range items {
+				items[k].ProductName = names[items[k].ProductID]
+			}
+		}
+	}
+	return nil
 }

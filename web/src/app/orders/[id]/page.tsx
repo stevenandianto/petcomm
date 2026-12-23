@@ -24,6 +24,13 @@ const BLURB: Record<OrderStatus, string> = {
   cancelled: "Pesanan ini dibatalkan dan stoknya sudah dikembalikan.",
 };
 
+/** The same steps for an order collected at a grooming visit. */
+const PICKUP_BLURB: Partial<Record<OrderStatus, string>> = {
+  paid: "Pembayaran diterima. Toko menyiapkan pesananmu untuk diambil saat kamu datang.",
+  shipped: "Pesananmu sudah siap di toko. Ambil saat kamu datang untuk jadwalmu.",
+  completed: "Pesanan sudah diambil. Terima kasih sudah belanja di sini.",
+};
+
 function OrderDetail({ params }: { params: { id: string } }) {
   const searchParams = useSearchParams();
   const [order, setOrder] = useState<Order | null>(null);
@@ -153,6 +160,7 @@ function OrderDetail({ params }: { params: { id: string } }) {
   const itemsTotal = order ? order.totalAmount - order.shippingCost : 0;
   const payable = order?.status === "waiting_for_payment";
   const confirmable = order?.status === "shipped";
+  const pickup = !!order?.pickupBookingId;
 
   return (
     <div className="min-h-screen">
@@ -178,15 +186,15 @@ function OrderDetail({ params }: { params: { id: string } }) {
                     Pesanan {order.id.slice(0, 8)}
                   </p>
                   <h1 className="mt-1 font-display text-3xl font-extrabold">
-                    {ORDER_STATUS_LABEL[status]}
+                    {pickup && status === "shipped" ? "Siap diambil" : ORDER_STATUS_LABEL[status]}
                   </h1>
                 </div>
-                <OrderStatusPill status={status} />
+                <OrderStatusPill status={status} pickup={pickup} />
               </div>
               <p className="mt-3 text-ink-500">
                 {confirming
                   ? "Sedang mengecek pembayaranmu… biasanya cuma beberapa detik."
-                  : BLURB[status]}
+                  : ((pickup && PICKUP_BLURB[status]) || BLURB[status])}
               </p>
 
               {payable && (
@@ -237,7 +245,11 @@ function OrderDetail({ params }: { params: { id: string } }) {
                     disabled={confirmingReceipt}
                     className="btn-dark w-full disabled:opacity-60 sm:w-auto"
                   >
-                    {confirmingReceipt ? "Mengonfirmasi…" : "Pesanan sudah diterima"}
+                    {confirmingReceipt
+                      ? "Mengonfirmasi…"
+                      : pickup
+                        ? "Pesanan sudah diambil"
+                        : "Pesanan sudah diterima"}
                   </button>
                   <p className="mt-2 text-xs text-ink-400">
                     Konfirmasi akan menutup pesanan. Cuma kamu yang bisa melakukannya, karena
@@ -289,8 +301,12 @@ function OrderDetail({ params }: { params: { id: string } }) {
                   <dd className="font-semibold">{formatIDR(itemsTotal)}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-ink-500">Ongkir · {order.courier}</dt>
-                  <dd className="font-semibold">{formatIDR(order.shippingCost)}</dd>
+                  <dt className="text-ink-500">
+                    {pickup ? "Ambil di toko" : `Ongkir · ${order.courier}`}
+                  </dt>
+                  <dd className="font-semibold">
+                    {pickup ? "Gratis" : formatIDR(order.shippingCost)}
+                  </dd>
                 </div>
                 <div className="flex items-baseline justify-between border-t border-cream-200 pt-3">
                   <dt className="font-semibold">Total</dt>
@@ -302,7 +318,9 @@ function OrderDetail({ params }: { params: { id: string } }) {
             </section>
 
             <section className="mt-5 card rounded-lg p-7">
-              <h2 className="font-display text-xl font-extrabold">Dikirim ke</h2>
+              <h2 className="font-display text-xl font-extrabold">
+                {pickup ? "Ambil di" : "Dikirim ke"}
+              </h2>
               <p className="mt-3 text-sm">
                 <strong>{order.recipientName}</strong> · {order.phone}
                 <span className="mt-1 block text-ink-500">

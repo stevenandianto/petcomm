@@ -199,6 +199,10 @@ type Order struct {
 	AddressLine   string `gorm:"not null" json:"addressLine"`
 	City          string `gorm:"not null" json:"city"`
 	PostalCode    string `json:"postalCode"`
+	// PickupBookingID is set when the buyer collects the order at a grooming visit
+	// instead of having it shipped (PRD: "Ambil Sekalian Grooming"). The address
+	// fields then hold the shop, and shipping is free.
+	PickupBookingID *uuid.UUID `gorm:"type:uuid;index" json:"pickupBookingId,omitempty"`
 	// Payment session from the gateway, stored so requesting payment twice returns
 	// the same page instead of asking Midtrans to create a second transaction for an
 	// order_id it already holds — which it rejects. Keeping order_id equal to this
@@ -234,6 +238,9 @@ type OrderItem struct {
 	ProductID       uuid.UUID `gorm:"type:uuid;not null" json:"productId"`
 	Quantity        int       `gorm:"not null" json:"quantity"`
 	PriceAtPurchase int64     `gorm:"not null" json:"priceAtPurchase"`
+	// ProductName is filled in where a list needs it (a shop handing over a pickup
+	// order); it is not stored.
+	ProductName string `gorm:"-" json:"productName,omitempty"`
 }
 
 func (oi *OrderItem) BeforeCreate(*gorm.DB) error {
@@ -327,6 +334,8 @@ type Booking struct {
 	// VaccineStatus is worked out from the pet's passport when listing (none, active,
 	// expired); it is not stored.
 	VaccineStatus string `gorm:"-" json:"vaccineStatus,omitempty"`
+	// PickupOrders are shop orders the customer collects at this visit.
+	PickupOrders []Order `gorm:"foreignKey:PickupBookingID;constraint:OnDelete:SET NULL" json:"pickupOrders,omitempty"`
 }
 
 func (b *Booking) BeforeCreate(*gorm.DB) error {
