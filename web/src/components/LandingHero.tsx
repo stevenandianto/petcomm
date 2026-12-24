@@ -37,16 +37,16 @@ export function LandingHero() {
     <section className="grid items-center gap-8 py-10 md:grid-cols-2 md:py-16">
       <div className="animate-fade-up">
         <span className="chip">
-          <Sparkles size={14} aria-hidden /> Sesuai hewanmu
+          <Sparkles size={14} aria-hidden /> Belanja, grooming, dan Pet Passport
         </span>
         <h1 className="mt-5 font-display text-5xl font-extrabold leading-[1.05] tracking-tight md:text-6xl">
-          Belanja kebutuhan anabul,
+          Semua kebutuhan anabul,
           <br />
-          <span className="text-brand">pas buat dia.</span>
+          <span className="text-brand">beres di satu tempat.</span>
         </h1>
         <p className="mt-5 max-w-md text-ink-500">
-          Ceritakan soal hewanmu. Kami pilihkan makanan, camilan, dan mainan yang sesuai
-          jenis hewanmu, dikirim ke seluruh Indonesia.
+          Belanja pakan dan pasir sesuai jenis hewanmu, booking grooming tanpa menunggu
+          balasan chat, lalu ambil belanjaanmu sekalian waktu datang. Gratis ongkir.
         </p>
 
         <div className="mt-7 flex flex-wrap items-center gap-3 rounded-md border border-cream-200 bg-white p-3">
@@ -129,13 +129,13 @@ export function LandingHero() {
         <div className="mt-4 grid grid-cols-2 gap-4">
           <Link href="/services" className="rounded-md bg-white p-4 shadow-card hover:shadow-raised">
             <CalendarDays size={20} className="text-brand" aria-hidden />
-            <p className="mt-2 text-sm font-bold">Booking layanan</p>
-            <p className="text-xs text-ink-500">Grooming, hotel, dan dokter hewan</p>
+            <p className="mt-2 text-sm font-bold">Booking tanpa chat</p>
+            <p className="text-xs text-ink-500">Pilih jam yang kosong, langsung terkonfirmasi</p>
           </Link>
           <Link href="/signup" className="rounded-md bg-white p-4 shadow-card hover:shadow-raised">
             <BookOpen size={20} className="text-brand" aria-hidden />
             <p className="mt-2 text-sm font-bold">Pet Passport</p>
-            <p className="text-xs text-ink-500">Catatan vaksin dan jadwal berikutnya</p>
+            <p className="text-xs text-ink-500">Vaksin tercatat, jadwal berikutnya selalu kelihatan</p>
           </Link>
         </div>
       </div>

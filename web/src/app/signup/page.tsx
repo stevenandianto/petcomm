@@ -11,10 +11,10 @@ import { ApiError } from "@/lib/api";
 
 const CITIES = ["Jakarta", "Bandung", "Surabaya", "Bali", "Yogyakarta", "Other"];
 const PERKS = [
-  "Makanan, camilan & mainan sesuai jenis hewanmu",
-  "Dikirim lewat JNE, SiCepat & GoSend",
-  "Satu profil untuk tiap hewan, sebanyak apa pun",
-  "Menyesuaikan seiring hewanmu tumbuh",
+  "Rak belanja sesuai jenis hewanmu",
+  "Booking grooming, daycare & dokter hewan tanpa chat",
+  "Ambil belanjaan sekalian grooming, tanpa ongkir",
+  "Pet Passport: vaksin & jadwal berikutnya tercatat",
 ];
 
 function passwordStrength(pw: string): { score: number; label: string } {
@@ -100,11 +100,11 @@ export default function SignUpPage() {
             </div>
           </div>
           <h2 className="mt-4 font-display text-3xl font-extrabold leading-tight">
-            Siapkan rak hewanmu dalam 90 detik.
+            Semua kebutuhan anabul, beres di satu tempat.
           </h2>
           <p className="mt-3 text-ink-500">
-            Satu akun gratis. Tambah hewan sebanyak apa pun. Kami sesuaikan raknya
-            untuk masing-masing.
+            Satu akun gratis untuk semua hewanmu. Isi profilnya sekali, dipakai untuk
+            belanja, booking, dan Pet Passport.
           </p>
           <ul className="mt-6 space-y-3">
             {PERKS.map((perk) => (
