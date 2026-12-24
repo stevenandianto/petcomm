@@ -4,8 +4,8 @@ import { LandingHero } from "@/components/LandingHero";
 
 const FEATURES = [
   {
-    title: "Sesuai hewanmu",
-    body: "Mochi si kucing lihat rak yang beda dari Bruno si anjing.",
+    title: "Rak sesuai hewanmu",
+    body: "Mochi si kucing lihat rak kucing, Bruno si anjing lihat rak anjing. Langsung ke yang dia butuh.",
     icon: (
       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M12 5v14M5 12h14" />
@@ -13,8 +13,8 @@ const FEATURES = [
     ),
   },
   {
-    title: "Stok selalu dicek",
-    body: "Stok dicek lagi waktu checkout, jadi yang kamu bayar memang ada.",
+    title: "Ambil sekalian grooming",
+    body: "Belanja sebelum jadwal grooming, ambil di toko waktu kamu datang. Tanpa ongkir.",
     icon: (
       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z" />
@@ -22,8 +22,8 @@ const FEATURES = [
     ),
   },
   {
-    title: "Kurir cepat",
-    body: "JNE, SiCepat, GoSend Instan. Estimasi sampainya kelihatan di checkout.",
+    title: "Booking tanpa chat",
+    body: "Lihat jam yang masih kosong untuk grooming, daycare, atau dokter hewan, lalu kunci jadwalnya.",
     icon: (
       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M3 7h11v8H3zM14 10h4l3 3v2h-7" />
@@ -32,8 +32,8 @@ const FEATURES = [
     ),
   },
   {
-    title: "Bayar aman",
-    body: "Pembayaran diproses Midtrans. Status pesanan langsung update.",
+    title: "Pet Passport",
+    body: "Vaksin, obat kutu, dan obat cacing tercatat rapi. Status vaksinnya ikut terlihat toko saat booking.",
     icon: (
       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
         <rect x="3" y="6" width="18" height="12" rx="2" /><path d="M3 10h18" />
@@ -45,18 +45,18 @@ const FEATURES = [
 const STEPS = [
   {
     n: "01",
-    title: "Ceritakan soal hewanmu",
-    body: "Ras, umur, berat, makanan favorit. Lewati yang belum kamu tahu, nanti kami tanya lagi.",
+    title: "Kenalkan hewanmu",
+    body: "Nama, jenis, ras, dan umur. Punya lebih dari satu? Tambahkan semuanya di satu akun.",
   },
   {
     n: "02",
-    title: "Dapat rak khusus buat dia",
-    body: "Makanan, camilan, mainan, dan produk kesehatan sesuai jenis hewannya.",
+    title: "Booking jadwalnya",
+    body: "Pilih layanan dan jam yang masih kosong. Bayar di tempat atau online.",
   },
   {
     n: "03",
-    title: "Checkout dan pantau",
-    body: "Pilih kurir, bayar, lalu pantau status pesanannya sampai tiba.",
+    title: "Belanja, lalu ambil atau kirim",
+    body: "Ambil sekalian waktu datang tanpa ongkir, atau kirim pakai JNE, SiCepat, atau GoSend.",
   },
 ];
 
@@ -75,7 +75,7 @@ export default function LandingPage() {
             Masuk
           </Link>
           <Link href="/signup" className="btn-dark btn-sm">
-            Mulai →
+            Daftar gratis
           </Link>
         </div>
       </nav>
@@ -102,14 +102,14 @@ export default function LandingPage() {
             Cara kerjanya
           </p>
           <h2 className="mt-3 font-display text-4xl font-extrabold leading-tight">
-            Siapkan rak hewanmu dalam 90 detik.
+            Dari daftar sampai anabul wangi, tiga langkah.
           </h2>
           <p className="mt-4 max-w-sm text-ink-500">
-            Satu profil untuk tiap hewan. Kami pakai ras, umur, dan catatan makannya untuk
-            menyusun rak khususnya, lalu menyesuaikan lagi seiring dia tumbuh.
+            Isi profil hewanmu sekali. Profil itu yang dipakai untuk belanja, booking, dan
+            Pet Passport, jadi kamu tidak perlu mengetik ulang.
           </p>
           <Link href="/signup" className="btn-dark mt-7">
-            Buat akunmu →
+            Buat akun gratis →
           </Link>
         </div>
         <div className="space-y-3">
@@ -139,17 +139,17 @@ export default function LandingPage() {
       <section className="my-6 grid items-center gap-6 rounded-lg bg-ink p-8 text-white md:grid-cols-2 md:p-12">
         <div>
           <h2 className="font-display text-3xl font-extrabold leading-tight">
-            Siapkan rak hewanmu.
+            Anabul senang,
             <br />
-            Daftar cuma 90 detik.
+            kamu nggak repot.
           </h2>
           <p className="mt-3 text-sm text-white/60">
-            Satu akun gratis, hewannya boleh sebanyak apa pun.
+            Satu akun gratis untuk semua hewanmu: belanja, booking, dan Pet Passport.
           </p>
         </div>
         <div className="flex flex-col gap-3">
           <Link href="/signup" className="btn-primary w-full">
-            Buat akunmu
+            Buat akun gratis
           </Link>
           <Link
             href="/signin"
