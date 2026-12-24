@@ -85,8 +85,19 @@ public struct Booking: Codable, Identifiable, Equatable, Sendable {
     public let vaccineStatus: String
     /// Set once Midtrans settles an online payment; nil means pay at the shop.
     public let paidAt: String?
+    /// Shop orders collected at this visit.
+    public let pickupOrders: [Order]
 
     public var isPaid: Bool { !(paidAt ?? "").isEmpty }
+
+    /// Whether a shop order can still be collected at this visit. Matches the API: not
+    /// cancelled or finished, and not more than 12 hours past.
+    public func canPickup(now: Date = Date()) -> Bool {
+        guard status != "cancelled", status != "completed", let start = parseTimestamp(startsAt) else {
+            return false
+        }
+        return start > now.addingTimeInterval(-12 * 3600)
+    }
 
     /// Online payment is offered until the visit starts, like cancelling.
     public func canPay(now: Date = Date()) -> Bool { canCancel(now: now) }
@@ -129,6 +140,7 @@ public struct Booking: Codable, Identifiable, Equatable, Sendable {
         pet = try c.decodeIfPresent(Pet.self, forKey: .pet)
         vaccineStatus = try c.decodeIfPresent(String.self, forKey: .vaccineStatus) ?? ""
         paidAt = try c.decodeIfPresent(String.self, forKey: .paidAt)
+        pickupOrders = try c.decodeIfPresent([Order].self, forKey: .pickupOrders) ?? []
     }
 }
 

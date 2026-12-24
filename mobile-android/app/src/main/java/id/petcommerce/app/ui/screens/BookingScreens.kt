@@ -573,6 +573,19 @@ private fun BookingCard(
         if (booking.note.isNotBlank()) {
             Text("“${booking.note}”", fontSize = 12.sp, color = PcColors.InkMuted, modifier = Modifier.padding(top = 4.dp))
         }
+        // Shop orders collected at this visit ("Ambil sekalian grooming").
+        val pickupItems = booking.pickupOrders.flatMap { it.items }
+        if (booking.canPickup && pickupItems.isNotEmpty()) {
+            Text(
+                "Diambil saat datang: " + pickupItems.joinToString(", ") { item ->
+                    "${item.quantity}× ${item.productName.ifBlank { "Produk" }}"
+                },
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                color = PcColors.Brand,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
         if (booking.canPay) {
             Spacer(Modifier.height(10.dp))
             PcButton(

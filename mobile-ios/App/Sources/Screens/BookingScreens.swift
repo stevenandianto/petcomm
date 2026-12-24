@@ -444,6 +444,15 @@ struct BookingsScreen: View {
                     .font(.pc(12))
                     .foregroundColor(PcColor.inkMuted)
             }
+            // Shop orders collected at this visit ("Ambil sekalian grooming").
+            let pickupItems = booking.pickupOrders.flatMap(\.items)
+            if booking.canPickup(), !pickupItems.isEmpty {
+                Text("Diambil saat datang: " + pickupItems
+                    .map { "\($0.quantity)× \($0.productName.isEmpty ? "Produk" : $0.productName)" }
+                    .joined(separator: ", "))
+                    .font(.pc(12, weight: .bold))
+                    .foregroundColor(PcColor.brand)
+            }
             if booking.canPay() {
                 PcPrimaryButton(title: "Bayar sekarang", loading: paying == booking.id) {
                     Task { await pay(booking.id) }
