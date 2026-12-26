@@ -87,13 +87,13 @@ export function LandingHero() {
           className="relative h-52 overflow-hidden rounded-md transition-colors duration-500"
           style={{ backgroundColor: PET_WALL[pet] }}
         >
-          <p key={pet} className="pet-enter absolute inset-x-0 top-4 text-center font-display text-2xl font-extrabold text-white">
+          <p key={`sign-${pet}`} className="pet-enter absolute inset-x-0 top-4 text-center font-display text-2xl font-extrabold text-white">
             Rak {name}
           </p>
           <p className="absolute right-3 top-14 rounded-full bg-white/20 px-2.5 py-1 text-xs font-semibold text-white">
             Elus aku
           </p>
-          <LivePet key={pet} type={pet} className="absolute bottom-0 left-1/2 h-36 w-40 -translate-x-1/2" />
+          <LivePet key={`pet-${pet}`} type={pet} className="absolute bottom-0 left-1/2 h-36 w-40 -translate-x-1/2" />
         </div>
 
         <div className="mt-4 rounded-md bg-white p-4 shadow-card">
