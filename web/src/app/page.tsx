@@ -64,13 +64,13 @@ export default function LandingPage() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-6">
       {/* top nav */}
-      <nav className="flex items-center gap-6 py-2">
+      <nav className="flex items-center gap-3 py-2 sm:gap-6">
         <Logo />
         <div className="ml-2 hidden items-center gap-5 text-sm font-medium text-ink-700 md:flex">
           <Link href="/products" className="hover:text-ink">Belanja</Link>
           <Link href="/services" className="hover:text-ink">Layanan</Link>
         </div>
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
           <Link href="/signin" className="text-sm font-medium">
             Masuk
           </Link>
