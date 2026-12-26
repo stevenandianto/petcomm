@@ -2,6 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
+/* A grid item's default min-width is its widest unbreakable content, so one long,
+   truncated product name could stretch a phone page past the screen. Letting
+   items shrink keeps every grid inside its container. */
+@layer base {
+  .grid > * {
+    min-width: 0;
+  }
+}
+
 :root {
   --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
   --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
@@ -18,14 +27,14 @@ body {
 @layer components {
   /* Buttons: 48px tall, pill shaped, one primary per screen. */
   .btn-primary {
-    @apply inline-flex h-12 items-center justify-center gap-2 rounded-full bg-brand px-6 text-body-md font-semibold text-white transition hover:bg-brand-600 active:bg-brand-600 disabled:bg-neutral-100 disabled:text-neutral-400;
+    @apply inline-flex whitespace-nowrap h-12 items-center justify-center gap-2 rounded-full bg-brand px-6 text-body-md font-semibold text-white transition hover:bg-brand-600 active:bg-brand-600 disabled:bg-neutral-100 disabled:text-neutral-400;
   }
   .btn-dark {
-    @apply inline-flex h-12 items-center justify-center gap-2 rounded-full bg-ink px-6 text-body-md font-semibold text-white transition hover:bg-ink-700;
+    @apply inline-flex whitespace-nowrap h-12 items-center justify-center gap-2 rounded-full bg-ink px-6 text-body-md font-semibold text-white transition hover:bg-ink-700;
   }
   /* Secondary: white with a 1.5px purple border. */
   .btn-ghost {
-    @apply inline-flex h-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-brand bg-white px-6 text-body-md font-semibold text-brand transition hover:bg-brand-50;
+    @apply inline-flex whitespace-nowrap h-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-brand bg-white px-6 text-body-md font-semibold text-brand transition hover:bg-brand-50;
   }
   .btn-sm {
     @apply h-10 px-4 text-sm;
@@ -42,5 +51,49 @@ body {
   }
   .field {
     @apply h-12 w-full rounded-sm border border-neutral-200 bg-white px-4 text-body-md text-ink outline-none transition placeholder:text-neutral-400 focus:border-brand focus:ring-1 focus:ring-brand;
+  }
+}
+
+/* Pet characters (components/PetCharacter.tsx): pupils follow the visitor, eyes
+   blink, and a pleased pet squints, sticks its tongue out and bounces. */
+.pet-character .pupil {
+  transform: translate(calc(var(--lx, 0) * 5px), calc(var(--ly, 0) * 5px));
+  transition: transform 0.16s ease-out;
+}
+.pet-character .glad,
+.pet-character .tongue {
+  opacity: 0;
+}
+.pet-character .eye {
+  animation: pet-blink 4.6s 1.2s infinite;
+}
+.pet-character.is-glad .eye {
+  opacity: 0;
+}
+.pet-character.is-glad .glad,
+.pet-character.is-glad .tongue {
+  opacity: 1;
+}
+.pet-character.is-glad svg {
+  animation: pet-glad 0.42s 3 ease-in-out;
+}
+.pet-enter {
+  animation: pet-in 0.55s cubic-bezier(0.25, 1.4, 0.5, 1);
+}
+@keyframes pet-blink {
+  0%, 95%, 100% { transform: none; }
+  97.5% { transform: scaleY(0.08); }
+}
+@keyframes pet-glad {
+  50% { transform: translateY(-5%) rotate(2.5deg); }
+}
+@keyframes pet-in {
+  from { transform: translateY(60%); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pet-character .eye,
+  .pet-character.is-glad svg,
+  .pet-enter {
+    animation: none;
   }
 }
